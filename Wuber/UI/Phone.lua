@@ -8,7 +8,7 @@
 --   and where the page has no words)
 -- Internals: buildPhone, buildSplash, startSplash, Glass, layLine
 -- Uses: UI.Kit, UI.Secure, UI.Window
--- Later: UI.Fold (the fold button's click: UI.Fold.Toggle)
+-- Later: UI.StudioArt (optional until restart), UI.Fold (the fold button's click: UI.Fold.Toggle)
 -- Events: listens (none); fires (none)
 -- Standalone: no
 -- Test: tests/ui/phone_test.lua
@@ -944,6 +944,7 @@ do
 		-- (under a frame the glass goes on for one pixel, so no light comes through between the two)
 		local over = fr > 0 and px or 0
 		g.pane:Shape(-over, -over, w + 2 * over, h + 2 * over, R + over)
+		if UI.StudioArt then W.Safe("studio art", UI.StudioArt.Layout, g) end
 		layClear(g)
 		g.grain:Lay(0, 0, 128 * px, 128 * px)
 		-- the shine: an ellipse of light from near the top left corner
@@ -1188,6 +1189,7 @@ do
 		g.light = newRing(g.edge, g.box, "ARTWORK", 2, 3, true)
 		glass = g
 		ph.glass = g
+		if UI.StudioArt then UI.StudioArt.Build(win, g) end
 		Glass.Paint()
 		T.OnTheme(g, function() W.Safe("glass", Glass.Paint) end) -- (another look comes here too)
 		win:HookScript("OnSizeChanged", function() W.Safe("glass", Glass.Shape) end)

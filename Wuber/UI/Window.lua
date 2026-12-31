@@ -42,7 +42,7 @@
 -- (3.0.0) With the pictures of version 3 (T.HasArt) the window is glass: UI.Phone draws it, in the look and the theme of the
 --   moment, behind every page. Until the game was restarted after the update it is the 2.9 handset.
 -- Uses: UI.Kit, UI.Secure
--- Later: UI.Rider.Cards, UI.Rider.Home, UI.Rider.Confirm, UI.Rider.Ride, UI.Rider.Done, UI.Moments,
+-- Later: UI.ThemeStudio, UI.Rider.Cards, UI.Rider.Home, UI.Rider.Confirm, UI.Rider.Ride, UI.Rider.Done, UI.Moments,
 --   UI.Coach, UI.Phone, UI.Minimap, UI.Fold (Page, Apply), UI.Share (Sync), UI.Rider.Wrapped (Shown), UI.Driver.Demand (ridersLooking, run time)
 -- (design 2, N) Pages slide: goTo pushes the new Ride screen in from the right when it goes deeper (A.Push) and pops
 --   on the way back (A.PopPage), inside the Ride tab's body; a tab change swaps at once. A move ends at once
@@ -1401,6 +1401,7 @@ end
 
 -- The window is shut, by its button or by Escape. (r53 A) a driver's confirm page with no request sent is not kept: it reopens on Home.
 local function onShut()
+	if UI.ThemeStudio then UI.ThemeStudio.Close(false) end
 	if UI.Pickup then UI.Pickup.Close() end
 	if ui.manual == "confirm" then
 		local rv = rideView()

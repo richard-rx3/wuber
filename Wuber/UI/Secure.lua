@@ -16,7 +16,7 @@
 --   ownScript, mouseOn, standsOver, hookPillEnter, animHolds, mouseFoci, frameLabel, clickBlocker
 --   (an overlay whose pill moved looks again every 0.1 s for half a second, so it follows a rising sheet)
 -- Uses: UI.Kit
--- Later: UI.Share (Target, Macro, Shared: the share pill under WuberShareButton), UI.Rider.HeardRows (UI.HeardBlock.Target, Key: the Whisper pill under WuberHeardButton), Net.Heard (W.Heard.Whisper, Whispered)
+-- Later: UI.ThemeStudio, UI.Share (Target, Macro, Shared: the share pill under WuberShareButton), UI.Rider.HeardRows (UI.HeardBlock.Target, Key: the Whisper pill under WuberHeardButton), Net.Heard (W.Heard.Whisper, Whispered)
 -- Events: listens On UI_SCALE_CHANGED, On DISPLAY_SIZE_CHANGED, On PLAYER_MONEY; fires WINDOW_DRAG (UI.RequestMissed: a drag left hanging)
 -- Standalone: no
 -- Test: tests/ui/secure_test.lua
@@ -888,6 +888,7 @@ local function oldTarget(which)
 end
 
 local function overlayTarget(which, sheetUp)
+	if UI.ThemeStudio and UI.ThemeStudio.IsShown() then return nil end
 	if sheetUp == true or (sheetUp == nil and modalSheetUp()) then return nil end
 	if UI.Pickup and UI.Pickup.IsShown() then return UI.Pickup.Target(which) end
 	local said = Slots.said[NAME[which] or which] == true
@@ -1134,6 +1135,7 @@ end
 -- A covered edge or a fight must never send a silent request.
 local function askQuietly(rec)
 	if inCombat() then return UI.Toast("Review the pickup after combat.", "warn") end
+	if UI.ThemeStudio and UI.ThemeStudio.IsShown() then return end
 	if not UI.Pickup or UI.Pickup.IsShown() then return end
 	local ok, why, d = stillTrue(rec)
 	if not ok then return refuse(why, false, rec) end

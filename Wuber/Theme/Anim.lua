@@ -9,7 +9,7 @@
 --   A.StopPage
 -- Internals: prepareFadeOut
 -- Uses: Theme.Tokens
--- Later: (none)
+-- Later: Theme.Studio
 -- Events: listens SETTINGS, On PLAYER_REGEN_DISABLED; fires (none)
 -- Standalone: no
 -- Test: tests/theme/anim_test.lua
@@ -33,6 +33,7 @@ T.Animate = A
 
 -- (#305) Reduce motion: nothing moves, grows, turns or repeats; what is left is a short fade in place
 local function still() return T.ReduceMotion and T.ReduceMotion() and true or false end
+local function motionOff() return T.Studio and T.Studio.Style and T.Studio.Style.motion == "off" end
 local living = setmetatable({}, { __mode = "k" }) -- every pulse and spin made (they stop when Reduce motion is switched on)
 
 local function groups(frame)
@@ -316,6 +317,7 @@ end
 -- FadeIn(frame, duration = 0.2, delay = 0)
 A.FadeIn = guarded("FadeIn", function(frame, duration, delay)
 	stopMoves(frame)
+	if motionOff() then return showPlain(frame) end
 	local ag, new = group(frame, "fadein")
 	if new then
 		ag.a = anim(ag, "Alpha", 1, 0)
@@ -350,6 +352,11 @@ Mod.prepareFadeOut = prepareFadeOut
 -- FadeOut(frame, duration = 0.18, onDone, keepShown): hides the frame at the end.
 A.FadeOut = guarded("FadeOut", function(frame, duration, onDone, keepShown)
 	stopMoves(frame)
+	if motionOff() then
+		if keepShown then frame:SetAlpha(0) else frame:Hide() frame:SetAlpha(1) end
+		if onDone then W.Safe("animate done", onDone, frame) end
+		return nil
+	end
 	if not frame:IsShown() then
 		if onDone then W.Safe("animate done", onDone, frame) end
 		return nil
@@ -374,6 +381,7 @@ end)
 -- from (fromX, fromY) away into its place, fading in.
 A.Move = guarded("Move", function(frame, fromX, fromY, duration, delay)
 	stopMoves(frame)
+	if motionOff() then return showPlain(frame) end
 	local ag, new = group(frame, "move")
 	if new then
 		ag.t0 = anim(ag, "Translation", 1, 0)
@@ -413,6 +421,7 @@ end
 
 -- SlideOut(frame, toX = -40, duration = 0.2, onDone): glides away, fades, hides.
 A.SlideOut = guarded("SlideOut", function(frame, toX, duration, onDone, toY)
+	if motionOff() then return A.FadeOut(frame, 0, onDone) end
 	stopMoves(frame)
 	if not frame:IsShown() then
 		if onDone then W.Safe("animate done", onDone, frame) end
@@ -864,6 +873,7 @@ T.MOTION = { page = 0.28, sheetUp = 0.32, sheetDown = 0.24, dim = 0.2, fade = 0.
 
 -- T.ReduceMotion() -> true when the player switched "Reduce motion" on (read from W.db at every call).
 function T.ReduceMotion()
+	if T.Studio and T.Studio.Style then return T.Studio.Motion() ~= "normal" end
 	local db = W.db
 	return type(db) == "table" and db.reduceMotion == true
 end
@@ -922,7 +932,7 @@ end
 function T.Glide(obj, seconds, apply, onDone, ease)
 	if obj == nil or type(apply) ~= "function" then return end
 	local g = { t = 0, d = tonumber(seconds) or 0, apply = apply, onDone = onDone, ease = ease }
-	if g.d <= 0 then
+	if g.d <= 0 or motionOff() then
 		glideEnd(obj, g)
 		return
 	end
@@ -1193,6 +1203,14 @@ end)
 -- (3.0.0) A fight starts. The game says so just before it locks the secure buttons, and this file hears it before the screens
 -- do: everything that moves is brought to its end while a window that holds such a button may still be hidden or moved.
 if type(W.On) == "function" then
+	if type(W.Listen) == "function" then
+		W.Listen("SETTINGS", function(key)
+			if key == "reduceMotion" and motionOff() then
+				W.Safe("moves end", endMoves)
+				W.Safe("glides end", endGlides)
+			end
+		end)
+	end
 	W.On("PLAYER_REGEN_DISABLED", function()
 		A.StopPage()
 		W.Safe("moves end", endMoves)

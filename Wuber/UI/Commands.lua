@@ -4,7 +4,7 @@
 -- API: W.SelfTest, W.SlashCommand, W.MissingParts, W.RestartWords, SLASH_WUBER1, SLASH_WUBER2, BINDING_HEADER_WUBER, BINDING_NAME_WUBER_TOGGLE
 -- Internals: (none)
 -- Uses: (none: Core via W)
--- Later: Core.Perf (W.Perf.Command: /wuber perf), FX.Emblem (W.Emblem.Command: /wuber emblem), UI.Bug (UI.Bug.Open: /wuber bug, improve, netreport), Drive.Careful (DR.ClearUnsure: /wuber improve clear), UI.Tips (ShowAgain: /wuber tips),
+-- Later: UI.ThemeStudio, Core.Perf (W.Perf.Command: /wuber perf), FX.Emblem (W.Emblem.Command: /wuber emblem), UI.Bug (UI.Bug.Open: /wuber bug, improve, netreport), Drive.Careful (DR.ClearUnsure: /wuber improve clear), UI.Tips (ShowAgain: /wuber tips),
 --   /wuber why: UI.Bird (Why), UI.FlightPins (Why), UI.Driver.Customers (WhyInvite), UI.Rider.Home (WhyUsual, WhyBounty), Net.Update (Why)
 -- Events: listens login; fires SETTINGS
 -- Standalone: no
@@ -776,6 +776,8 @@ local function run(msg)
 	rest = rest or ""
 	if cmd == "" then
 		toggleWindow()
+	elseif cmd == "studio" and W.UI.ThemeStudio then
+		W.UI.ThemeStudio.Open()
 	elseif cmd == "practice" and W.UI.Pickup then
 		W.UI.Pickup.Practice()
 	elseif cmd == "setup" and W.UI.RX3Welcome then
@@ -926,6 +928,9 @@ function W.MissingParts()
 	end
 	if not (W.modules["FX.Living.Motion"] and type(W.FX) == "table" and type(W.FX.Motion) == "table") then out[#out + 1] = "FX_Living_Motion" end
 	if not (W.modules["FX.Living.Particles"] and type(W.FX) == "table" and type(W.FX.Particles) == "table") then out[#out + 1] = "FX_Living_Particles" end
+	if not W.modules["Theme.Studio"] then out[#out + 1] = "Theme_Studio" end
+	if not W.modules["UI.StudioArt"] then out[#out + 1] = "UI_StudioArt" end
+	if not W.modules["UI.ThemeStudio"] then out[#out + 1] = "UI_ThemeStudio" end
 	if not W.modules["UI.Pickup"] then out[#out + 1] = "UI_Pickup" end
 	if not W.modules["UI.Welcome"] then out[#out + 1] = "UI_Welcome" end
 	if not (W.modules["UI.QuickSetup"] and type(W.UI) == "table" and type(W.UI.QuickSetup) == "table") then out[#out + 1] = "UI_QuickSetup" end

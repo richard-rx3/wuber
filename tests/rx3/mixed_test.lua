@@ -19,7 +19,7 @@ for _, stockRole in ipairs({ "driver", "rider" }) do
 				else
 					-- The simulator reads this flag for GetAddOnMetadata.
 					c.testBuild = true
-					T.eq(c.W.WireVersion(), "4.2.6-dev", "test " .. role)
+					T.eq(c.W.WireVersion(), "4.3.0-dev", "test " .. role)
 				end
 				return c
 			end

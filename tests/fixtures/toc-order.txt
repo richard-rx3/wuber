@@ -79,6 +79,7 @@ Theme\Skins\DaylightDeluxe.lua
 Theme\Skins\MidnightNeon.lua
 Theme\Skins\ColorblindSafe.lua
 Theme\Anim.lua
+Theme\Studio.lua
 Theme\Widgets.lua
 Theme\Forms.lua
 Theme\Flow.lua
@@ -112,6 +113,7 @@ UI\QuickSetup.lua
 UI\Welcome.lua
 UI\Pickup.lua
 UI\TipTexts.lua
+UI\StudioArt.lua
 UI\Phone.lua
 UI\Fold.lua
 UI\Share.lua
@@ -124,6 +126,7 @@ UI\Settings\ThemePicker.lua
 UI\Settings\Find.lua
 UI\Settings\Pages.lua
 UI\Settings\Panel.lua
+UI\ThemeStudio.lua
 UI\Notes.lua
 UI\StreamMark.lua
 UI\Bird.lua

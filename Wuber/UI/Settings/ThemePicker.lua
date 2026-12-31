@@ -8,7 +8,7 @@
 -- Internals: getSkinList, getSkinInfo, skinColors, startDriver, stopDriver, onDriverUpdate, startTest, stopTest, onTestUpdate,
 --   recipeOf, valueOf, newPicture, drawnFrom, newCell, liven, snapshot, putBack, lookRows, windowRows, widePages, MAKERS
 -- Uses: UI.Settings.Rows, UI.Kit
--- Later: Theme.Skins.Registry (via W.Theme.Skins), FX.Living.Motion & FX.Living.Particles (via W.FX.Living), UI.Fold (Reset, Apply)
+-- Later: Theme.Skins.Registry (via W.Theme.Skins), FX.Living.Motion & FX.Living.Particles (via W.FX.Living), UI.Fold (Reset, Apply), UI.ThemeStudio
 -- Events: listens On PLAYER_REGEN_DISABLED, Listen THEME, SETTINGS; fires SETTINGS, THEME
 -- Standalone: yes
 -- Test: tests/theme/living_themes_test.lua, tests/v3_look/page_test.lua
@@ -1351,6 +1351,8 @@ local function lookRows()
 			format = function(v) return tostring(list[v] or "") end }
 	end
 	return {
+		{ id = "studioRX3", kind = "button", title = W.L["Theme Studio"], label = W.L["Open"], sub = W.L["Create, preview and share a look."],
+			act = "studioRX3", tip = W.L["Create, preview and share a look."], hidden = not UI.ThemeStudio },
 		{ id = "looks", kind = "looks", title = Mod.LookName(info), choices = looks.choices, value = looks.value, hidden = not glass, extra = undoOf("looks"),
 			find = W.L["theme colour color dark light daylight night classic fel ember warm contrast parchment paper ocean teal blue rose pink plum look appearance skin"] }, -- (a Row's search words: never drawn)
 		{ id = "glass", kind = "glass", title = W.L["Glass"], act = "look", value = Mod.Value("glass"), max = glass and lookRange("glass").to or 40, hidden = not (glass or livingOn() or open.making) },
@@ -1452,7 +1454,7 @@ local function keep(s)
 end
 local function pickTheme(from)
 	return function(id)
-		if id == T.ThemeId() then return end
+		if id == T.ThemeId() and not (T.Studio and T.Studio.Effective()) then return end
 		keep(snapshot(from))
 		T.SetTheme(id)
 		UI.UpdateSettings()
@@ -1503,6 +1505,10 @@ local function sayPlace()
 end
 
 Mod.Acts = {
+	studioRX3 = function()
+		if UI.ThemeStudio and UI.ThemeStudio.Open then return UI.ThemeStudio.Open("settings") end
+		return false, "unavailable"
+	end,
 	-- { id =, on = } or { id =, value = }: one setting, saved at once
 	set = function(a)
 		local v = a.value
@@ -1686,14 +1692,21 @@ local function realmPicker(r, _, page)
 	st.realmTypeRow = r
 	local part = CreateFrame("Frame", nil, r)
 	local region, seg, types
+	local function selectRegion(v)
+		region = v
+		for _, b in pairs(types) do b:SetAlpha(region and 1 or 0.45) end
+	end
 	local function make()
-		seg = T.Segmented(part, { { value = "EU", label = W.L["EU"] }, { value = "US", label = W.L["US"] } }, region, function(v) region = v end, page:Room(r), 30)
+		seg = T.Segmented(part, { { value = "EU", label = W.L["EU"] }, { value = "US", label = W.L["US"] } }, region, selectRegion, page:Room(r), 30)
 		seg:SetPoint("TOPLEFT", part, "TOPLEFT", 0, 0)
 		seg.buttonsByVal = { EU = seg.buttons[1], US = seg.buttons[2] }
 		types = {}
 		for _, id in ipairs(REALM_TYPES) do
 			local b = T.Pill(part, W.L[REALM_LABELS[id]], "dark", 90, 30)
-			safeScript(b, "OnClick", function() UI.Act(Mod, "setRealm", { value = region .. "-" .. id }) page:Sync() end)
+			safeScript(b, "OnClick", function()
+				if region and realmFree() then UI.Act(Mod, "setRealm", { value = region .. "-" .. id }) end
+				page:Sync()
+			end)
 			types[id] = b
 		end
 		st.controls.realmTypeRegion, st.controls.realmTypeTypes, st.controls.realmTypePicker = seg, types, part
@@ -1704,8 +1717,9 @@ local function realmPicker(r, _, page)
 		if not self.stands then region = nil return end
 		if not region then
 			local now = Mod.Value("realmTypeBtn")
-			region = type(now) == "string" and now:match("^([A-Z]+)%-") or "EU"
+			region = type(now) == "string" and now:match("^([A-Z]+)%-") or nil
 			if seg then seg:SetValue(region) else make() end
+			selectRegion(region)
 		end
 	end
 	function part.Fit(self, w)

@@ -17,7 +17,7 @@
 --   T.Edge, T.Wash (a thin line or a fill of the look's corner on any frame), Shape:Fade, T.Hairline, T.Glyph (cut to the pixel)
 -- Internals: hex, MISSING, method, drawn, Mod.FONT_W (the width table), Mod.ACCENT_W, Mod.follow, laid, fade, newShape, softShadow, refitAll
 -- Uses: (none)
--- Later: (none)
+-- Later: Theme.Studio (optional palette and look overrides)
 -- Events: listens login, On PLAYER_ENTERING_WORLD, On PLAYER_REGEN_ENABLED, On UI_SCALE_CHANGED, On DISPLAY_SIZE_CHANGED; fires FONT_READY, TEXT_SCALE
 -- Standalone: no
 -- Test: tests/theme/tokens_test.lua
@@ -3024,6 +3024,7 @@ local function quietWords() -- (the older pages' "muted" on glass)
 end
 local function paintGlass()
 	local C, look = T.C, T.LOOKS[lookNow] or T.LOOKS[T.DEFAULT_LOOK]
+	local style = T.Studio and T.Studio.Style
 	local light, sk = T.IsLight(), T.IsLiving() and T.Skins.Get(T.activeTheme) or nil
 	local white, black = { 1, 1, 1 }, { 0, 0, 0 }
 	local made = recipes(look[MADE])
@@ -3046,7 +3047,8 @@ local function paintGlass()
 	local shade = light and toward(high, white, 0.5) or toward(toward(low, C.accent, 0.05), high, 0.35)
 	local gleam = { 230 / 255, 215 / 255, 1 }
 	local gleamA, haloA, living = light and 0 or sheen, 0.30 * (0.80 + 0.27 * look.portal / 100), light and 0.80 or 0.85
-	local layers = {}
+	if style and style.portal then haloA = 0.32 * style.portal / 100 end
+	local layers = style and style.layers or {}
 	for i, l in ipairs(sk and type(sk.materialLayers) == "table" and sk.materialLayers or {}) do
 		local at = T.ART.layer[T.activeTheme .. "_" .. i]
 		local s = at and at.spot or { 1, 1, 1, 0.6 }
@@ -3090,7 +3092,7 @@ local function paintGlass()
 		return b
 	end
 	-- the slider's end: the most glass whose shade is not too thick
-	glassTop = CHANGE.glass.to
+	glassTop = style and style.glass and T.GLASS_MAX or CHANGE.glass.to
 	if shadeFor((behind(glassTop))) > SHADE_TOP then
 		local a, b = 0, glassTop
 		while b - a > 1 do
@@ -3099,7 +3101,7 @@ local function paintGlass()
 		end
 		glassTop = a
 	end
-	local glass = math.min(look.glass, glassTop)
+	local glass = math.min(style and style.glass or look.glass, glassTop)
 	local bare, topA, lowA = behind(glass)
 	local shadeA = shadeFor(bare)
 	local on = toward(bare, shade, shadeA)
@@ -3137,7 +3139,8 @@ local function paintGlass()
 	put("win.sheen", gleam, gleamA) put("win.halo", C.accent, haloA)
 	put("win.shadow", light and { 40 / 255, 30 / 255, 80 / 255 } or { 4 / 255, 2 / 255, 16 / 255 })
 	WORKED["win.shade"], WORKED["win.living"] = thrown * (light and 0.7 or 1), living
-	WORKED["win.radius"], WORKED["sheet.radius"] = look.corner + look.frame, look.corner
+	local corner = style and style.corner or look.corner
+	WORKED["win.radius"], WORKED["sheet.radius"] = corner + look.frame, corner
 	put("text.shade", shade, shadeA)
 
 	-- a surface, as pale as words allow: every word that reads at the worst place (strong: only the full-strength words) reads on
@@ -3196,6 +3199,12 @@ end
 -- so it fails a test, and in the game the page round it is still drawn.
 function T.Look(name)
 	if not WORKED["text.shade"] then paintGlass() end -- (asked before the login)
+	local style = T.Studio and T.Studio.Style
+	if style then
+		if name == "corner" and style.corner then return style.corner end
+		if name == "portal" and style.portal then return style.portal end
+		if name == "glass" and style.glass then return math.min(style.glass, glassTop) end
+	end
 	local v = WORKED[name]
 	if v == nil then
 		local look = T.LOOKS[lookNow] or T.LOOKS[T.DEFAULT_LOOK]
@@ -3676,6 +3685,7 @@ local function takeColours(id)
 			T.C[k] = { col[1], col[2], col[3], col[4] }
 		end
 	end
+	if T.Studio and T.Studio.Style then T.Studio.Recolour() end
 	if not src.border then
 		local ln = T.C.line
 		T.C.border = { ln[1], ln[2], ln[3], ln[4] }
@@ -3694,7 +3704,9 @@ local function takeColours(id)
 end
 -- same: the colours in force are right as they are, everything is only painted again (T.GlassWindow)
 function T.ApplyTheme(id, force, same)
-	id = T.ThemeId(id)
+	-- A temporary palette uses a light or dark stock seed. The saved id stays intact.
+	local style = T.Studio and T.Studio.Style
+	id = style and style.seed or T.ThemeId(id)
 	if id == T.activeTheme and not force then return id end
 	if not same then takeColours(id) end
 	T.glassK = 1 - T.GlassPercent(id) / 100
@@ -3762,6 +3774,7 @@ function T.GlassSetting()
 end
 -- the Glass that shows in look id (the look now): the setting under a living skin, else 0
 function T.GlassPercent(id)
+	if T.Studio and T.Studio.Style and T.Studio.Style.glass then return T.Look("glass") end
 	if not T.IsLiving(id) then return 0 end
 	return T.GlassSetting()
 end
@@ -3821,6 +3834,7 @@ end
 
 function T.SetTheme(id)
 	id = T.ThemeId(id)
+	if T.Studio and T.Studio.Style then T.Studio.Native() end
 	local db = W.db
 	if type(db) == "table" then db.theme = id end
 	T.ApplyTheme(id, true)

@@ -99,6 +99,7 @@ Visual tokens, fonts, animation helpers, and reusable widgets (pills, toggles, s
 - `Wuber/Theme/Skins/DaylightDeluxe.lua` (`Theme.Skins.DaylightDeluxe`): Daylight Deluxe living skin (`daylight_deluxe`, light paper theme with dust).
 - `Wuber/Theme/Skins/MidnightNeon.lua` (`Theme.Skins.MidnightNeon`): Midnight Neon living skin (`midnight_neon`, neon sparks).
 - `Wuber/Theme/Skins/ColorblindSafe.lua` (`Theme.Skins.ColorblindSafe`): Colourblind-Safe living skin (`colorblind_safe`, high-contrast blue/gold shapes).
+- `Wuber/Theme/Studio.lua` (`Theme.Studio`) validates colour drafts and share codes, adjusts contrast, and keeps account profiles separate from each character’s selection. Preview and cancel never save a draft.
 - `Wuber/Theme/Anim.lua` (`Theme.Anim`): `T.Animate` (`A.*`) fades, moves, slides, pops, pulses, spinners, `T.Tween`, `T.Glide`, Reduce Motion, and page push/pop (`A.Push`, `A.PopPage`).
 - `Wuber/Theme/Widgets.lua` (`Theme.Widgets`): pills (`T.Pill`, `T.MainButton`), chips, badges, round buttons, tooltips (`T.Tip`), toggles, sliders, segmented controls, bars, glows, crowns, and tier colours.
 - `Wuber/Theme/Forms.lua` (`Theme.Forms`): driver-screen and list building blocks (`T.Line`, `T.Field`, `T.EdgeFade`, `T.Scroll`, `T.Sheet`, `T.SheetCard`, `T.Para`, `T.AlertCard`, `T.WholeOnHover`, `T.RowGroup`, `T.RowHeading`).
@@ -163,7 +164,9 @@ Top-level app shell, handset frame, fold/unfold layout, toasts, secure rider but
 - `Wuber/UI/Gift.lua` (`UI.Gift`): the rider's surprise when the driver gives the ride away (three takes, `Mod.TAKE` picks one; a small one while the window is shut), when it may play, and what the ride saved (`Mod.Saved`). Its pictures: `python tools/make_gift_media.py`.
 - `Wuber/UI/Coach.lua` (`UI.Coach`): first-open coach marks (`UI.COACH`, `UI.CoachStep`, `UI.ReplayCoach`, `UI.EndCoach`).
 - `Wuber/UI/Pickup.lua` (`UI.Pickup`) holds a single unsent pickup for review. A new click confirms the exact driver. Practice stays local.
-- `Wuber/UI/Welcome.lua` (`UI.Welcome`) provides one-time sizing, colours, map pins, driver chat preferences and a guided ride walkthrough.
+- `Wuber/UI/Welcome.lua` (`UI.Welcome`) provides sizing, colours, map pins, driver chat preferences, realm detection and a guided ride walkthrough. Uses the existing ruleset resolver. A region number alone never selects a server type.
+- `Wuber/UI/ThemeStudio.lua` (`UI.ThemeStudio`) provides the native editor, keyword matching, RGB mixer, live phone preview, profile controls and copyable codes. It returns to setup or Look and size when dismissed.
+- `Wuber/UI/StudioArt.lua` (`UI.StudioArt`) paints optional art on the phone, checks a fixed local file, respects streamer mode and pauses ambient motion when hidden, during pickup and in combat.
 - `Wuber/UI/QuickSetup.lua` (`UI.QuickSetup`): "Choose your look" in a few short steps (`UI.QuickSetup`): the look, the theme, a living skin, and how much moves.
 - `Wuber/UI/TipTexts.lua` (`UI.TipTexts`): the tips' texts and their "Show me" screen/target definitions (`TipTextsMod.list`, `Show`, `Target`).
 - `Wuber/UI/Phone.lua` (`UI.Phone`): splash screen, handset bezel, status bar (`UI.SignalBars`, `UI.UpdateStatusBar`), and the top live-ride pill.

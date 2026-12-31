@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- The four setup pages, with real font advances and pointer hits.
+-- The five setup pages, with real font advances and pointer hits.
 local T = ...
 local H = T.H
 local E = assert(loadfile(T.dir .. "/layout/engine.lua"))(H)
@@ -14,11 +14,18 @@ for _, cfg in ipairs({ {1280,720,1}, {1920,1080,1}, {3440,1440,1.5}, {1024,768,1
 			TL.PX, TL.SNAP, TL.SIZE_SNAP = cfg[2] / unit, "round", "round"
 			local w = T.newWorld()
 			local r = T.rider(w, T.TESTCHAR, {simple=true, class="ROGUE", noPopups=true,
+				realm = cfg[1] == 3440 and "CAMWOW US2 Realm 1 Normal" or "", faction = "Alliance",
+				prepare = function(env)
+					if cfg[1] == 1024 then
+						env.GetCurrentRegion = function() return 110 end
+						env.UnitFactionGroup = function() return nil end
+					end
+				end,
 				screenW=unit*cfg[1]/cfg[2],screenH=unit,physH=cfg[2]})
 			w:advance(12)
 			local panel = r.env.WuberRX3Welcome
 			local hits = {}
-			for i=1,4 do
+			for i=1,5 do
 				T.eq(panel.page, i, "visible step")
 				local issues, sc = E.check(r, {TL=TL})
 				local found = 0

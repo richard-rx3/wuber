@@ -4,7 +4,7 @@
 -- API: UI.Pickup (Review, ReviewHeard, ReviewRaid, Practice, IsShown, Close, Target, Approved, HeardKey)
 -- Internals: make, present, ready
 -- Uses: UI.Kit, UI.Secure
--- Later: UI.Rider.Home, UI.Window, UI.Welcome
+-- Later: UI.Rider.Home, UI.Window, UI.Welcome, UI.ThemeStudio
 -- Events: On PLAYER_REGEN_DISABLED, PLAYER_LEAVING_WORLD, CONFIRM_SUMMON; listens PAGE, RIDE
 -- Saved: none
 -- Standalone: no
@@ -139,6 +139,7 @@ local function make()
 end
 
 local function present(p, route, driver, warning)
+	if UI.ThemeStudio and UI.ThemeStudio.IsShown() then return false end
 	if Kit.inCombat() or W.RideActive() or pending or UI.Closing() then return false end
 	make()
 	if UI.RX3Welcome and UI.RX3Welcome.IsShown() then UI.RX3Welcome.Close(true) end

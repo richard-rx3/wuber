@@ -1,6 +1,21 @@
-# Wuber 4.2.6 for WoW Forever
+# Wuber 4.3.0 for WoW Forever
 
-Use **Wuber-RX3-4.2.6-test.zip** for the cumulative test build. It keeps WuberDB and the existing network. Drivers are real players, including players on older builds. Choose **Practice** if you are just looking around.
+Use **Wuber-RX3-4.3.0-test.zip** for the cumulative test build. It keeps WuberDB and the existing network. Drivers are real players, including players on older builds. Choose **Practice** if you are just looking around.
+
+## Current group test · US Normal (PvE)
+
+This beta session needs a rider, a Warlock who can summon and two helpers. Use the same US Normal realm and faction for the live ride. The rider should start away from the other three. Everyone can try setup, colours and Practice solo. A setting inside Wuber cannot move a character to another realm or region.
+
+On step 4 of setup, check the region, server type and faction against the character you logged into. A recognised WoW realm name takes priority. A server ID match, a saved choice and a suggestion each have their own label. If only US or EU is known, choose the correct server type yourself. If neither is known, select the region first. Skip if uncertain. Only an explicit type choice saves a manual selection. Report mismatches before starting a ride.
+
+## Try Theme Studio in WoW
+
+1. Choose **Theme Studio** on the second setup page, open **Settings → Look and size → Theme Studio**, or type `/wuber studio`. Upgrading from 4.2.6 offers setup once more and keeps existing settings. The studio is unavailable during a ride, a pickup review or combat.
+2. Try **sunset**, **ocean**, **aurora**, **stars**, **forest**, **lime black**, **warm ivory copper still**, or a hex colour. Select **Try**. This uses a small local English keyword list. It does not upload text or process photos. Use a swatch, enter hex codes and press **Preview**, or use **Mix colours** to adjust the accent and background with sliders.
+3. Compare **Colours**, **Full look** and **Quiet** on the phone. Look for readable text, status and fares. The rendered colours can change to improve contrast. Use **Finish** to change art, dimming, corners, glass, glow and motion. Editing these details selects Full look. **Compare** toggles the saved look and the draft. **Undo** steps back. **Cancel** discards the preview.
+4. Use **Save as**, name a copy and select **Save and use**. Reopen after a reload. Check that the new profile remains selected on this character. Up to 12 profiles are available across characters sharing this saved file. Selecting **Restore built-in theme** keeps those profiles. Deleting a profile removes it for all those characters.
+5. In **Share**, press **Get code** and Ctrl+C. Give the code to a willing tester. They can paste and **Preview code** before choosing to save. Try a broken code too. No profile name, personal picture or description belongs in an exported code.
+6. Optional personal wallpaper requires one file outside the game. With WoW closed, place a 512 × 1024 uncompressed 32-bit TGA at `Interface\AddOns\WuberMedia\Wallpaper.tga` under the active game installation. Start WoW and select **Finish → My picture**. Streamer mode hides it. Missing or unsupported files should leave the phone usable. Report any blank, green or cropped artwork. The client can report a loaded texture even if its pixels look wrong.
 
 ## Try a pickup without spending anyone's shards
 
@@ -13,15 +28,15 @@ Use **Wuber-RX3-4.2.6-test.zip** for the cumulative test build. It keeps WuberDB
 
 1. Exit the game completely. Pause automatic updates for Wuber during the test. In the launcher, open the game folder in Explorer and locate the installation you actually launch.
 2. Move any existing `_forever_\Interface\AddOns\Wuber` folder outside AddOns. Copy `_forever_\WTF\Account\<your account>\SavedVariables\Wuber.lua` and `Wuber.lua.bak`, if present, to a safe backup folder. Leave the current saved data in place.
-3. Extract **Wuber-RX3-4.2.6-test.zip** into `_forever_\Interface\AddOns\`. Check for exactly one `AddOns\Wuber\Wuber.toc`. A second Wuber folder inside the first will prevent loading.
+3. Extract **Wuber-RX3-4.3.0-test.zip** into `_forever_\Interface\AddOns\`. Check for exactly one `AddOns\Wuber\Wuber.toc`. A second Wuber folder inside the first will prevent loading.
 4. Restart WoW Forever. Enable **Wuber (RX3 Test)** at character selection. Log in and wait for a quiet moment. The setup card shows the version. No slash command or separate Helper is required. Existing size and theme settings are preserved. Fresh installs start at 80% or smaller if the screen requires it.
-5. To replay, use **Settings → Help → Set up Wuber** or `/wuber setup`. If popup suppression is enabled, open setup yourself. This build advertises `4.2.6-dev` to other clients to avoid announcing a public release.
+5. To replay, use **Settings → Help → Set up Wuber** or `/wuber setup`. If popup suppression is enabled, open setup yourself. This build advertises `4.3.0-dev` to other clients to avoid announcing a public release.
 
 **Rollback.** Exit completely, move the test folder outside AddOns and restore the previous folder and both saved-data files from backup. Restoring a backup also rolls back test-session history. Restart and check the version before resuming your updater.
 
 ## First live session
 
-Use a consenting Warlock and two helpers. Start with a small agreed fare and do the first ride with one stock client. Then swap which side runs the test build. Check the in-game trade window and each player's actual balance before recording a result.
+Only run a real summon after the group has agreed on the test and any fare. First practise and cancel. The rider waits for **GO** before choosing **Confirm pickup**. The Warlock waits for **CAST** before using a shard. Helpers wait for the Warlock’s cue. Stop if any detail is wrong. After a successful 4.3.0 run, an optional mixed-version run can use 4.2.6 on one side, then swap. Check the in-game trade window and each player's actual balance before recording a result.
 
 | Check | What to verify |
 | --- | --- |
@@ -38,25 +53,26 @@ Use a consenting Warlock and two helpers. Start with a small agreed fare and do 
 
 When the trade API shows zero or is unavailable, Wuber can only infer payment from the purse for **0.6 seconds** after close. An unrelated change inside that interval can still look like payment. A genuine transfer that arrives later may be left unconfirmed. **Check both balances before paying again or blocking a rider.** An unconfirmed fare can remain on the driver's manual review list. The notice and automatic retry pause are session-local. Older clients follow their own payment rules.
 
-For an issue, record the client build, rider or driver role, Wuber versions, locale, destination, quoted cap, event order, time between actions and observed outcome. Redact names, chat, account details and saved variables. Simulated checks cannot establish live server latency, protected-button behavior, or compatibility with the rest of your UI.
+For an issue, report the detected and expected region, server type, faction, screen size, UI scale, client build, rider or driver role, Wuber versions, locale, destination, quoted cap, event order, time between actions and observed outcome. Redact names, chat, account details and saved variables. Simulated checks cannot establish live server latency, protected-button behavior, or compatibility with the rest of your UI.
 
 ## Build and reproduce
 
-From the repository root on `release/4.2.6`, use Python 3.10+ and Lua 5.1. The packaging tool checks the test marker, validates the inherited media files and includes only the runtime files. GitHub's repository archive contains developer files and is unsuitable for direct extraction into AddOns.
+From the repository root on `release/4.3.0`, use Python 3.10+ and Lua 5.1. The packaging tool checks the test marker, validates the inherited media files and includes only the runtime files. GitHub's repository archive contains developer files and is unsuitable for direct extraction into AddOns.
 
 ```sh
 python tools/rx3-test-zip.py
-python -m zipfile -e Wuber-RX3-4.2.6-test.zip ../rx3-unpacked
-lua5.1 tools/zip-smoke.lua ../rx3-unpacked 4.2.6
-WUBER_SMOKE_DIR=../rx3-unpacked WUBER_SMOKE_VERSION=4.2.6 lua5.1 tests/run.lua --files=zipsmoke/zip_smoke_test
+python -m zipfile -e Wuber-RX3-4.3.0-test.zip ../rx3-unpacked
+lua5.1 tools/zip-smoke.lua ../rx3-unpacked 4.3.0
+WUBER_SMOKE_DIR=../rx3-unpacked WUBER_SMOKE_VERSION=4.3.0 lua5.1 tests/run.lua --files=zipsmoke/zip_smoke_test
 lua5.1 tests/run.lua --files=rx3/observations_test,rx3/uncertain_test,rx3/destinations_test,rx3/fair_test,rx3/quiet_test,rx3/privacy_test
+lua5.1 tests/run.lua --files=rx3/studio_model_test,rx3/studio_art_test,rx3/studio_test,rx3/studio_layout_test,rx3/region_test
 lua5.1 tests/run.lua --files=rx3/welcome_test,rx3/welcome_layout_test,rx3/pickup_test,rx3/extra_pickups_test
 ```
 
-For the optional two-way compatibility check, point the stock path to a separate RX3 4.2.3 checkout. The test uses both addon trees and the same simulator. Use the corresponding tag and version for older clients.
+For the optional two-way compatibility check, point the stock path to a separate RX3 4.2.6 checkout. The test uses both addon trees and the same simulator. Use the corresponding tag and version for older clients.
 
 ```sh
-RX3_STOCK_DIR=../stock/Wuber RX3_STOCK_VERSION=4.2.3 RX3_TEST_DIR=../rx3-unpacked/Wuber lua5.1 tests/run.lua --files=rx3/mixed_test
+RX3_STOCK_DIR=../stock/Wuber RX3_STOCK_VERSION=4.2.6 RX3_TEST_DIR=../rx3-unpacked/Wuber lua5.1 tests/run.lua --files=rx3/mixed_test
 ```
 
 The Stop/Open check builds on upstream change `59bb4f7c`. The landing and price logic adapts `5cc8c5e8` and `3a826a0c`. Credit to Anita Lift and the original contributors. See [NOTICE](../NOTICE), [LICENSE](../LICENSE) and [third-party notices](THIRD-PARTY.md). Keep this build out of the upstream publishing workflow.
