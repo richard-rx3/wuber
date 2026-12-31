@@ -141,6 +141,7 @@ function pages.Drive()
 end
 
 function W.EndSession()
+    if W.Live then W.Live.Stop() end
     D.Reset()
     A.scenario=nil
     A.draft,A.clear,A.amount,A.place=nil,nil,"0",nil
@@ -296,7 +297,11 @@ function pages.Drivers()
             end,true,"Start one simulated pickup with "..driver.name.." at "..route.name..".")
         end
     end
-    text(22,445,284,44,"Fictional drivers only. Click Book to start a private simulation.",13,"muted")
+    button("goLive",22,451,130,34,"Live test",function()
+        if U.controls.destination:GetText()~=route.name then find() return end
+        W.Live.Open(route.name,true)
+    end,false,"Review private whispers or Services. Listening starts only after you enable it.")
+    text(156,445,158,44,"Book simulates a ride.",12,"muted",false,"CENTER")
     button("together",318,451,170,34,"Test together",function()
         if U.controls.destination:GetText()~=route.name then find() return end
         A.scenario=1
@@ -450,10 +455,10 @@ function pages.Help()
     strip(171,"01   /   BOOK A SIMULATED RIDE")
     hint(193,"Open Drivers and click Book next to Ember. Watch the pickup complete in eight seconds. No group, payment or codes required.")
     strip(249,"02   /   EXPLORE")
-    hint(271,"Search Ride for destinations and maps. Try Drive for supply checks. Practice includes a fictional flight and sample payment.")
+    hint(271,"Use Live test for optional Services requests. Use Ride for maps, Drive for supplies and Practice for a sample flight.")
     strip(327,"03   /   COMPARE TEST RESULTS")
     hint(349,"Select the recap after a run, then copy it to share privately. Each tester runs a separate simulation. No real driver is contacted.")
-    info(410,"/wuber drivers Ratchet     /wuber practice     /wuber studio")
+    info(410,"/wuber private SM     /wuber live SM     /wuber practice")
     button("skip",22,454,142,34,"Drivers",function() W.Show("Drivers") end,true)
     button("privacy",170,454,150,34,"Privacy",function() W.Show("Privacy") end)
     button("try",326,454,162,34,"Practice",W.Lesson)
@@ -463,7 +468,7 @@ end
 function pages.Privacy()
     heading("Privacy and local data")
     strip(166,"CURRENT VERSION")
-    hint(189,"Simulations clear when you close Wuber. Only settings, favourite places and optional journal entries are saved here.")
+    hint(189,"Live names expire or clear when leaving Live. Only settings, favourites and optional manual trip notes are saved.")
     local rows={"Date,Role,Task,Place,Copper"}
     for _,r in ipairs(W.journal) do
         rows[#rows+1]=date("%Y-%m-%d %H:%M",r.at)..","..r.role..","..r.kind..',"'..r.place..'",'..r.copper

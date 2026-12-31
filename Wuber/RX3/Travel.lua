@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Wuber RX3 4.4.1. Local destination search, flight estimates and a private map preview.
+-- Wuber RX3 4.5.0. Local destination search, flight estimates and a private map preview.
 -- No map hooks, history, coordinates in saved variables or player identifiers.
 local _, W = ...
 W.Module("RX3.Travel", {"RX3.Places", "Theme.Tokens"})

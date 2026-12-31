@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.4.1. Single startup path for local tools. Never loads the public directory.
+-- 4.5.0. Single startup path for local tools. Live monitoring is off on login.
 local addon, W = ...
-W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Discovery"})
+W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Discovery", "RX3.Live"})
 local U, A, D = W.UI, W.view, W.Discovery
 local ready, launcher, initialAreaUntil
 local function hide()
@@ -12,6 +12,7 @@ local function hide()
 end
 function W.Show(tab,message)
     if not ready or InCombatLockdown() then return end
+    if tab~="Live" and U.tab=="Live" then W.Live.Stop() end
     if not W.Pages[tab] then tab="Drivers" end
     W.Practice.Close()
     W.Travel.ClearPin()
@@ -53,6 +54,7 @@ local function slash(input)
     if cmd=="close" then hide() return end
     if InCombatLockdown() then return end
     if cmd=="" then toggle()
+    elseif cmd=="live" or cmd=="private" then W.Live.Open(rest,cmd=="private")
     elseif cmd=="discover" or cmd=="drivers" then W.Discover(rest)
     elseif cmd=="practice" then W.Lesson()
     elseif cmd=="find" or cmd=="map" then
@@ -64,7 +66,7 @@ local function slash(input)
     elseif cmd=="eats" then A.kind="water" W.Show("Drive")
     elseif cmd=="reset" then U.Center() W.Show("Ride","Window centred.")
     elseif tabs[cmd] then W.Show(tabs[cmd])
-    else W.Show("Help","Unknown command. Only local tools are available.") end
+    else W.Show("Help","Unknown command. Try /wuber live SM or /wuber practice.") end
 end
 BINDING_HEADER_WUBER = "Wuber RX3"
 BINDING_NAME_WUBER_TOGGLE = "Open or close Wuber"
@@ -78,9 +80,12 @@ local function handle(_,event,arg)
     elseif event=="PLAYER_LOGIN" then
         if not W.db then W.InitLocal() end
         W.CheckModules()
+        W.Request.Init()
         ready=true
         W.Launcher()
         W.RegisterMarks()
+    elseif event=="PLAYER_REGEN_ENABLED" then
+        W.Request.Clear()
     elseif event=="PLAYER_ENTERING_WORLD" then
         -- The first area notification can trail login by several seconds.
         -- A pickup started from the opening screen should survive that notice.
@@ -93,6 +98,10 @@ local function handle(_,event,arg)
         initialAreaUntil=nil
         if first and GetTime()<=first then return end
         W.Travel.ClearPin()
+        if W.Services.Route() then
+            W.Live.Stop()
+            if U.Visible() and U.tab=="Live" then U.Draw("Area changed. Live test stopped.") end
+        end
         if D.Current() then
             D.Reset()
             if U.Visible() and U.tab=="Drivers" then U.Draw("Area changed. Simulation cleared.") end
@@ -104,7 +113,7 @@ local function handle(_,event,arg)
 end
 for _,event in ipairs({
     "ADDON_LOADED","PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","PLAYER_REGEN_DISABLED",
-    "PLAYER_DEAD","CONFIRM_SUMMON",
+    "PLAYER_DEAD","CONFIRM_SUMMON","PLAYER_REGEN_ENABLED",
     "ZONE_CHANGED_NEW_AREA","DISPLAY_SIZE_CHANGED","UI_SCALE_CHANGED",
 }) do events:RegisterEvent(event) end
 events:SetScript("OnEvent",handle)

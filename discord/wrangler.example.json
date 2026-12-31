@@ -1,0 +1,25 @@
+{
+  "name": "rx3-labs-wuber-tests",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ratelimits": [
+    { "name": "ACTIONS", "namespace_id": "44501", "simple": { "limit": 8, "period": 60 } }
+  ],
+  "vars": {
+    "APPLICATION_ID": "",
+    "PUBLIC_KEY": "",
+    "GUILD_ID": "",
+    "TEST_CHANNEL_ID": "",
+    "INBOX_CHANNEL_ID": "",
+    "STAFF_ROLE_ID": "",
+    "INVITED_ROLE_ID": "",
+    "BOT_ROLE_ID": "",
+    "TESTER_ROLE_ID": "",
+    "WARLOCK_ROLE_ID": "",
+    "MAGE_ROLE_ID": "",
+    "RIDER_ROLE_ID": ""
+  }
+}

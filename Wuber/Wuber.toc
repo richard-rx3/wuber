@@ -1,9 +1,9 @@
 ## Interface: 16001
-## Title: Wuber RX3 |cffadff38Private Simulation|r
-## Notes: Fictional drivers, one-click simulated booking, destination maps and practice. No addon networking.
+## Title: Wuber RX3 |cffadff38Private Test|r
+## Notes: Optional Services discovery and direct whisper requests. Includes offline simulation, maps and practice.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
-## Version: 4.4.1
+## Version: 4.5.0
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## Category: Transportation
@@ -20,9 +20,12 @@ RX3\Travel.lua
 RX3\Studio.lua
 RX3\Discovery.lua
 RX3\Local.lua
+RX3\Services.lua
 RX3\Practice.lua
 RX3\Interface.lua
 RX3\Pages.lua
+RX3\Request.lua
+RX3\Live.lua
 RX3\Launch.lua
 # BEGIN FEATURES (written by lua5.1 tools/features.lua --write, never by hand)
 # END FEATURES

@@ -113,6 +113,7 @@ function U.Field(id,x,y,w,value,limit,changed,submit,hint)
     return a
 end
 local function recycle()
+    if W.Request then W.Request.Clear() end
     U.controls={}
     for _,items in ipairs({U.buttons,U.labels,U.fields,U.blocks}) do
         for i=1,items.n or 0 do
@@ -145,8 +146,17 @@ local function make()
     f:SetClampedToScreen(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart",function(self) self:StartMoving() self.moving=true end)
-    f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() self.moving=nil end)
+    f:SetScript("OnDragStart",function(self)
+        if InCombatLockdown() then return end
+        if W.Request then W.Request.Clear() end
+        self:StartMoving()
+        self.moving=true
+    end)
+    f:SetScript("OnDragStop",function(self)
+        self:StopMovingOrSizing()
+        self.moving=nil
+        if U.tab=="Live" and U.Visible() then U.Draw() end
+    end)
     f:SetScript("OnHide",function(self)
         if self.moving then self:StopMovingOrSizing() self.moving=nil end
         recycle()
@@ -188,10 +198,13 @@ function U.Draw(msg)
     icon:SetAlpha(.65+.35*c.glow)
     U.Rect(0,0,WIDTH,3,"accent")
     U.Text(74,11,205,28,"WUBER   /   RX3",20,"text",true)
-    U.Text(75,39,220,18,W.VERSION.."    •    SIMULATION",11,"accent",true)
+    local live=U.tab=="Live"
+    local stage=live and (W.Services.Route() and "LIVE TEST" or "LIVE OFF")
+        or ((U.tab=="Drivers" or U.tab=="Together") and "SIMULATION" or "LOCAL")
+    U.Text(75,39,220,18,W.VERSION.."    •    "..stage,11,"accent",true)
     U.Button("practice",298,20,108,34,"Practice",W.Lesson,false,"Rehearse a fictional pickup and fare.")
     U.Button("help",412,20,34,34,"?",function() W.Show("Help") end,false,"Setup and commands")
-    U.Button("close",452,20,36,34,"X",U.Close,false,"Close and clear the simulation")
+    U.Button("close",452,20,36,34,"X",U.Close,false,"Close and clear the current session")
     U.Rect(0,74,WIDTH,1,"line")
     for i,tab in ipairs({"Drivers","Ride","Drive","Trips","Studio"}) do
         local x=22+94*i-94
@@ -199,7 +212,7 @@ function U.Draw(msg)
     end
     U.Rect(22,499,466,1,"line")
     U.status=U.Text(22,503,466,38,"",12,"muted")
-    U.Text(22,542,274,18,"Private  /  No addon messages",11,"accent",true)
+    U.Text(22,542,274,18,live and "Live test   /   Manual actions" or "Private  /  No addon messages",11,"accent",true)
     U.Text(299,542,189,18,"RX3 LABS   •   PRIVATE",11,"muted",true,"RIGHT")
     W.Pages[U.tab]()
     if msg then U.Message(msg) end

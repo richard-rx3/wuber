@@ -3,6 +3,8 @@
 read Baganator
 read C_Item
 read C_Map
+read ChatFrameUtil
+read ChatFrame_OpenChat
 read CreateFrame
 read CreateVector2D
 read GetInstanceInfo
@@ -16,11 +18,14 @@ read GetZoneText
 read InCombatLockdown
 read IsInInstance
 read Minimap
+read RegisterStateDriver
 read STANDARD_TEXT_FONT
 read SlashCmdList
 read UIParent
 read UISpecialFrames
 read UnitFactionGroup
+read UnitName
+read UnregisterStateDriver
 read WuberDB
 read date
 read error

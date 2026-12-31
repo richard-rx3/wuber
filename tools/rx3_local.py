@@ -13,12 +13,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'Wuber'
-VERSION = '4.4.1'
+VERSION = '4.5.0'
 MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
-           'RX3/Discovery RX3/Local RX3/Practice RX3/Interface RX3/Pages RX3/Launch').split()
+           'RX3/Discovery RX3/Local RX3/Services RX3/Practice RX3/Interface RX3/Pages '
+           'RX3/Request RX3/Live RX3/Launch').split()
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
-CASES = ['discovery', 'simulation_world', 'practice', 'screens', 'travel', 'upgrade']
+CASES = ['discovery', 'services', 'simulation_world', 'live_world', 'practice', 'screens', 'travel', 'upgrade']
 STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
           'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
           'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',
@@ -26,7 +27,7 @@ STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
 STATIC.update('Media/skins/layer_' + s + '_1.tga' for s in SKINS)
 EXPECTED = STATIC | {name + '.lua' for name in MODULES}
 # Defence in depth. The exact list, module tests and simulator are separate controls.
-DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGList|'
+DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGList|ChatFrameUtil|'
                   r'Send(?:Chat|Addon)Message\w*|RegisterAddonMessagePrefix|'
                   r'Join\w*Channel\w*|LeaveChannelByName|SetChannelPassword|CHAT_MSG_\w+|'
                   r'UnitGUID|UnitName|UnitFullName|IsInGroup|IsInRaid|GetNumGroupMembers|GetNumSubgroupMembers|'
@@ -36,11 +37,21 @@ DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGL
                   r'AcceptTrade|ClickTradeButton|InitiateTrade|CancelTrade|SetTradeMoney|'
                   r'PickupContainerItem|PickupItem|UseContainerItem|UseItemByName|'
                   r'CastSpell\w*|ConfirmSummon|CancelSummon|SendMail|'
-                  r'SetOverrideBinding\w*|SecureActionButtonTemplate|macrotext|'
+                  r'SetOverrideBinding\w*|SecureActionButtonTemplate|macrotext\w*|'
+                  r'RegisterStateDriver|UnregisterStateDriver|SetAttribute|'
                   r'RunScript|RunMacro\w*|loadstring|setfenv|getfenv|dofile|loadfile|'
                   r'IsFounder|IsCreator|IsVig|VIG_REVOKED|AdvertPlan|AdvertText|'
                   r'PRICE_SETTLE|MIN_PRICE|WuberNet|WUBERT|autoInvite|autoTrade|'
                   r'autoReply|autoPublic|autoAccept|autoLeave|groupShare|watchPublic)\b')
+
+# The reviewed changes to 4.4.1's deny list are confined to two modules.
+# Pin exact occurrences. In particular, no file may call SendChatMessage.
+ALLOWED = {
+    'RX3/Live.lua': {'CHAT_MSG_CHANNEL': 1, 'CHAT_MSG_WHISPER': 1, 'UnitName': 1},
+    'RX3/Request.lua': {'ChatFrame_OpenChat': 1, 'ChatFrameUtil': 2,
+                        'RegisterStateDriver': 2, 'UnregisterStateDriver': 2,
+                        'SetAttribute': 5, 'SecureActionButtonTemplate': 1, 'macrotext1': 2},
+}
 
 def require(value, msg):
     if not value:
@@ -65,8 +76,16 @@ def check():
     for path in sorted(actual):
         if path.endswith(('.lua','.xml','.toc')):
             body=(DIR/path).read_text(encoding='utf-8')
-            bad=DENY.search(body)
-            require(not bad, path+' contains prohibited capability '+(bad.group() if bad else ''))
+            tokens=DENY.findall(body)
+            uses={t:tokens.count(t) for t in set(tokens)}
+            require(uses==ALLOWED.get(path,{}), path+' capability change '+repr(uses))
+            if path=='RX3/Request.lua':
+                require(body.count('"/w "')==1 and 'local msg="/w "..name.." "..line' in body,
+                        'Review the private request template')
+                require('b:SetAttribute("macrotext1",msg)' in body and
+                        'b:RegisterForClicks("LeftButtonUp")' in body, 'Review action bindings')
+            if path=='RX3/Live.lua':
+                require('UnitName("player")' in body, 'Only self identification allowed')
             require('\0' not in body and not body.startswith('\x1bLua'), 'Binary code in '+path)
     print('PASS local package boundary,',len(actual),'files and',len(MODULES),'modules',flush=True)
 
