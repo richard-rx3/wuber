@@ -1,14 +1,14 @@
 -- Module: UI.Map.Base
 -- Purpose: World-map constants, colours that read on the map, guarded helpers, OpenMap and Blizzard map positions, the driver
 --   list for pins.
--- API: W.Map, M.focus
+-- API: W.Map, M.focus, W.RX3Pins, W.RX3SetPins
 -- Internals: BadgeInfo, Beside, BlizzardPos, CHOSEN_LEVEL, CREATOR_LEVEL, CREATOR_SCALE, Canvas, Chosen, ClickOver, DOT, Driver,
 --   Drivers, FLOW, GAP, GLIDE_ZOOM, IsFav, LEVEL_ABOVE, MAX_DOTS, MEDIA, MapFit, MapShown, MapXY, NewFrame, OM, OMHas, OnMap,
 --   OpenMapPos, PIN, Pic, PinsOn, PriceRanks, Prominence, ROUTE, STATE_LEVEL, ScaleTo, Seed, ShownMapID, Stand, Stitched, TICK, Text,
 --   World, WorldUV, XY, call, pins, plainIcon
 -- Uses: (none: Core via W)
 -- Later: (none)
--- Events: listens (none); fires (none)
+-- Events: listens (none); fires SETTINGS
 -- Standalone: yes
 -- Test: tests/ui/map/base_test.lua
 -- From: Map.lua 1-381 (its pin and tick state locals, lines 68-71, moved to UI.Map.Map) (Wuber 2.2.1)
@@ -206,22 +206,23 @@ local function MapShown()
 	return ok and W.Plain(shown) and true or false
 end
 
--- MapFit() -> how large the pins are on the map as it is drawn now (FIT.small to 1), and the scale of the map's window against the rest of
+-- MapFit() -> how large the pins are on the map as it is drawn now (compact multiplies by 0.75), and the scale of the map's window against the rest of
 -- the screen (another addon may have one that is dragged larger by its scale). It goes by the part of the window that holds the map, its
 -- shorter side, so a zoom into a zone changes nothing.
 local function MapFit()
+	local size = W.db and W.db.rx3PinSize == "small" and 0.75 or 1
 	local sc = WorldMapFrame and WorldMapFrame.ScrollContainer
-	if type(sc) ~= "table" then return 1, 1 end
+	if type(sc) ~= "table" then return size, 1 end
 	local okw, w = call(sc, "GetWidth")
 	local okh, h = call(sc, "GetHeight")
 	w, h = okw and W.Num(w), okh and W.Num(h)
-	if not (w and h and w > 0 and h > 0) then return 1, 1 end
+	if not (w and h and w > 0 and h > 0) then return size, 1 end
 	local oks, s = call(sc, "GetEffectiveScale")
 	local oku, u = call(UIParent, "GetEffectiveScale")
 	s, u = oks and W.Num(s), oku and W.Num(u)
 	local k = s and u and s > 0 and u > 0 and s / u or 1
 	local t = (math.min(w, h) * k - FIT.window) / (FIT.full - FIT.window)
-	return FIT.small + (1 - FIT.small) * math.max(0, math.min(1, t)), k
+	return size * (FIT.small + (1 - FIT.small) * math.max(0, math.min(1, t))), k
 end
 
 local function ShownMapID()
@@ -231,6 +232,19 @@ end
 
 local function PinsOn()
 	return not (W.db and W.db.mapPins == false)
+end
+
+function W.RX3Pins()
+	if not PinsOn() then return "off" end
+	return W.db and W.db.rx3PinSize == "standard" and "standard" or "small"
+end
+
+function W.RX3SetPins(mode)
+	if not W.db or (mode ~= "off" and mode ~= "small" and mode ~= "standard") then return false end
+	if mode ~= "off" then W.db.rx3PinSize = mode end
+	W.db.mapPins = mode ~= "off"
+	W.Fire("SETTINGS", "mapPins")
+	return true
 end
 
 ---------------------------------------------------------------------------

@@ -19,6 +19,7 @@ local function openOrgDriver()
 	local DR = a.W.Drive
 	DR.opts().autoInvite = true
 	DR.opts().watchPublic = true
+	DR.SetOpt("autoReply", true) -- RX3: exercise the reply rules after opting in
 	ok(DR.SetOpen(true), "driver open in Orgrimmar")
 	w:advance(3)
 	return w, a, DR, (a.player and a.player.faction) or "Horde"

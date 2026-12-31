@@ -268,6 +268,7 @@ local VALUE = {
 	eatsOff = function() return db().eatsOff ~= true end, -- (these three are saved the other way round: the switch says On)
 	stowOff = function() return db().stowOff ~= true end,
 	minimap = function() return not db().minimapHidden end,
+	rx3SmallPins = function() return db().rx3PinSize ~= "standard" end,
 	-- (3.0.0) an empty box is "off": it had a switch of its own until 2.9, and an off from then is an empty box
 	thankText = function()
 		if db().thankWhisper == false then return "" end
@@ -446,6 +447,8 @@ function PAGES.map()
 		switch("mapPins", W.L["Drivers on the world map"], "",
 			W.L["Pins show drivers, prices and your route on the world map; click one to book. Best with OpenMap; works without it."]
 				.. "\n\n" .. (UI.HasOpenMap() and W.L["Best with OpenMap: installed"] or W.L["Best with OpenMap: not installed"]), { icon = "pin" }),
+		switch("rx3SmallPins", W.L["Compact map pins"], W.L["Shrink driver pins by a quarter."],
+			W.L["Keep prices readable and shrink the circles. Turn this off for standard pins."]),
 		switch("minimap", W.L["Minimap button"], W.L["The Wuber button by the minimap."],
 			W.L["Shows the Wuber button by the minimap. /wuber always opens the window too."], { icon = "ride" }),
 	}
@@ -618,6 +621,7 @@ local SAVE = {
 		set("thankText", words)
 	end,
 	minimap = function(on) set("minimapHidden", not on) end,
+	rx3SmallPins = function(on) set("rx3PinSize", on and "small" or "standard") end,
 	myEmblem = function(on)
 		set("myEmblem", on)
 		W.Safe("emblem", W.Emblem.Sweep)

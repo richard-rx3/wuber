@@ -14,13 +14,13 @@
 --   DR.Visible, DR.SameMap, DR.Here, DR.Online, DR.Dead, DR.UnitClassKey, DR.Shards, DR.Ritual,
 --   DR.CantSummon, DR.RITUAL_LEVEL, DR.RitualCooldown, DR.Dest, DR.MaxGroup, DR.FinishedInGroup, DR.FreeSeats, DR.MergeRetired, DR.ImportRR, DR.Snapshot,
 --   DR.stayUntil, DR.IsStaying, DR.ClearStay, DR.ExpiredStayCrew, DR.ApplyStay,
---   DR.RestoreQueue, DR.on
+--   DR.RestoreQueue, DR.on, W.RX3IsQuiet, W.RX3SetQuiet
 -- Internals: (none)
 -- Uses: (none)
 -- Later: UI.Kit (StrataRank), Drive.Service (DR.SetOpt, DR.WhoShown, DR.RecentPaidSave/Load with the queue snapshot), Drive.Book (DR.BookOwn)
 -- Saves: W.Char().queue = { at, list, paid, with }; list holds joined+ riders and (AU24-36) riders still "queued",
 --   restored as queued, as old as their request is (askAge; old data has none: from the logout on).
--- Events: listens On PLAYER_LOGOUT, SPELLS_CHANGED, login; fires DRIVE, DRIVE_ALERT, DRIVE_CREW, DRIVE_REMOVED
+-- Events: listens On PLAYER_LOGOUT, SPELLS_CHANGED, login; fires DRIVE, DRIVE_ALERT, DRIVE_CREW, DRIVE_REMOVED, SETTINGS
 -- Standalone: no
 -- Test: tests/drive/core_test.lua
 -- From: Drive_Core.lua 1-1043 (Wuber 2.2.1)
@@ -71,7 +71,7 @@ DR.OPT_DEFAULTS = {
 	watchPublic = true, autoPublic = false,
 	-- (2.4, the author's yes of 21 Nov 2026) one whisper back to a clear public request for your place
 	-- (Drive.AutoReply); off: such a line only waits as a lead
-	autoReply = true,
+	autoReply = false,
 	-- (#209) also count mage portal requests for your place as summon requests (same whisper, same invite) while autoReply is on
 	answerPortals = true,
 	-- (skip below price) a public request that names a price below yours is not invited and not whispered; on for everyone
@@ -249,6 +249,11 @@ function DR.InitDB()
 	if d.publicV ~= 1 then
 		if d.publicChosen ~= true then d.opts.autoPublic = false end
 		d.publicV = 1
+	end
+	-- As with adverts, require fresh permission for old default-on replies.
+	-- The separate explicit public-invite warning above remains in force.
+	if d.rx3ReplyV ~= 1 then
+		d.opts.autoReply, d.rx3ReplyV = false, 1
 	end
 	-- (3.0.0) A thanked rider leaves with the same click ("At once"). The old default, "When full", was stored for every player like a
 	-- choice, so it moves over once; "Off" stays, and so does what a player picks from now on. While this character is in somebody's
@@ -432,6 +437,22 @@ end
 function DR.opts()
 	local d = DR.db or DR.InitDB()
 	return d and d.opts or {}
+end
+
+-- The individual switches are the source of truth. A driver can still
+-- advertise manually, answer a lead or take an ordinary Wuber booking.
+function W.RX3IsQuiet()
+	local o = DR.opts()
+	return not (W.db and W.db.advertOnline == true or o.autoReply == true or o.autoPublic == true)
+end
+
+function W.RX3SetQuiet(on)
+	if type(on) ~= "boolean" or not W.db or not DR.SetOpt then return false end
+	W.db.advertOnline = not on
+	if on and DR.opts().autoPublic then DR.SetAutoPublic(false) end
+	DR.SetOpt("autoReply", not on)
+	W.Fire("SETTINGS", "advertOnline")
+	return true
 end
 
 -- This character's driver settings (W.Char(), with the engine's keys made sane).

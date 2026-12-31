@@ -11,6 +11,7 @@ local function setup()
 	w:joinChannel(m, "Trade - City")
 	w:advance(2)
 	m.W.Char().wizard = true
+	m.W.Mod("UI.Settings.Pages").Acts.set({ id = "advertOnline", on = true }) -- RX3: arm the overlay explicitly
 	m.W.UI.Toggle(true) w:advance(2.5)
 	m:clickText("Drive") w:advance(1.5)
 	return w, m

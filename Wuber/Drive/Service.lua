@@ -2319,6 +2319,7 @@ end)
 -- An advert is due: open and not paused (nor paused by itself), the leader's window, adEvery set, the network's
 -- 15-minute gap over, and a channel not posted to for adEvery minutes. Never in raid mode.
 function DR.AdvertDue()
+	if W.RX3IsQuiet() then return false end
 	local every = (tonumber(o().adEvery) or 0) * 60
 	if every <= 0 or not DR.Selling() or DR.IsPaused() or not DR.IsLeader() or DR.Role() ~= "driver" then return false end
 	if DR.AutoPauseReason() then return false end -- (3.0.0: whatever the reason) nobody new is taken now

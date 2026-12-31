@@ -13,6 +13,7 @@ local function world()
 	local r = T.rider(w, T.TESTCHAR, { spot = "Orgrimmar" })
 	T.settle(w)
 	r.W.db.fx = "full"
+	r.W.RX3SetPins("standard") -- exercise the original 24-pixel display option
 	return w, r
 end
 -- the window's map at this size; scale: the whole window's (some addons drag it that way); zoom: 1 is the whole map in view

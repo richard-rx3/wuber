@@ -54,7 +54,7 @@ Wuber = W -- the one global (also read by tests and by /dump)
 -- Internal builds say "a.b.c-dev" (PLAN-2.3.2 release rule): the update notice's strict a.b.c
 -- parse ignores it, every version gate (W.VerAtLeast) reads it as a.b.c. Only the CurseForge build
 -- says the plain number.
-W.VERSION = "4.2.4"
+W.VERSION = "4.2.5"
 -- A TEST install (the build the maintainer looks at in the game before it is published) is marked by one toc line,
 -- "## X-Wuber-Test-Build: 1", that tools/test-build.py writes into the installed Wuber.toc only; the published zip
 -- never has it (tools/make_release_zip.py refuses one that does). W.VERSION stays the plain number, because Leylines
@@ -871,6 +871,7 @@ W.DEFAULTS = {
 	clickSound = true,      -- the soft pop of every button (3.0.1)
 	driverSounds = "all",   -- driver sounds: "all", "fares" (fares only), or "off"
 	mapPins = true,         -- drivers on the world map
+	rx3PinSize = "small",   -- remembered separately while map pins are hidden
 	dangerMarks = false,    -- warn when enemy players were seen near a summon spot (3.0.2: off until switched on)
 	lastDest = nil,         -- the destination picked last time
 	rides = {},             -- the rider's trip history, newest last, at most 100 (W.AddTrip)
@@ -901,7 +902,7 @@ W.DEFAULTS = {
 	blockedBuild = {},      -- what the game refused, per client build: [build][cap] = true (W.Try)
 	totals = nil,           -- lifetime trip totals (W.AddTrip; built from rides on first load)
 	-- adverts in public chat (driver)
-	advertOnline = true,    -- GO ONLINE also posts one advert line (W.AdvertPlan), by the same click
+	advertOnline = false,   -- opt in to posting one advert with the Open click
 	advertAt = nil,         -- time() of our last advert (at most one per W.ADVERT_GAP)
 	directory = {},         -- founder clients: drivers confirmed directly, [key] = { name, lastSeen, dest, ruleset }
 	ruleset = nil,          -- the ruleset at the last login (tools/build-seeds.js reads it)
@@ -1206,7 +1207,12 @@ function W.InitDB()
 	for _, k in ipairs({ "chars", "rides", "favs", "watch", "hidden", "milestones", "toastAt", "blockedBuild", "directory", "tipsSeen", "feedback", "serverRuleset", "serverRulesetChosen", "serverRulesetHeard", "realmAsked", "vigProofs" }) do
 		if type(db[k]) ~= "table" then db[k] = {} end
 	end
-	if type(db.advertOnline) ~= "boolean" then db.advertOnline = true end
+	-- Older versions saved their default-on value for everyone. It cannot
+	-- distinguish permission to advertise from never opening Settings.
+	if db.rx3AdvertV ~= 1 or type(db.advertOnline) ~= "boolean" then
+		db.advertOnline, db.rx3AdvertV = false, 1
+	end
+	if db.rx3PinSize ~= "standard" then db.rx3PinSize = "small" end
 	if not FX_LEVELS[db.fx] then db.fx = "full" end
 	if not THEME_IDS[db.theme] then db.theme = "classic" end
 	if type(db.plates) ~= "boolean" then db.plates = true end

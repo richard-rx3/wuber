@@ -119,6 +119,7 @@ end
 -- and those that are on until they are switched off:
 local OPT_ON = { ["drive.answerPortals"] = "answerPortals", ["drive.skipLowOffers"] = "skipLowOffers", ["drive.autoPause"] = "autoPause", ["drive.scrollProtection"] = "scrollProtection" }
 local VALUE = {
+	rx3Quiet = function() return W.RX3IsQuiet() end,
 	advertOnline = function() return db().advertOnline ~= false end,
 	ridersWaiting = function() return db().ridersWaiting ~= false end,
 	bgAlerts = function() return db().bgAlerts == true end,
@@ -265,6 +266,8 @@ function PAGES.driving()
 				{ note = NOTES.inviteNote, mark = asked() }),
 			-- (2.8.2) off by default; Drive.Net checks the guild roster as each ride is taken
 			switch("drive.guildHouse", W.L["Guild rides on the house"], W.L["Guildies who book you with Wuber ride free. Everyone else pays your normal price."]),
+			switch("rx3Quiet", W.L["Quiet mode"], W.L["Off enables adverts on open and replies to public requests."],
+				W.L["On stops public adverts on open, automatic replies and invites from public chat. Direct bookings still work. You can still click Advertise."]),
 			switch("advertOnline", W.L["Post an advert when I go online"], W.L["One line in public chat, by the same click."],
 				W.L["Opening also posts one advert line in public chat. At most once every 15 minutes. Never in combat, never without your click. Change the words in Messages."]),
 		} },
@@ -585,6 +588,7 @@ end
 
 -- how a setting is saved when it is not simply its own key
 local SAVE = {
+	rx3Quiet = function(on) W.RX3SetQuiet(on) end,
 	advertOnline = function(on) set("advertOnline", on) end,
 	ridersWaiting = function(on) set("ridersWaiting", on) end,
 	bgAlerts = function(on) set("bgAlerts", on or nil) end,
