@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- RX3 4.4.0. The local lesson from UI/Pickup.lua lives on its own frame.
+-- RX3 4.4.1. The local lesson from UI/Pickup.lua lives on its own frame.
 -- The fictional ride, timer, choices and practice amount exist only while open.
 local _, W = ...
 local L = W.L or function(text) return text end

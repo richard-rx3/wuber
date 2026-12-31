@@ -1,74 +1,81 @@
-WUBER RX3    /    4.4.0 RC1    /    WoW Forever 16001
+WUBER RX3    /    4.4.1 PRIVATE SIMULATION    /    WoW Forever 16001
 Independent community fork by RX3 Labs. Original addon by Anita Lift.
-Local release candidate, 31 December 2026. Keep older 4.3.x betas on hold.
+31 December 2026. For private testing. Older 4.3.x betas remain on hold.
 
 INSTALL
 
 Quit the game completely. Back up your Wuber folder and saved variables.
-Move the older Wuber folder outside Interface/AddOns before installing.
-Extract the one Wuber folder to the Forever client's Interface/AddOns folder.
-The file must be Interface/AddOns/Wuber/Wuber.toc with no extra nested folder.
-Start the game again. Enable only this Wuber build for the checks below.
-A UI reload alone may miss new files.
+Move the previous Wuber folder outside Interface/AddOns. Extract this ZIP's
+one Wuber folder to the Forever client's Interface/AddOns directory. Check
+that you have Interface/AddOns/Wuber/Wuber.toc. Restart the game and enable
+Wuber RX3 Private Simulation. A UI reload alone can miss new files.
 
-QUICK START
+YOUR FIRST PICKUP
 
-/wuber or /ride       Toggle the window. Use ? to reopen the guide.
-/wuber practice       Six-step fictional ride. Rehearse accepting, declining,
-                      pausing the flight and entering the example fare.
-/wuber find Ratchet   Search 138 locations by name, area or abbreviation.
-/wuber map Ratchet    Preview a small pin on a private map, when art is available.
-/wuber drive          Check a destination, Soul Shards and supplies.
-/wuber eats           Plan water or food. Stock counts individual items.
-/wuber party          Use a private plan in an existing party.
-/wuber trips          Make optional, local notes. Zero means a free trip.
-/wuber privacy        Select a copyable journal export or manage older data.
-/wuber studio         Change colour, motion, size, launcher and saved looks.
-/wuber reset          Centre the main window. No saved notes are erased.
-/wuber close          Close local tools and end your plan.
+1. Type /wuber. Drivers opens at Scarlet Monastery. All four names are
+   fictional. The simulation works solo, on any class, without a code.
+2. Click Book next to Ember once. Look for Requested, Accepted after about
+   2 seconds, Ready at 5 seconds and Complete at 8 seconds.
+3. Choose Back to drivers. Try Mist for a decline after 2 seconds or Cinder
+   for a 12-second timeout. Ash is busy and cannot be booked.
+4. Start another run and press Cancel. The simulation should stay cancelled
+   even after 12 seconds. For a new destination, type Ratchet into the search
+   box and press Enter. Use All places for maps and favourites.
 
-The optional launcher starts hidden. Drag the top of the main window to move
-it. Escape closes the current view. Travel times are estimates. Maps mark
-approximate points and zone centres. No Blizzard map frames are changed.
+Each destination uses the same four test cases so testers can reproduce a
+result. No chat, invite, summon, trade, fare or journal entry is generated.
+Changing tabs preserves a running test. Return to Drivers to see its status.
+Closing the window, opening Practice, leaving the world, combat, death or
+a real summon prompt clears it. An area change can also clear the result.
+Copy the recap before starting another test.
 
-PRIVATE PLAN
+OPTIONAL DISCORD COORDINATION
 
-Use this only with people who already agreed to the test. Start in an existing
-party on one server and faction. Use separate players. A Warlock summon needs
-a rider and two additional helpers. Mage food or water needs one recipient.
-All party members must be online, alive and present. No raid support.
+Choose Test together, select Ember, Mist or Cinder and review the plan.
+Choose Select plan, press Ctrl+C and paste into your private tester channel.
+Choose Back to drivers. Each tester types the command and clicks Book on
+their own client. Use voice to count down if you want to start together.
+When the run ends, choose Select recap and use Ctrl+C to share your result.
+Example result
 
-1. The provider chooses the meeting place in Ride, then selects a task in
-   Drive. For food or water, choose one to six stacks.
-2. Open Party on both clients and select each other. The provider uses New
-   code and reads the 12 digits privately. The rider types them into Party.
-3. The rider selects Review and checks the person, place and task. If correct,
-   choose Accept and give the six reply digits to the provider. The provider
-   types the reply and selects Confirm. Check the details together once more.
-4. Each player uses the game's own controls. No automatic invites, casting,
-   trading, payment, chat or addon messages. Keep the test free. Use Finish
-   plan if desired. A journal entry is optional and is always self-reported.
+Wuber RX3 4.4.1 / Simulation / Scarlet Monastery / Ember / complete
 
-The plan expires three minutes after creation. Codes help catch typos. They
-cannot authenticate a person. Never give someone a password or login code.
-A local stop does not contact the other player. If anything changes, tell
-each other immediately and stop on both sides. Closing the window, starting
-practice, combat, zone transitions or invalid party information end the plan.
-A real summon prompt also closes Wuber so the game handles the decision.
-Use Trips separately afterwards if you want a note.
+Only the build, simulation label, chosen destination, fictional driver and
+outcome appear in the generated recap. Check what you share. Other people
+in that channel can see your Discord identity and anything you paste.
+Wuber cannot read or post to Discord. Nobody can control another tester's
+booking. There is no live driver directory, bot or synced session.
+
+OTHER CONTROLS
+
+/wuber or /ride          Toggle the window. Use ? for help.
+/wuber drivers Ratchet   Find fictional drivers for a destination.
+/wuber discover SM       Open the Scarlet Monastery scenarios.
+/wuber find DM           Choose among ambiguous results and press Drivers.
+/wuber map Ratchet       Preview a small pin on a private map, if available.
+/wuber practice          Six-step fictional flight with a sample fare.
+/wuber drive             Check a destination, Soul Shards and supplies.
+/wuber eats              Plan water or food. Stock counts individual items.
+/wuber trips             Make manual notes. Zero means a free trip.
+/wuber privacy           Copy your journal or manage older data.
+/wuber studio            Change colours, motion, size, launcher and looks.
+/wuber reset             Centre the window without erasing saved notes.
+/wuber close             Close local tools and clear the simulation.
+
+Drag the header to move the window. The minimap launcher starts hidden.
+Travel times and map pins are approximate. Some help text is in English.
+The old Party tab and its offer and reply codes have been retired.
 
 PRIVACY AND ROLLBACK
 
-Only settings, favourite places and optionally up to 25 manual trip notes
-persist for this version. They are account-wide. Session notes disappear on
-logout or reload by default. Trip exports are manual and omit player names.
-Check Trips before turning on retention. Appearance slots can import old
-4.3.0 colours. Older saved data is kept separately within WuberDB for rollback,
-never used to contact anyone. The optional older-data erase requires typing
-ERASE and pressing the button. Leave it untouched to preserve rollback.
+Settings, favourites and optionally up to 25 manual trip notes persist across
+the account. Simulations are never saved. Session notes disappear on logout
+or reload by default. The trip export is separate from the test recap.
+Appearance slots can import old colours. Earlier saved data stays inactive
+within WuberDB for rollback. The optional erase control requires typing ERASE
+and pressing the button. Leave it untouched to keep those older settings.
 Backup files and other addons are outside this control.
 
-To roll back, quit the game, remove this folder and restore your own backups.
-Do not resume the old public beta. No companion executable is required.
-This candidate does not connect to the Wuber or Wyft network. It contains no
-public marketplace. Live client behaviour and Blizzard approval are unverified.
+To roll back, quit the game and restore your backups. This test does not
+connect to Wuber or Wyft users. Live behaviour still needs in-game testing.
+This independent project has no Blizzard endorsement.

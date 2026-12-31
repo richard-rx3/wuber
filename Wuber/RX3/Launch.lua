@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.4.0 RC1. Single startup path for local tools. Never loads the public directory.
+-- 4.4.1. Single startup path for local tools. Never loads the public directory.
 local addon, W = ...
-W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Party"})
-local U, A = W.UI, W.view
-local ready, launcher
+W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Discovery"})
+local U, A, D = W.UI, W.view, W.Discovery
+local ready, launcher, initialAreaUntil
 local function hide()
     W.Practice.Close()
     W.Travel.ClearPin()
@@ -12,24 +12,21 @@ local function hide()
 end
 function W.Show(tab,message)
     if not ready or InCombatLockdown() then return end
-    if not W.Pages[tab] then tab="Ride" end
+    if not W.Pages[tab] then tab="Drivers" end
     W.Practice.Close()
     W.Travel.ClearPin()
-    W.db.intro=true
     A.clear,A.overwrite,A.purge=nil,nil,nil
     if tab~="Studio" then A.draft,A.themeCode=nil,nil end
-    if tab~="Party" then A.input,A.reply=nil,nil end
     U.Open(tab,message)
 end
 function W.Lesson()
     if not ready or InCombatLockdown() then return end
     hide()
-    W.db.intro=true
     return W.Practice.Open()
 end
 local function toggle()
     if U.Visible() or W.Practice.IsShown() then hide()
-    else W.Show(W.db.intro and "Ride" or "Help") end
+    else W.Show("Drivers") end
 end
 function W.Launcher()
     if not W.db.icon or not Minimap then
@@ -47,7 +44,7 @@ function W.Launcher()
     end
     launcher:Show()
 end
-local tabs={ride="Ride",drive="Drive",driver="Drive",party="Party",trips="Trips",
+local tabs={ride="Ride",drive="Drive",driver="Drive",trips="Trips",
     history="Trips",studio="Studio",theme="Studio",settings="Studio",setup="Help",help="Help",welcome="Help",privacy="Privacy"}
 local function slash(input)
     if not ready then return end
@@ -56,6 +53,7 @@ local function slash(input)
     if cmd=="close" then hide() return end
     if InCombatLockdown() then return end
     if cmd=="" then toggle()
+    elseif cmd=="discover" or cmd=="drivers" then W.Discover(rest)
     elseif cmd=="practice" then W.Lesson()
     elseif cmd=="find" or cmd=="map" then
         W.Search(rest)
@@ -83,35 +81,43 @@ local function handle(_,event,arg)
         ready=true
         W.Launcher()
         W.RegisterMarks()
+    elseif event=="PLAYER_ENTERING_WORLD" then
+        -- The first area notification can trail login by several seconds.
+        -- A pickup started from the opening screen should survive that notice.
+        initialAreaUntil=arg==true and GetTime()+8 or nil
     elseif event=="PLAYER_LEAVING_WORLD" or event=="PLAYER_LOGOUT" or event=="PLAYER_REGEN_DISABLED"
         or event=="PLAYER_DEAD" or event=="CONFIRM_SUMMON" then
         hide()
-    elseif event=="GROUP_ROSTER_UPDATE" or event=="PLAYER_FLAGS_CHANGED" or event=="UNIT_CONNECTION" then
-        if A.active then W.RefreshPlan()
-        elseif U.Visible() and U.tab=="Party" then
-            if event=="GROUP_ROSTER_UPDATE" then A.partner,A.input=nil,nil end
-            U.Draw()
-        end
     elseif event=="ZONE_CHANGED_NEW_AREA" then
-        if A.active then
-            W.Party.Cancel("Zone changed. Check the location again.")
-            W.RefreshPlan()
-        end
+        local first=initialAreaUntil
+        initialAreaUntil=nil
+        if first and GetTime()<=first then return end
         W.Travel.ClearPin()
+        if D.Current() then
+            D.Reset()
+            if U.Visible() and U.tab=="Drivers" then U.Draw("Area changed. Simulation cleared.") end
+        end
     elseif event=="DISPLAY_SIZE_CHANGED" or event=="UI_SCALE_CHANGED" then
         W.Travel.ClearPin()
         if U.Visible() then U.Center() U.Draw() end
     end
 end
 for _,event in ipairs({
-    "ADDON_LOADED","PLAYER_LOGIN","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","PLAYER_REGEN_DISABLED",
-    "PLAYER_DEAD","CONFIRM_SUMMON","GROUP_ROSTER_UPDATE","PLAYER_FLAGS_CHANGED","UNIT_CONNECTION",
+    "ADDON_LOADED","PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","PLAYER_REGEN_DISABLED",
+    "PLAYER_DEAD","CONFIRM_SUMMON",
     "ZONE_CHANGED_NEW_AREA","DISPLAY_SIZE_CHANGED","UI_SCALE_CHANGED",
 }) do events:RegisterEvent(event) end
 events:SetScript("OnEvent",handle)
 local elapsed=0
 events:SetScript("OnUpdate",function(_,dt)
-    if not A.active then return end
+    if not D.Active() then return end
     elapsed=elapsed+dt
-    if elapsed>=.5 then elapsed=0 W.RefreshPlan() end
+    if elapsed>=.1 then
+        elapsed=0
+        local now=GetTime()
+        local changed=D.Tick(now)
+        if U.Visible() and U.tab=="Drivers" then
+            if changed then U.Draw() else W.UpdateClock(now) end
+        end
+    end
 end)

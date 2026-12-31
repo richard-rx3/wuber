@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.4.0 registry. Load-time dependency tracking from the original Core.Registry.
+-- 4.4.1 registry. Load-time dependency tracking from the original Core.Registry.
 local _, W = ...
 
 local tables, order, wanted = {}, {}, {}

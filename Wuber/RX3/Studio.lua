@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- RX3 4.4.0. Reuse the bounded colour profiles and import format from Theme/Studio.lua.
+-- RX3 4.4.1. Reuse the bounded colour profiles and import format from Theme/Studio.lua.
 -- Save appearance only. No dynamic assets, profile owner names or scripted imports.
 local _, W = ...
 local S = W.Module("RX3.Studio", {})

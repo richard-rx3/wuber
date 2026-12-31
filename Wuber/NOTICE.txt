@@ -1,11 +1,11 @@
-Wuber RX3 4.4.0 RC1
+Wuber RX3 4.4.1 Private
 Original Wuber copyright (c) 2026 Anita Lift.
 Modified by RX3 Labs on 31 December 2026 for an independent community fork.
-Changes include isolated local modules, a new navigation layout, manual party
-plans, travel tools, privacy settings and removal of service networking.
+Changes include isolated local modules, a new navigation layout, simulated driver
+discovery and booking, travel tools, privacy settings and removal of service networking.
 Code is licensed under GPL-3.0-only. See LICENSE. No warranty is offered.
-Source and modification record are available on the release/4.4.0 branch at
-https://github.com/richard-rx3/wuber/tree/release/4.4.0
+Source and modification record are available on the release/4.4.1 branch at
+https://github.com/richard-rx3/wuber/tree/release/4.4.1
 
 Inter fonts copyright (c) 2016 The Inter Project Authors.
 SIL Open Font License 1.1. See Media/fonts/OFL.txt.

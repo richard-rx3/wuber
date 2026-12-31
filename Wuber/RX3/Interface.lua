@@ -34,7 +34,7 @@ function U.Text(x,y,w,h,s,size,colour,heavy,align)
     a:SetJustifyH(align or "LEFT")
     a:SetJustifyV("MIDDLE")
     a:SetWordWrap(h>=30)
-    a:SetText((s==W.view.partner and s) or L(s))
+    a:SetText(L(s))
     return a
 end
 local function enter(self)
@@ -76,7 +76,7 @@ function U.Button(id,x,y,w,h,s,fn,active,hint)
     b.caption:SetWidth(w-8)
     W.Theme.Font(b.caption,true,12)
     b.caption:SetTextColor(unpack(W.palette[active and "label" or "text"]))
-    b.caption:SetText(id:match("^member") and s or L(s))
+    b.caption:SetText(L(s))
     U.controls[id]=b
     return b
 end
@@ -131,7 +131,8 @@ local function recycle()
         end
         items.n=0
     end
-    U.status,U.timer,U.last,U.hover=nil,nil,nil,nil
+    U.status,U.last,U.hover=nil,nil,nil
+    U.timer,U.started,U.seconds=nil,nil,nil
 end
 
 local function make()
@@ -187,19 +188,19 @@ function U.Draw(msg)
     icon:SetAlpha(.65+.35*c.glow)
     U.Rect(0,0,WIDTH,3,"accent")
     U.Text(74,11,205,28,"WUBER   /   RX3",20,"text",true)
-    U.Text(75,39,220,18,"4.4.0    •    LOCAL RC1",11,"accent",true)
+    U.Text(75,39,220,18,W.VERSION.."    •    SIMULATION",11,"accent",true)
     U.Button("practice",298,20,108,34,"Practice",W.Lesson,false,"Rehearse a fictional pickup and fare.")
     U.Button("help",412,20,34,34,"?",function() W.Show("Help") end,false,"Setup and commands")
-    U.Button("close",452,20,36,34,"X",U.Close,false,"Close and cancel the local plan")
+    U.Button("close",452,20,36,34,"X",U.Close,false,"Close and clear the simulation")
     U.Rect(0,74,WIDTH,1,"line")
-    for i,tab in ipairs({"Ride","Drive","Party","Trips","Studio"}) do
+    for i,tab in ipairs({"Drivers","Ride","Drive","Trips","Studio"}) do
         local x=22+94*i-94
         U.Button(tab,x,84,90,33,tab,function() W.Show(tab) end,U.tab==tab)
     end
     U.Rect(22,499,466,1,"line")
     U.status=U.Text(22,503,466,38,"",12,"muted")
     U.Text(22,542,274,18,"Private  /  No addon messages",11,"accent",true)
-    U.Text(299,542,189,18,"RX3 LABS   •   RC1",11,"muted",true,"RIGHT")
+    U.Text(299,542,189,18,"RX3 LABS   •   PRIVATE",11,"muted",true,"RIGHT")
     W.Pages[U.tab]()
     if msg then U.Message(msg) end
 end

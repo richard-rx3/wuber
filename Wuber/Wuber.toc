@@ -1,15 +1,15 @@
 ## Interface: 16001
-## Title: Wuber RX3 |cffadff38Local RC1|r
-## Notes: Private party checklists, destination maps, travel estimates and a simulated pickup lesson. No addon networking.
+## Title: Wuber RX3 |cffadff38Private Simulation|r
+## Notes: Fictional drivers, one-click simulated booking, destination maps and practice. No addon networking.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
-## Version: 4.4.0
+## Version: 4.4.1
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## Category: Transportation
 ## X-Category: Transportation
 ## X-Wuber-Test-Build: 1
-## X-RX3-Stage: RC1
+## X-RX3-Stage: Private
 ## X-RX3-Build: 2026-12-31
 
 Core\Registry.lua
@@ -18,7 +18,7 @@ RX3\Labels.lua
 RX3\Places.lua
 RX3\Travel.lua
 RX3\Studio.lua
-RX3\Party.lua
+RX3\Discovery.lua
 RX3\Local.lua
 RX3\Practice.lua
 RX3\Interface.lua

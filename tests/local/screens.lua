@@ -12,7 +12,7 @@ local function run(locale,width,height)
     H.textMetrics=TL
     H.localeFonts=TL.LF
     local w=H.NewWorld()
-    local a,b,c,d="Ash Ember","Emil Rider","Mira Water","Elly Dawn"
+    local a,b="Ash Ember","Emil Rider"
     local legacy={autoInvite=true,autoTrade=true,groupShare=true,autoPublic=true,autoReply=true,
         autoAccept=true,watchPublic=true,autoLeave=true,advertOnline=true,vig=true,
         mentioned={["Other Player"]=1},drive=true,price=10000,adChannels="general",
@@ -55,17 +55,23 @@ local function run(locale,width,height)
         check(x)
     end
     clean()
-    assert(not W.UI.Visible() and not W.db.active and not W.Party.State())
+    assert(not W.UI.Visible() and not W.db.active and not W.Discovery.Current())
     assert(W.db.theme.accent=="A6FF00" and #W.journal==0 and legacy.drive)
     driver:slash("/wuber")
     check(driver)
-    assert(W.UI.tab=="Help")
-    click("skip")
+    assert(W.UI.tab=="Drivers" and W.UI.controls.book1 and not W.UI.controls.book4)
+    click("change")
+    assert(W.UI.tab=="Ride")
     click("next") click("prev")
     edit("query","Ratchet",true)
     assert(W.view.place.name=="Ratchet")
     click("star") click("saved") click("route1")
     assert(W.view.place.name=="Ratchet")
+    click("use")
+    assert(W.UI.tab=="Drivers")
+    click("book1")
+    assert(W.Discovery.Current().place.name=="Ratchet")
+    click("cancel") click("copyRecap") click("again")
     click("Drive") click("kind2") click("more") click("refresh") click("less") click("kind1")
     click("add")
     edit("amount","2.125",false) click("record")
@@ -85,36 +91,39 @@ local function run(locale,width,height)
     click("export") click("next") click("import")
     assert(W.db.theme.accent=="75E1EB")
     click("motion") click("icon") click("icon") click("reset")
-    click("Party")
-    w:addBot(c,{class="MAGE",spot="Ratchet",faction="Horde"})
-    w:addBot(d,{class="MAGE",spot="Ratchet",faction="Horde"})
-    w:group({a,b,c,d})
-    w:advance(1)
-    driver:slash("/wuber party")
-    rider:slash("/ride party")
-    local function selectMember(client,name)
-        for i,n in ipairs(client.W.Party.Members()) do
-            if n==name then click("member"..i,client) return end
-        end
-        error("Partner unavailable")
+    click("Drivers")
+    -- Exercise the widest destination, every simulated outcome and the recap field.
+    driver:slash("/wuber drivers Barrow Deeps: Winterspring")
+    check(driver)
+    click("together")
+    for i=1,3 do
+        click("scenario"..i)
+        click("copyPlan")
+        assert(W.UI.controls.testPlan:GetText():find("/wuber drivers Barrow Deeps: Winterspring",1,true))
     end
-    selectMember(driver,b)
-    selectMember(rider,a)
-    click("offer")
-    local offer=assert(W.Party.State())
-    edit("input",offer.code,false,rider)
-    click("review",rider)
-    click("accept",rider)
-    local outcome=assert(rider.W.Party.State())
-    edit("reply",outcome.response,false)
-    click("confirm")
-    assert(W.Party.State().stage=="confirmed")
-    click("finish")
-    assert(not W.Party.State() and W.UI.tab=="Record")
-    click("back")
-    click("cancel",rider)
+    click("returnDrivers")
+    click("book1")
+    -- Delayed initial ZONE_CHANGED_NEW_AREA must not cancel a fresh login request.
+    local seen={}
+    for i=1,12 do
+        w:advance(1)
+        local state=assert(W.Discovery.Current(),"Booking cleared "..i.."s after login").state
+        if not seen[state] then check(driver) seen[state]=true end
+    end
+    assert(seen.accepted and seen.ready and seen.complete)
+    click("copyRecap") click("again")
+    rider:slash("/ride discover SM")
+    check(rider)
+    click("book2",rider)
+    click("book3")
+    w:advance(15)
+    check(rider) check(driver)
+    assert(rider.W.Discovery.Current().state=="declined")
+    assert(W.Discovery.Current().state=="expired")
+    click("copyRecap",rider) click("close",rider)
+    click("again") click("book1")
     click("practice")
-    assert(W.Practice.IsShown() and not W.Party.State())
+    assert(W.Practice.IsShown() and not W.Discovery.Current())
     w:addBot("Other Player",{spot="Ratchet"})
     w:advance(60)
     w:chatFrom("Other Player","How is Wuber?","SAY")
@@ -131,7 +140,7 @@ local function run(locale,width,height)
         clean()
     end
     assert(not W.UI.Visible())
-    print("Checked UI, journal, party, appearance, practice isolation and command handling",locale,width,height)
+    print("Checked UI, journal, discovery, appearance, practice isolation and command handling",locale,width,height)
 end
 for _,case in ipairs({{"enUS",1280,720},{"enUS",390,412},{"deDE",1024,768},{"frFR",1024,768},
         {"esMX",1024,768},{"esES",1024,768},{"ptBR",1024,768},{"ruRU",1024,768},{"zhCN",1024,768},

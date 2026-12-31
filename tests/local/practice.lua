@@ -28,10 +28,10 @@ local function run(width, height, scale, still, locale)
                 assert(TL.width(font,size,label) <= max, "Oversized label in " .. locale .. " " .. label)
             end
         end
-        fit(82, 12, "Ride|Drive|Party|Trips|Studio")
+        fit(82, 12, "Ride|Drive|Drivers|Trips|Studio")
         fit(100, 12, "Practice")
-        fit(122, 12, "Map|Search|Next|Previous|Favourites|Save|Remove|Add trip|Clear|Cancel|Confirm|My location|Use route|Water|Food|Summon|Options|New code|Review|Start|Back|Close|Accept|Skip|Help|Save theme|Apply|Import|Export")
-        fit(435, 24, "Choose a destination|Private party|Trip history|Driver checklist|Theme Studio")
+        fit(122, 12, "Map|Search|Next|Previous|Favourites|Save|Remove|Add trip|Clear|Cancel|Confirm|My location|Book|Busy|Water|Food|Summon|Options|Review|Start|Back|Close|Accept|Skip|Help|Save theme|Apply|Import|Export")
+        fit(435, 24, "Choose a destination|Simulated drivers|Trip history|Driver checklist|Theme Studio")
         fit(274, 11, "Private  /  No addon messages")
     end
     W.Scale = function() return scale end

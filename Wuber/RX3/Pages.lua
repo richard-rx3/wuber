@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Local search, party review, read-only stock, journal and appearance.
+-- Local search, simulated discovery, read-only stock, journal and appearance.
 local _, W = ...
-local U, T, P, S = W.UI, W.Travel, W.Party, W.Studio
+local U, T, D, S = W.UI, W.Travel, W.Discovery, W.Studio
 local A={query="",page=1,kind="summon",stacks=1,role="Ride",amount="0",slot=1,log=1}
 W.view=A
-local pages=W.Module("RX3.Pages", {"RX3.Interface", "RX3.Local", "RX3.Travel", "RX3.Party", "RX3.Studio"})
+local pages=W.Module("RX3.Pages", {"RX3.Interface", "RX3.Local", "RX3.Travel", "RX3.Discovery", "RX3.Studio"})
 W.Pages=pages
 local text, button, field, draw, tell=U.Text,U.Button,U.Field,U.Draw,U.Message
 local function heading(s) U.Text(22,128,466,27,s,18,"text",true) end
@@ -29,12 +29,15 @@ local function pick(p)
     T.ClearPin()
     draw()
 end
-function W.Search(raw)
+local function lookup(raw)
     A.query=raw:sub(1,70):gsub("[%c|]","")
     A.page,A.only=1,false
     local items=T.Search(A.query)
     A.place=T.Find(A.query) or (#items==1 and items[1] or nil)
     T.ClearPin()
+end
+function W.Search(raw)
+    lookup(raw)
     W.Show("Ride")
 end
 local function search() W.Search(A.query) end
@@ -47,6 +50,7 @@ local function selection()
 end
 function pages.Ride()
     heading("Choose a destination")
+    local shownQuery=A.query
     field("query",22,167,244,A.query,70,function(t) A.query=t:gsub("[%c|]","") end,search,"Try a city, dungeon, zone or abbreviation. Press Enter to search.")
     button("search",272,167,91,33,"Search",search)
     button("saved",369,167,119,33,"Favourites",function()
@@ -87,10 +91,12 @@ function pages.Ride()
         draw(list[name()] and "Saved to favourites." or "Removed from favourites.")
     end,false,"Toggle favourite destination")
     button("here",211,454,133,34,"My location",located)
-    button("use",350,454,138,34,"Use route",function()
-        if selection() then W.Show("Party") end
-    end,true,"Plan with an existing party member.")
-    tell("No public listings. Use Party for private plans or Practice for the walkthrough.")
+    button("use",350,454,138,34,"Drivers",function()
+        if A.query~=shownQuery then
+            if A.query:find("%S") then W.Discover(A.query) else W.Search("") end
+        elseif selection() then W.Discover(A.place.name) end
+    end,true,"Show simulated drivers for this destination.")
+    tell("Choose a place, then select Drivers for a simulated summon.")
 end
 
 local tasks={"summon","food","water"}
@@ -128,139 +134,177 @@ function pages.Drive()
     end
     button("refresh",22,454,146,34,"Refresh bags",function() draw() end)
     button("add",174,454,141,34,"Add trip",function() A.role="Drive" W.Show("Record") end)
-    button("plan",321,454,167,34,"Party",function()
-        if selection() then W.Show("Party") end
-    end,true,"Create a manual plan for a named party member.")
+    button("plan",321,454,167,34,"Drivers",function()
+        if selection() then W.Discover(A.place.name) end
+    end,true,"See simulated Warlocks for the selected route.")
     tell("Read-only checklist. No public ads, automated actions or payment requests.")
 end
 
-local function resetEntry()
-    A.input,A.reply,A.clear=nil,nil,nil
-end
 function W.EndSession()
-    if P.State() then P.Cancel() end
-    resetEntry()
-    A.partner,A.active,A.draft,A.amount=nil,nil,nil,"0"
+    D.Reset()
+    A.scenario=nil
+    A.draft,A.clear,A.amount,A.place=nil,nil,"0",nil
     A.purge,A.themeCode,A.overwrite,A.query,A.only,A.page=nil,nil,nil,"",false,1
 end
-local function proceed(s,why)
-    if not s then
-        if A.active and not P.State() then W.EndSession() draw(why) else tell(why) end
+
+-- The directory resolves only catalogue places. A partial search never books
+-- an old result, and a second destination cannot replace an active pickup.
+function W.Discover(raw)
+    if D.Active() then
+        W.Show("Drivers","A simulation is in progress. Cancel it to choose another driver.")
         return
     end
-    A.active=true
-    resetEntry()
+    if raw and raw~="" then
+        lookup(raw)
+        if not A.place then
+            W.Show("Ride","Choose a destination from the results, then select Drivers.")
+            return
+        end
+        D.Reset()
+    end
+    W.Show("Drivers")
+end
+
+local states={
+    requested={"Request sent in simulation","Waiting for the fictional driver to respond.",1},
+    accepted={"Booking accepted","The driver is preparing your simulated pickup.",2},
+    ready={"Ready for pickup","The simulation will finish automatically. No spell will be cast.",3},
+    complete={"Pickup complete","The simulated ride is over. Your gold and trip journal are unchanged.",4},
+    cancelled={"Booking cancelled","The simulation stopped. Try another driver when you’re ready.",0},
+    declined={"Driver declined","The driver declined this test request. Choose another driver to retry.",0},
+    expired={"Request timed out","No response in 12 seconds. Choose another driver to retry.",0},
+}
+local function selectText(box,value)
+    if not box or not value then return end
+    box:SetText(value)
+    box:SetFocus()
+    box:HighlightText()
+    tell("Press Ctrl+C, then paste into your private test channel. Nothing is sent automatically.")
+end
+local function copyRecap()
+    if not D.Active() then selectText(U.controls.recap,D.Recap()) end
+end
+local function again()
+    if D.Active() then return end
+    local last=D.Current()
+    if last and not A.place then A.place=last.place end
+    D.Reset()
     draw()
 end
-local function cancel()
-    P.Cancel()
-    W.EndSession()
-    draw("Closed here. Tell your partner separately.")
-end
-local function accept()
-    proceed(P.Accept())
-end
-local function confirm()
-    proceed(P.Confirm(A.reply))
-end
-local function review()
-    proceed(P.Review(A.partner,A.input))
-end
-local function offer()
-    if selection() then proceed(P.Offer(A.partner,A.kind,A.place,A.stacks)) end
-end
-local function finish()
-    local s,why=P.State()
-    if not s then W.EndSession() draw(why) return end
-    if s.stage~="confirmed" and s.stage~="accepted" then return end
-    A.kind,A.place,A.stacks=s.kind,s.place,s.stacks
-    A.role=s.role=="provider" and "Drive" or "Ride"
-    P.Cancel()
-    W.EndSession()
-    W.Show("Record","Optional personal entry. Only log a trip you actually completed.")
-end
-local function expiry(s)
-    return ("Expires in %d:%02d"):format(math.floor(s.remaining/60),s.remaining%60)
-end
-function W.RefreshPlan()
-    if not A.active then return end
-    local s,why=P.State()
-    if s then
-        if U.timer then U.timer:SetText(expiry(s)) end
-    else
-        W.EndSession()
-        draw(why or "Plan closed.")
+local function booking(s)
+    local details=states[s.state]
+    heading(details[1])
+    strip(163,"SIMULATED SUMMON   /   "..s.driver.name)
+    text(22,187,466,27,s.place.name,17,"text",true)
+    for i,label in ipairs({"Requested","Accepted","Ready","Complete"}) do
+        local colour=i<=details[3] and "accent" or "muted"
+        U.Rect(22+(i-1)*118,234,112,4,i<=details[3] and "accent" or "line")
+        text(22+(i-1)*118,244,112,22,label,12,colour,true,"CENTER")
     end
-end
-local function current(s)
-    A.active=true
-    text(22,165,292,22,s.role=="provider" and "YOUR OFFER" or "YOUR REQUEST",12,"accent",true)
-    U.timer=text(315,165,173,22,expiry(s),13,"muted",true,"RIGHT")
-    text(22,193,466,26,s.name,16,"text",true)
-    info(222,W.kinds[s.kind].."   /   "..s.place.name..(s.kind=="summon" and "" or ("   /   "..s.stacks.." stacks")))
-    U.Rect(22,255,466,1,"line")
-    if s.stage=="offer" then
-        strip(265,"GIVE THESE DIGITS TO THE RIDER YOURSELF")
-        text(22,290,466,34,s.code,23,"accent",true)
-        hint(332,"Ask the rider to review the details and give you their six reply digits. Enter the reply below.")
-        field("reply",22,388,232,A.reply,20,function(v) A.reply=v end,confirm,"Enter the rider’s six reply digits.")
-        button("confirm",260,388,228,33,"Confirm",confirm,true)
-    elseif s.stage=="review" then
-        strip(269,"REVIEW TOGETHER")
-        hint(300,"Check the provider, location and task with your partner. Accept to display your six reply digits.")
-        hint(358,"This is a no-fare plan. You will make all gameplay decisions yourself.")
-        button("accept",255,454,233,34,"Accept",accept,true)
-    else
-        if s.stage=="accepted" then
-            strip(265,"TELL YOUR PARTNER YOUR REPLY DIGITS")
-            text(22,289,466,34,s.response,23,"accent",true)
-            hint(328,"Ask your partner to confirm. Check the provider and destination again in the game.")
-        else
-            text(22,273,466,27,"Reply matched",18,"accent",true)
-            hint(313,"Confirm the recipient again in the game. Each player controls their own actions.")
-        end
-        hint(383,s.kind=="summon" and "Check that both helpers are present. Cast, help or accept through the game only." or "Check item rank and quantity, then complete both sides of the trade manually.")
-        button("finish",255,454,233,34,"Finish plan",finish,true,"Close and optionally log a completed trip.")
-    end
-    button("cancel",22,454,226,34,"Cancel",cancel,false,"Stop this plan locally and notify your partner yourself.")
-    tell("Only you see this plan. Closing Wuber cancels it here. Tell your partner if you stop.")
-end
-function pages.Party()
-    heading("Private party")
-    local s=P.State()
-    if s then current(s) return end
-    local members,why=P.Members()
-    if #members==0 then
-        A.partner=nil
-        info(172,why or "Form a party first.","accent")
-        hint(211,"Start with your own group on one server and faction. The Warlock needs a rider and two helpers. A Mage needs one recipient.")
-        hint(270,"Choose a destination in Ride. Providers choose a task in Drive. Both players then select each other here.")
-        hint(326,"The provider reads out the plan code. The rider reviews it and gives six digits back. Nothing is sent by Wuber.")
-        button("again",22,454,222,34,"Refresh party",function() draw() end)
-        button("demo",250,454,238,34,"Practice",W.Lesson,true)
-        tell("No party required for local practice or travel planning.")
-        return
-    end
-    local found
-    for i,v in ipairs(members) do
-        if A.partner==v then found=true end
-        button("member"..i,22+236*((i-1)%2),166+36*math.floor((i-1)/2),230,31,v,function()
-            A.partner=v
-            resetEntry()
+    hint(276,details[2])
+    if D.Active() then
+        U.timer=text(22,341,466,21,"",11,"accent",true)
+        U.started=s.started
+        W.UpdateClock(GetTime())
+        hint(365,"You can browse other tabs while you wait. Return to Drivers to see the result. Closing Wuber clears this run.")
+        button("cancel",22,454,220,34,"Cancel",function()
+            D.Tick(GetTime())
+            D.Cancel()
             draw()
-        end,A.partner==v,"Select "..v)
+        end,false,"End this simulation immediately.")
+        tell("No player has been contacted. No party or booking code is needed.")
+    else
+        strip(330,"TEST RECAP   /   OPTIONAL")
+        field("recap",22,356,466,D.Recap(),180,nil,nil,"Use Select recap to restore the original text and highlight it.")
+        hint(396,"To compare results, select the recap, press Ctrl+C and paste it into your private test channel.")
+        button("copyRecap",22,454,220,34,"Select recap",copyRecap,false,"Highlight the result for manual copying.")
+        button("again",248,454,240,34,"Back to drivers",again,true)
+        tell("This result is local. No messages were sent and no trip was recorded.")
     end
-    if not found then A.partner=nil end
-    strip(246,"PROVIDER   /   CHOOSE TASK IN DRIVE")
-    info(268,W.kinds[A.kind].."   /   "..name()..(A.kind=="summon" and "" or "   /   "..A.stacks.." stacks"))
-    button("edit",22,297,230,33,"Drive",function() W.Show("Drive") end)
-    button("offer",258,297,230,33,"New code",offer,true,"Make a three-minute no-fare plan for the selected player.")
-    strip(349,"RIDER   /   ENTER THE 12 OFFER DIGITS")
-    field("input",22,377,230,A.input,20,function(v) A.input=v end,review,"Ask the provider for the three groups of four digits.")
-    button("review",258,377,230,33,"Review",review,true)
-    hint(433,"Select each other first. Exchange codes yourself by voice or a private message. Double-check the plan together.")
-    tell("These codes help catch typos. They cannot verify another person’s identity.")
 end
+
+function W.UpdateClock(now)
+    if not U.timer then return end
+    local seconds=math.max(0,math.floor(now-U.started))
+    if U.seconds~=seconds then
+        U.seconds=seconds
+        U.timer:SetText("PRIVATE TEST   /   "..seconds.."s elapsed")
+    end
+end
+
+-- No external integration. Only a fixed scenario and a canonical destination
+-- can enter this copyable note. The edit box never feeds the booking model.
+local outcomes={"pickup in 8s","decline in 2s","timeout in 12s"}
+function pages.Together()
+    local route=A.place or T.Find("Scarlet Monastery")
+    local drivers=D.List(route)
+    local index=A.scenario or 1
+    heading("Test together")
+    hint(163,"Pick a scenario for your group. Everyone runs a separate simulation. You can compare results in a private Discord channel.")
+    strip(222,"01   /   CHOOSE A FICTIONAL DRIVER")
+    for i=1,3 do
+        button("scenario"..i,22+157*(i-1),249,152,33,drivers[i].name,function()
+            A.scenario=i
+            draw()
+        end,index==i)
+    end
+    local note="Wuber RX3 "..W.VERSION.." simulation. Run `/wuber drivers "..route.name..
+        "` and click Book next to "..drivers[index].name..". Expect a "..outcomes[index].."."
+    strip(299,"02   /   PREVIEW THE TEST PLAN")
+    hint(323,note)
+    field("testPlan",22,379,466,note,180,nil,nil,"Select the plan, then press Ctrl+C to copy it.")
+    button("copyPlan",22,454,220,34,"Select plan",function()
+        selectText(U.controls.testPlan,note)
+    end,false,"Highlight the original plan for manual copying.")
+    button("returnDrivers",248,454,240,34,"Back to drivers",function() W.Show("Drivers") end,true)
+    tell("Select plan, press Ctrl+C and paste it yourself. Wuber never connects to Discord.")
+end
+
+local scenarios={"Available   /   Pickup","Available   /   Decline test","Available   /   Timeout test","On another ride"}
+function pages.Drivers()
+    local s=D.Current()
+    if s then booking(s) return end
+    A.place=A.place or T.Find("Scarlet Monastery")
+    local route=A.place
+    heading("Simulated drivers")
+    local function find()
+        local query=U.controls.destination:GetText()
+        if not query:find("%S") then W.Search("") else W.Discover(query) end
+    end
+    field("destination",22,164,248,route.name,70,nil,find,"Enter a destination or abbreviation and press Enter.")
+    button("findDrivers",276,164,94,33,"Search",find)
+    button("change",376,164,112,33,"All places",function()
+        A.query,A.only,A.page="",false,1
+        W.Show("Ride")
+    end,false,"Browse all destinations, favourites and maps.")
+    text(22,208,466,24,"Summon to "..route.name,14,"accent",true)
+    for i,driver in ipairs(D.List(route)) do
+        local y=240+(i-1)*50
+        U.Rect(22,y,466,1,"line")
+        text(22,y+5,111,38,driver.name,15,"text",true)
+        text(138,y+5,230,38,scenarios[i],12,"muted")
+        if driver.busy then
+            text(376,y+8,112,32,"Busy",12,"muted",true,"CENTER")
+        else
+            button("book"..i,376,y+8,112,32,"Book",function()
+                if U.controls.destination:GetText()~=route.name then
+                    find()
+                    return
+                end
+                local session,why=D.Book(route,driver.id,GetTime())
+                if session then draw() else tell(why) end
+            end,true,"Start one simulated pickup with "..driver.name.." at "..route.name..".")
+        end
+    end
+    text(22,445,284,44,"Fictional drivers only. Click Book to start a private simulation.",13,"muted")
+    button("together",318,451,170,34,"Test together",function()
+        if U.controls.destination:GetText()~=route.name then find() return end
+        A.scenario=1
+        W.Show("Together")
+    end,false,"Prepare a test plan you can copy to a private channel.")
+    tell("No party, booking code or Discord account required. Nothing is sent to other players.")
+end
+
 
 local function record()
     if not selection() then return end
@@ -307,7 +351,7 @@ function pages.Trips()
         end
     end
     if #rows==0 then
-        hint(225,"Add a local note after your trip. Practice never writes to this journal. Your last 25 entries can be kept on this device.")
+        hint(225,"Add a local note after your trip. Simulations never write to this journal. Your last 25 entries can be kept on this device.")
         hint(279,"Saving between sessions is off by default. No player names, messages or exact positions are included.")
     end
     button("prev",22,373,108,29,"Previous",function() A.log=math.max(1,A.log-1) draw() end)
@@ -403,23 +447,23 @@ function pages.Studio()
 end
 function pages.Help()
     heading("Welcome to Wuber RX3")
-    strip(171,"01   /   START WITH PRACTICE")
-    hint(193,"Try a pickup using made-up offers, a simulated flight and practice gold. No other player is contacted.")
-    strip(249,"02   /   PLAN A TRIP")
-    hint(271,"Search Ride for a destination. In Drive, check items or select a task. Use Party with people already in your group.")
-    strip(327,"03   /   STAY IN CONTROL")
-    hint(349,"Invite, cast, accept and trade in the game yourself. Trips is an optional local notebook. No public directory or automatic invites.")
-    info(410,"/wuber practice     /wuber find Ratchet     /wuber studio")
-    button("skip",22,454,142,34,"Ride",function() W.Show("Ride") end)
+    strip(171,"01   /   BOOK A SIMULATED RIDE")
+    hint(193,"Open Drivers and click Book next to Ember. Watch the pickup complete in eight seconds. No group, payment or codes required.")
+    strip(249,"02   /   EXPLORE")
+    hint(271,"Search Ride for destinations and maps. Try Drive for supply checks. Practice includes a fictional flight and sample payment.")
+    strip(327,"03   /   COMPARE TEST RESULTS")
+    hint(349,"Select the recap after a run, then copy it to share privately. Each tester runs a separate simulation. No real driver is contacted.")
+    info(410,"/wuber drivers Ratchet     /wuber practice     /wuber studio")
+    button("skip",22,454,142,34,"Drivers",function() W.Show("Drivers") end,true)
     button("privacy",170,454,150,34,"Privacy",function() W.Show("Privacy") end)
-    button("try",326,454,162,34,"Practice",W.Lesson,true)
+    button("try",326,454,162,34,"Practice",W.Lesson)
     tell("Click ? to reopen this guide. Drag the header to move the window.")
 end
 
 function pages.Privacy()
     heading("Privacy and local data")
     strip(166,"CURRENT VERSION")
-    hint(189,"Party identities and codes stay in memory during a plan. Close Wuber to end it. Only your settings, favourite places and optional journal are saved.")
+    hint(189,"Simulations clear when you close Wuber. Only settings, favourite places and optional journal entries are saved here.")
     local rows={"Date,Role,Task,Place,Copper"}
     for _,r in ipairs(W.journal) do
         rows[#rows+1]=date("%Y-%m-%d %H:%M",r.at)..","..r.role..","..r.kind..',"'..r.place..'",'..r.copper
@@ -430,7 +474,7 @@ function pages.Privacy()
         e:SetText(data)
         e:SetFocus()
         e:HighlightText()
-        tell("Press Ctrl+C to copy your trip notes. This export omits names and codes.")
+        tell("Press Ctrl+C to copy your trip notes. This export omits names and bookings.")
     end,false,"Select your journal in CSV format. Only you can copy it.")
     button("back",253,245,235,33,"Trips",function() W.Show("Trips") end)
     field("csv",22,286,466,"",4096,nil,nil,"Local export only. Text you type here is ignored.")

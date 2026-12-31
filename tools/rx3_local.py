@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Validate the exact local runtime, run the offline suites and build a reproducible RC ZIP."""
+"""Validate the exact local runtime, run the offline suites and build a reproducible private test ZIP."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -13,12 +13,12 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'Wuber'
-VERSION = '4.4.0'
+VERSION = '4.4.1'
 MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
-           'RX3/Party RX3/Local RX3/Practice RX3/Interface RX3/Pages RX3/Launch').split()
+           'RX3/Discovery RX3/Local RX3/Practice RX3/Interface RX3/Pages RX3/Launch').split()
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
-CASES = ['party', 'party_world', 'practice', 'screens', 'travel', 'upgrade']
+CASES = ['discovery', 'simulation_world', 'practice', 'screens', 'travel', 'upgrade']
 STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
           'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
           'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',
@@ -29,6 +29,8 @@ EXPECTED = STATIC | {name + '.lua' for name in MODULES}
 DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGList|'
                   r'Send(?:Chat|Addon)Message\w*|RegisterAddonMessagePrefix|'
                   r'Join\w*Channel\w*|LeaveChannelByName|SetChannelPassword|CHAT_MSG_\w+|'
+                  r'UnitGUID|UnitName|UnitFullName|IsInGroup|IsInRaid|GetNumGroupMembers|GetNumSubgroupMembers|'
+                  r'GROUP_ROSTER_UPDATE|GetRaidRosterInfo|GetPlayerInfoByGUID|'
                   r'ChatFrame_\w+|InviteUnit|AcceptGroup|DeclineGroup|LeaveParty|'
                   r'UninviteUnit|PromoteToLeader|ConvertToRaid|FollowUnit|TargetUnit|'
                   r'AcceptTrade|ClickTradeButton|InitiateTrade|CancelTrade|SetTradeMoney|'
@@ -50,7 +52,7 @@ def check():
     actual = {p.relative_to(DIR).as_posix() for p in paths if p.is_file()}
     require(actual == EXPECTED, 'Unexpected or missing files: ' + repr(sorted(actual ^ EXPECTED)))
     toc = (DIR/'Wuber.toc').read_text(encoding='utf-8').splitlines()
-    require('## Version: ' + VERSION in toc and '## X-RX3-Stage: RC1' in toc, 'Wrong version')
+    require('## Version: ' + VERSION in toc and '## X-RX3-Stage: Private' in toc, 'Wrong version')
     require('## X-Wuber-Test-Build: 1' in toc, 'Candidate marker missing')
     require([s for s in toc if s.startswith('## SavedVariables')] == ['## SavedVariables: WuberDB'],
             'Unexpected saved variable')
