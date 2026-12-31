@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Retain the original 4.5.0 lesson. Only the flight and portal use PickupScene.
+-- The six-step local lesson uses the same phone, palette and controls as Ride.
 -- The fictional ride, timer, choices and practice amount exist only while open.
 local _, W = ...
 local L = W.L or function(text) return text end
-local Mod = W.Module("RX3.Practice", {"Theme.Tokens", "RX3.PickupScene"})
+local Mod = W.Module("RX3.Practice", {"Theme.Tokens", "RX3.Phone", "RX3.PickupScene"})
 W.Practice = Mod
 
 local f, pending
-local WIDTH, HEIGHT, LEFT, SPACE = 432, 456, 22, 388
+local WIDTH, HEIGHT, LEFT, SPACE = 376, 657, 26, 324
+local HALF, BUTTON, MAP = (SPACE-8)/2, 46, 211
+local P = W.Phone
 local MEDIA = "Interface\\AddOns\\Wuber\\Media\\"
 local city = { name = "Ember", place = "Ironforge", fare = 2 }
 local village = { name = "Ashveil", place = "Kharanos", fare = 1 }
@@ -42,7 +44,7 @@ end
 
 local function leave()
     Mod.Close()
-    if not InCombatLockdown() then W.Show("Ride") end
+    if not InCombatLockdown() then W.Show("Home") end
 end
 
 local function block(parent, layer, x, y, width, height)
@@ -61,23 +63,26 @@ local function words(parent, x, y, width, height, size, bold, center)
     t:SetJustifyV(center and "MIDDLE" or "TOP")
     t:SetWordWrap(not center)
     t:SetSpacing(2)
-    t:SetTextColor(0.95, 0.97, 1)
     return t
+end
+
+local function buttonColour(b,hover)
+    local c=W.palette
+    b.fill:SetColorTexture(unpack(b.primary and c.gold or hover and c.hover or c.card))
+    b.label:SetTextColor(unpack(b.primary and c.ink or c.text))
+    b:SetAlpha(not b:IsEnabled() and .48 or b.primary and hover and .9 or 1)
 end
 
 local function button(parent, x, y, width, title, action, primary)
     local b = CreateFrame("Button", nil, parent)
-    b:SetSize(width, 37)
+    b:SetSize(width, BUTTON)
     b:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
-    b.fill = b:CreateTexture(nil, "BACKGROUND")
-    b.fill:SetAllPoints()
-    b.fill:SetColorTexture(0.115, 0.16, 0.19, 1)
-    local glint = b:CreateTexture(nil, "HIGHLIGHT")
-    glint:SetAllPoints()
-    glint:SetColorTexture(1, 1, 1, 0.085)
-    b.label = words(b, 0, 0, width, 37, 14, true, true)
+    b.fill = P.Round(b,"BACKGROUND",1,20)
+    b.primary = primary
+    b.label = words(b, 0, 0, width, BUTTON, width==HALF and 12 or 14, true, true)
     b.label:SetText(L(title))
-    if primary then b.label:SetTextColor(0.025, 0.045, 0.07) end
+    b:SetScript("OnEnter", function() if b:IsEnabled() then buttonColour(b,true) end end)
+    b:SetScript("OnLeave", function() buttonColour(b,false) end)
     b:SetScript("OnClick", function()
         if pending and b:IsVisible() and b:IsEnabled() then action() end
     end)
@@ -86,30 +91,30 @@ end
 
 local function active(b, enabled)
     b:SetEnabled(enabled)
-    b:SetAlpha(enabled and 1 or 0.48)
+    buttonColour(b,false)
 end
 
--- Only the fourth step and the brief portal transition use the new artwork.
--- The controls, six-step header and window geometry belong to the old lesson.
+-- Motion is confined to the fourth step and the brief portal transition.
 local stops = {0, 10, 20, 20.8, 21.8, 24}
 local startFlight, seek, tick, trade
 local function buildFlight()
     local strip = CreateFrame("Frame", nil, f)
     f.flight = strip
-    strip:SetSize(SPACE, 196)
-    strip:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT, -104)
-    strip.caption = words(strip, 0, 168, SPACE, 24, 13, true, true)
+    strip:SetSize(SPACE, MAP+46)
+    strip:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT, -142)
+    strip.caption = words(strip, 0, MAP+9, SPACE, 30, 13, true, true)
     local slider = CreateFrame("Slider", nil, strip)
     strip.slider = slider
-    slider:SetPoint("TOPLEFT", strip, "TOPLEFT", 6, -169)
+    slider:SetPoint("TOPLEFT", strip, "TOPLEFT", 6, -MAP-12)
     slider:SetSize(SPACE-12, 23)
     slider:SetOrientation("HORIZONTAL")
     slider:SetMinMaxValues(0, 24)
     slider:SetValueStep(.05)
     if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
-    block(slider, "BACKGROUND", 0, 10, SPACE-12, 3):SetColorTexture(.28,.37,.41,1)
+    strip.track = block(slider, "BACKGROUND", 0, 10, SPACE-12, 3)
     strip.fill = block(slider, "BORDER", 0, 10, 1, 3)
     local thumb = slider:CreateTexture(nil, "ARTWORK")
+    strip.thumb = thumb
     thumb:SetTexture(MEDIA.."circle")
     thumb:SetSize(15,15)
     slider:SetThumbTexture(thumb)
@@ -136,7 +141,7 @@ local function paint(p)
     local t, o, strip = p.time, p.offer, f.flight
     local warp = p.stage == "warp" and p.warp or nil
     if not strip.scene then strip.scene = W.PickupScene.New(strip, SPACE) end
-    W.PickupScene.Flight(strip.scene, o==city and "iron" or "khar", o.name, t, 165, p.calm, warp)
+    W.PickupScene.Flight(strip.scene, o==city and "iron" or "khar", o.name, t, MAP, p.calm, warp)
     local scrub = p.watch and not p.calm and not warp
     strip.slider:SetShown(scrub)
     strip.caption:SetShown(not scrub)
@@ -208,18 +213,18 @@ local function lesson(p, stage, step, title, route, driver, warning, primary, se
     release(p)
     p.stage, f.stage = stage, stage
     local animated = stage=="flight" or stage=="warp"
-    for _,label in ipairs({f.route, f.driver, f.warning, f.hint}) do label:SetShown(not animated) end
+    f.card:SetShown(not animated)
+    for _,label in ipairs({f.route, f.driver, f.warning}) do label:SetShown(not animated) end
     f.status:SetText(L("PRACTICE") .. "   " .. step .. "/6   ·   " .. L(p.sent and "1 simulated request" or "0 requests"))
-    local r, g, b = W.Colors()
     for i, bar in ipairs(f.bars) do
-        if i <= step then bar:SetColorTexture(r, g, b, 1)
-        else bar:SetColorTexture(0.18, 0.24, 0.25, 1) end
+        bar:SetColorTexture(unpack(i <= step and W.palette.accent or W.palette.line))
     end
     f.title:SetText(L(title))
     f.route:SetText(route)
     f.driver:SetText(driver)
     f.warning:SetText(warning)
     f.hint:SetText(hint or "")
+    f.hint:SetShown(hint~=nil)
     f.pace:SetShown(stage == "offers")
     f.gold:SetShown(stage == "trade")
     f.flight:SetShown(animated)
@@ -231,9 +236,11 @@ local function lesson(p, stage, step, title, route, driver, warning, primary, se
     f.alternate:SetShown(secondary ~= nil)
     local restart = stage ~= "offers" and stage ~= "done" and stage ~= "declined"
     f.restart:SetShown(restart)
-    local width = restart and 190 or SPACE
+    local width = restart and HALF or SPACE
     f.cancel:SetWidth(width)
     f.cancel.label:SetWidth(width)
+    W.Theme.Font(f.cancel.label,true,restart and 12 or 14)
+    buttonColour(f.cancel,false)
     f.cancel.label:SetText(L(stage == "done" and "Done" or "Leave practice"))
 end
 
@@ -374,6 +381,7 @@ local function resize()
     if f then
         local scale = math.min(W.Scale(), (UIParent:GetWidth() - 16) / WIDTH, (UIParent:GetHeight() - 16) / HEIGHT)
         f:SetScale(math.max(0.1, scale))
+        P.Paint(f.phone,"SIM")
     end
 end
 
@@ -390,44 +398,46 @@ local function make()
     f:SetScript("OnDragStart", function(self) self:StartMoving() self.moving = true end)
     f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() self.moving = nil end)
     table.insert(UISpecialFrames, "WuberPractice")
-    block(f, "BACKGROUND", 0, 0, WIDTH, HEIGHT):SetColorTexture(0.22, 0.28, 0.31, 1)
-    block(f, "BORDER", 1, 1, WIDTH-2, HEIGHT-2):SetColorTexture(0.038, 0.063, 0.084, 1)
-    f.status = words(f, LEFT, 20, 294, 18, 12, true)
-    f.tag = words(f, WIDTH-LEFT-88, 20, 88, 18, 12, true)
-    f.tag:SetJustifyH("RIGHT")
-    f.tag:SetText(L("LOCAL ONLY"))
+    f.phone = P.Build(f)
+    f.phone.home:SetScript("OnClick",leave)
+    f.status = words(f, LEFT, 49, SPACE, 20, 12, true)
     f.bars = {}
-    for i = 1, 6 do f.bars[i] = block(f, "ARTWORK", LEFT+(i-1)*66, 46, 58, 3) end
-    f.title = words(f, LEFT, 68, SPACE, 35, 24, true)
-    f.route = words(f, LEFT, 111, SPACE, 42, 15)
-    f.driver = words(f, LEFT, 158, SPACE, 38, 14, true)
-    f.warning = words(f, LEFT, 194, SPACE, 54, 14)
-    f.warning:SetTextColor(0.78, 0.84, 0.89)
-    f.hint = words(f, LEFT, 255, SPACE, 37, 13, true, true)
-    f.pace = button(f, LEFT, 255, SPACE, "", function()
+    for i = 1, 6 do f.bars[i] = block(f, "ARTWORK", LEFT+(i-1)*55, 75, 49, 3) end
+    f.title = words(f, LEFT, 96, SPACE, 35, 23, true)
+    f.card = P.Round(f, "BACKGROUND", 1, 16, LEFT, 142, SPACE, 105)
+    f.route = words(f, LEFT+14, 156, SPACE-28, 46, 15)
+    f.driver = words(f, LEFT+14, 204, SPACE-28, 38, 13, true)
+    f.warning = words(f, LEFT, 266, SPACE, 78, 14)
+    f.hint = words(f, LEFT, 355, SPACE, BUTTON, 13, true, true)
+    f.pace = button(f, LEFT, 355, SPACE, "", function()
         if pending.stage == "offers" then
             pending.slow = not pending.slow
             offers(pending)
         end
     end)
-    f.simulate = button(f, LEFT, 306, SPACE, "", function() act(true) end, true)
-    f.alternate = button(f, LEFT, 351, SPACE, "", function() act(false) end)
-    f.cancel = button(f, LEFT, 396, SPACE, "", leave)
-    f.restart = button(f, LEFT+198, 396, 190, "Restart", function() offers(pending) end)
+    f.simulate = button(f, LEFT, 419, SPACE, "", function() act(true) end, true)
+    f.alternate = button(f, LEFT, 476, SPACE, "", function() act(false) end)
+    f.shield = block(f,"ARTWORK",126,544,17,17)
+    P.Icon(f.shield,"shield")
+    f.tag = words(f, 150, 540, 128, 24, 12, true, true)
+    f.tag:SetJustifyH("LEFT")
+    f.tag:SetText(L("LOCAL ONLY"))
+    f.cancel = button(f, LEFT, 585, SPACE, "", leave)
+    f.restart = button(f, LEFT+HALF+8, 585, HALF, "Restart", function() offers(pending) end)
     buildFlight()
     f.gold = CreateFrame("Frame", nil, f)
-    f.gold:SetSize(SPACE, 37)
-    f.gold:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT, -255)
-    block(f.gold, "BACKGROUND", 0, 0, SPACE, 37):SetColorTexture(0.13, 0.18, 0.21, 1)
-    words(f.gold, 0, 0, 147, 37, 14, true, true):SetText(L("Practice gold"))
-    block(f.gold, "ARTWORK", 146, 5, 1, 27):SetColorTexture(0.4, 0.5, 0.55, 1)
+    f.gold:SetSize(SPACE, BUTTON)
+    f.gold:SetPoint("TOPLEFT", f, "TOPLEFT", LEFT, -355)
+    f.gold.fill = P.Round(f.gold,"BACKGROUND",0,12)
+    f.gold.label = words(f.gold, 0, 0, 147, BUTTON, 14, true, true)
+    f.gold.label:SetText(L("Practice gold"))
+    f.gold.divider = block(f.gold, "ARTWORK", 146, 8, 1, BUTTON-16)
     local edit = CreateFrame("EditBox", nil, f.gold)
     f.gold.edit = edit
-    edit:SetSize(SPACE-150, 37)
+    edit:SetSize(SPACE-150, BUTTON)
     edit:SetPoint("RIGHT", f.gold, "RIGHT")
     edit:SetAutoFocus(false)
     W.Theme.Font(edit,false,16)
-    edit:SetTextColor(1, 1, 1)
     edit:SetTextInsets(12, 12, 0, 0)
     edit:SetMaxLetters(6)
     edit:SetScript("OnEscapePressed", Mod.Close)
@@ -455,13 +465,24 @@ function Mod.Open(mode)
     resize()
     f:ClearAllPoints()
     f:SetPoint("CENTER", UIParent, "CENTER")
-    local r, g, b = W.Colors()
-    f.status:SetTextColor(r, g, b)
-    f.driver:SetTextColor(r, g, b)
-    f.hint:SetTextColor(r, g, b)
-    f.simulate.fill:SetColorTexture(r, g, b, 1)
-    f.flight.caption:SetTextColor(r,g,b)
-    f.flight.fill:SetColorTexture(r,g,b,1)
+    local c=W.palette
+    f.card:SetColorTexture(unpack(c.card))
+    for _,label in ipairs({f.status,f.driver,f.hint,f.flight.caption}) do
+        label:SetTextColor(unpack(c.accent))
+    end
+    for _,label in ipairs({f.title,f.route,f.gold.label,f.gold.edit}) do
+        label:SetTextColor(unpack(c.text))
+    end
+    f.warning:SetTextColor(unpack(c.muted))
+    f.tag:SetTextColor(unpack(c.muted))
+    f.shield:SetVertexColor(unpack(c.muted))
+    f.gold.fill:SetColorTexture(unpack(c.hover))
+    f.gold.divider:SetColorTexture(unpack(c.muted))
+    f.flight.fill:SetColorTexture(unpack(c.accent))
+    f.flight.thumb:SetVertexColor(unpack(c.accent))
+    f.flight.track:SetColorTexture(unpack(c.line))
+    buttonColour(f.pace,false)
+    buttonColour(f.restart,false)
     pending = {calm=W.ReduceMotion()}
     if mode=="watch" then
         pending.offer, pending.watch = city, true

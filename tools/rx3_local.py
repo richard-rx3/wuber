@@ -13,9 +13,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'Wuber'
-VERSION = '4.5.2'
+VERSION = '4.5.3'
 MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
-           'RX3/Discovery RX3/Local RX3/Services RX3/PickupData RX3/PickupScene RX3/Practice RX3/Interface RX3/Pages '
+           'RX3/Discovery RX3/Local RX3/Services RX3/PickupData RX3/PickupScene RX3/Phone RX3/Practice RX3/Interface RX3/Pages '
            'RX3/Request RX3/Live RX3/Launch').split()
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
@@ -27,6 +27,7 @@ STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
 STATIC.update('Media/skins/layer_' + s + '_1.tga' for s in SKINS)
 PICKUP = {"Media/Pickup/" + name + ".tga" for name in ("map", "sheet1", "sheet2", "sheet3", "sheet4", "sheet5")}
 STATIC.update(PICKUP)
+STATIC.update({'Media/fold.tga','Media/icons.tga','Media/eats_sign.tga','Media/v3/glyph.tga','Media/v3/corner.tga'})
 EXPECTED = STATIC | {name + '.lua' for name in MODULES}
 # Defence in depth. The exact list, module tests and simulator are separate controls.
 DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGList|ChatFrameUtil|'
@@ -49,7 +50,8 @@ DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGL
 # The reviewed changes to 4.4.1's deny list are confined to two modules.
 # Pin exact occurrences. In particular, no file may call SendChatMessage.
 ALLOWED = {
-    'RX3/Live.lua': {'CHAT_MSG_CHANNEL': 1, 'CHAT_MSG_WHISPER': 1, 'CHAT_MSG_WHISPER_INFORM': 1, 'UnitName': 1},
+    'RX3/Live.lua': {'CHAT_MSG_CHANNEL': 1, 'CHAT_MSG_WHISPER': 1, 'CHAT_MSG_WHISPER_INFORM': 1, 'UnitName': 1,
+                     'ChatFrame_AddMessageEventFilter': 1, 'ChatFrame_RemoveMessageEventFilter': 1, 'ChatFrameUtil': 1},
     'RX3/Request.lua': {'ChatFrame_OpenChat': 1, 'ChatFrameUtil': 2,
                         'RegisterStateDriver': 2, 'UnregisterStateDriver': 2,
                         'SetAttribute': 5, 'SecureActionButtonTemplate': 1, 'macrotext1': 2},

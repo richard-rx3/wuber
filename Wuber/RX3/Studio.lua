@@ -17,7 +17,7 @@ local function contrast(a,b)
     return (math.max(x,y)+0.05)/(math.min(x,y)+0.05)
 end
 function S.Default()
-	return { accent = "A6FF00", base = "080C0B", variant = "full", art = "none", dim = 65,
+	return { accent = "A974F5", base = "0B0B16", variant = "full", art = "none", dim = 65,
 		motion = "low", corner = 14, glass = 15, glow = 55 }
 end
 
@@ -96,6 +96,7 @@ end
 
 -- The same skin palette seeds and header textures as the original built-ins.
 S.presets = {
+    {"Classic", "A974F5", "0B0B16", "arcane_plasma"},
     {"RX3", "A6FF00", "080C0B", "fel_fire"},
     {"Frost", "66D1FF", "071019", "frost"},
     {"Arcane Plasma", "AC79F5", "0B0B16", "arcane_plasma"},
@@ -127,9 +128,17 @@ function S.Palette(d)
     local card, hover = mix(base, ink, .07), mix(base, ink, .125)
     local accent = readable(rgb(d.accent), hover, ink, quiet and 7.1 or 4.7)
     local label = contrast(accent, BLACK) > contrast(accent, WHITE) and BLACK or WHITE
+    -- 4.2.6 Theme/Tokens.lua, Classic. Gold is for the primary action.
+    if d.base=="0B0B16" and d.accent=="A974F5" and not quiet then
+        return {bg=base, line=rgb("333154"), card=rgb("211E3B"), hover=rgb("2A2748"),
+            text=rgb("F2EEFF"), muted=rgb("ABA5C9"), accent=rgb("A974F5"), label=rgb("1D1B31"),
+            panel=rgb("181630"), gold=rgb("F9C53E"), ink=rgb("1D1B31"), pick=rgb("38295B"),
+            skin="arcane_plasma", glow=d.glow/100,alpha=0,name="Classic"}
+    end
     local skin = S.presets[S.Identify(d) or 1]
     local arts = {aurora="fel_fire", sunset="molten", stars="midnight_neon"}
     return {
+        gold=accent, ink=label, panel=mix(base,ink,.04), pick=mix(base,accent,.22),
         bg=base, line=mix(base,ink,.21), card=card, hover=hover, text=ink, label=label,
         muted=readable(mix(base,ink,.7),hover,ink,4.7), accent=accent,
         skin=arts[d.art] or skin[4], glow=quiet and 0 or d.glow/100,

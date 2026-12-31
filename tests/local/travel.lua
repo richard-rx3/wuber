@@ -17,7 +17,8 @@ local function clean()
     for asset in pairs(w.missingFiles) do error("Missing asset " .. asset) end
 end
 clean()
-assert(#T.places == 138 and #T.Search("") == 138)
+assert(#T.places == 139 and #T.Search("") == 139)
+assert(T.Find("Kharanos")==T.places[139] and T.Find("Kharanos")~=T.Find("Dun Morogh"))
 assert(T.places[1].name == "Undercity" and T.places[138].name == "Hyjal Summit")
 assert(T.Find("LHC").name == "Light's Hope Chapel")
 assert(T.Find("SW").name == "Stormwind")
@@ -36,7 +37,7 @@ for _,p in ipairs(T.places) do
     local a,b = T.Describe(p)
     assert(#a > 0 and #b > 0 and #a < 60 and #b < 60)
 end
-assert(count == 137)
+assert(count == 138)
 for from, list in pairs(T.legs) do
     assert(T.nodes[from])
     for i=1,#list,2 do
@@ -79,4 +80,4 @@ cm.GetMapArtLayers = function() error("unavailable") end
 assert(not T.Pin("sw"))
 w:advance(2)
 clean()
-print("PASS  RX3 local travel. 138 destinations, 286 flight legs, entrances, aliases, preview, fallbacks, no traffic.")
+print("PASS  RX3 local travel. 139 destinations, 286 flight legs, entrances, aliases, preview, fallbacks, no traffic.")

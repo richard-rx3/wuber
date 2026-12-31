@@ -56,7 +56,8 @@ for _,bad in ipairs({hidden,false,{},42,"","Summons?","Looking for summons to SM
         "Will pay 5g for SM summons","Willing to pay 1g for summons SM","SM summons done for now 1g",
         "Requesting a summon to SM 1g","I would like a summon to SM for 2g",
         "WTS summons to SM, sold out","SM summons cancelled, sorry 2g","SM summons never available",
-        "WTS summons to SM for cash","Free summon SM /run nope","WTS summons to SM, join a queue at wow.test"}) do
+        "Stop whisper spam for SM summons", "I paid 2g for SM summons", "They said WTS SM summons",
+        "SM summons spam pst","SM summons for 5g why","WTS summons to SM for cash","Free summon SM /run nope","WTS summons to SM, join a queue at wow.test"}) do
     assert(not feed(0,a,bad),type(bad)=="string" and bad or "restricted input")
     assert(#S.List(0)==0)
 end
@@ -134,4 +135,52 @@ assert(#S.List(125)==20 and #S.Inbox(125)==20)
 S.Stop()
 assert(not S.Route() and #S.List(125)==0 and #S.Inbox(125)==0 and not S.Listening())
 assert(not S.Incoming(126,false,q,b) and not feed(126,a,offer))
-print("PASS Services filtering, 138 canonical destinations, exact inbox requests, opt-in, expiry and state isolation")
+print("PASS Services filtering, 139 canonical destinations, exact inbox requests, opt-in, expiry and state isolation")
+-- The optional chat filter accepts only an explicit public English ad for a
+-- known destination and a nonzero event ID. No active route is required.
+local function ad(text,source,zone,channel,id)
+    return S.AdKey(text,source,zone,2,channel,id)
+end
+assert(ad(offer,a,42,"Services",123))
+assert(ad(offer,b,2,"Trade - City",123))
+assert(ad("Summons to SM, whisper me",a,26,"LookingForGroup",123))
+assert(ad("SM summons 1g each /w me",a,26,"LookingForGroup",123))
+assert(ad("Summons to SM, whisper me if interested",a,2,"Trade",123))
+for _,p in ipairs(T.places) do
+    assert(ad("WTS summons to "..p.name,a,2,"Trade",123),p.name)
+end
+assert(not ad(offer,b,2,"General",123))
+assert(not ad(offer,b,0,"Trade",123))
+assert(not ad(offer,b,42,"LookingForGroup",123))
+assert(not ad(offer,b,2,"Trade",0))
+assert(not ad(offer,b,2,"Trade",hidden))
+assert(not ad(offer,hidden,42,"Services",123))
+assert(not ad(hidden,a,42,"Services",123))
+assert(not ad(offer,a,hidden,"Services",123))
+assert(not ad(offer,a,42,hidden,123))
+for _,s in ipairs({"Summoning to SM now","Need summon to SM","WTB SM summons","WTS summons to DM",
+        "WTS summons SM and Ratchet","Who is selling SM summons?","WTS summons to SM: closed",
+        "Meet at SM for summons","WTS SM summons |Hbad|h","SM summons cost 5g last night",
+        "SM summons were 1g last year","WTS summons to SM is all I see in Trade",
+        "Summons to SM should be 1g","Summons to SM from that guy were 5g"}) do
+    assert(not ad(s,a,42,"Services",123),s)
+end
+assert(not S.Route() and not S.Listening() and #S.List(10)==0 and #S.Inbox(10)==0)
+-- The only persistent-in-session hide list is controlled explicitly.
+assert(S.Start(place) and feed(20,a,offer) and S.Ignore("Ash-Ember"))
+assert(not S.Ignore("ASH EMBER") and S.IsIgnored("ash ember"))
+assert(#S.List(21)==0 and not S.PrivateOffer(22,offer,"ASH EMBER"))
+assert(not feed(23,a,offer) and feed(23,b,offer))
+local ignored=S.Ignored()
+ignored[1]="abc"
+S.Stop()
+assert(S.IsIgnored(a) and not S.IsIgnored(b) and not S.Ignore(hidden))
+assert(S.Start(place) and S.InboxOn(true))
+assert(not S.Incoming(10,false,q,a))
+assert(S.Unignore("ASH-EMBER") and not S.Unignore(a) and #S.Ignored()==0)
+assert(S.Incoming(11,false,q,a) and S.Ignore(a) and #S.Inbox(11)==0)
+assert(S.Unignore(a))
+for i=1,50 do assert(S.Ignore("User A"..string.char(65+math.floor((i-1)/26))..string.char(65+(i-1)%26))) end
+assert(not S.Ignore(a) and #S.Ignored()==50)
+S.Stop()
+print("PASS bounded local ignore list, opt-in ad classification and restricted values")

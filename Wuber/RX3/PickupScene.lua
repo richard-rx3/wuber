@@ -84,15 +84,21 @@ local function mix(a,b,k) return a+(b-a)*k end
 local function point(s,x,y)
     return s.w/2+(x-s.x)*s.z,s.h/2+(y-s.y)*s.z
 end
--- The source camera was portrait-oriented. Keep the rider in the short
--- window as the map moves, preserving the aspect ratio of the terrain.
+-- The source camera was portrait-oriented. Frame the rider and landing
+-- together in all three phone views without stretching the terrain.
 local function camera(s,r,a,b,k,flyX,flyY,land)
-    local z=max(s.w/520,min(1.20,mix(a[5],b[5],k)))
+    local rx,ry=r.ring[1],r.ring[2]
+    local dx,dy=math.abs(flyX-rx),math.abs(flyY-ry)
+    -- Leave room for the wings, the landing marker and the two name tags.
+    local z=max(s.w/520,s.h/534,min(1.20,mix(a[5],b[5],k),
+        (s.w-84)/max(1,dx),(s.h-109)/max(1,dy)))
     local w,h=s.w/(2*z),s.h/(2*z)
-    local x=clamp(mix(a[3],b[3],k),w,520-w)
-    if r==P.iron then x=math.min(520-w,math.max(x,r.ring[1]+(124-s.w/2)/z)) end
+    -- Ease back to the authored close-up as the drake approaches the ring.
+    local x=mix(mix(a[3],b[3],k),(flyX+rx)/2,smooth((dx*z/s.w-.125)/.46))
+    x=clamp(clamp(x,max(flyX-w+60/z,rx-w+24/z),min(flyX+w-60/z,rx+w-24/z)),w,520-w)
     local edge=smooth((math.abs((flyX-x)*z)-s.w/2+165)/75)
-    local y=clamp(flyY+(s.h/2-mix(s.h*.43+18*edge,s.h*.66,land))/z,h,534-h)
+    local y=flyY+(s.h/2-mix(s.h*.43+18*edge,s.h*.66,land))/z
+    y=clamp(clamp(y,max(flyY-h+63/z,ry-h+24/z),min(flyY+h-58/z,ry+h-46/z)),h,534-h)
     s.x,s.y,s.z=x,y,z
     s.land:SetTexCoord((x-w)/520,(x+w)/520,(y-h)/534,(y+h)/534)
 end

@@ -1,45 +1,81 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Independent local UI. Pooled widgets have no protected actions or game bindings.
+-- 4.2.6 UI/Kit, Phone and Window proportions. All widgets belong to the
+-- handset except the independent, hardware-click-only request buttons.
 local _, W = ...
-W.Module("RX3.Interface", {"Theme.Tokens", "RX3.Labels", "RX3.Studio"})
-local U = {buttons={}, fields={}, labels={}, blocks={}, controls={}}
-W.UI = U
-local L = W.L or function(s) return s end
-local f, banner, icon
-local WIDTH, HEIGHT = 510, 570
-local root = "Interface\\AddOns\\Wuber\\Media\\"
+W.Module("RX3.Interface", {"Theme.Tokens","RX3.Labels","RX3.Studio","RX3.Phone"})
+local U={buttons={},fields={},labels={},blocks={},controls={},images={},panels={}}
+W.UI=U
+local L,P=W.L,W.Phone
+local f
+local WIDTH, HEIGHT = 376,657
 local function place(v,x,y,w,h)
     v:ClearAllPoints()
     v:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y)
     v:SetSize(w,h)
     v:Show()
 end
-local function pool(items, make)
+-- Retain a single coordinate conversion for older page forms AND their
+-- external secure controls. Both must stay aligned after scale changes.
+function U.Box(x,y,w,h)
+    return 26+(x-22)*324/466,91+(y-156)*1.29,w*324/466,h*1.29
+end
+local function pool(items,make)
     items.n=(items.n or 0)+1
     if not items[items.n] then items[items.n]=make() end
     return items[items.n]
 end
-local function rect() return f:CreateTexture(nil,"BACKGROUND",nil,2) end
-function U.Rect(x,y,w,h,colour)
+local function rect() return f:CreateTexture(nil,"BACKGROUND",nil,6) end
+function U.Line(x,y,w,h,colour)
     local t=pool(U.blocks,rect)
     place(t,x,y,w,h)
     t:SetColorTexture(unpack(W.palette[colour]))
+    return t
+end
+function U.Rect(x,y,w,h,colour)
+    local a,b,c,d=U.Box(x,y,w,h)
+    return U.Line(a,b,c,d,colour)
+end
+local function image() return f:CreateTexture(nil,"ARTWORK",nil,4) end
+function U.Pic(x,y,w,h,name,style)
+    local t=pool(U.images,image)
+    place(t,x,y,w,h)
+    if name=="portal_still" then
+        t:SetTexture("Interface\\AddOns\\Wuber\\Media\\portal_still")
+        t:SetTexCoord(0,1,0,1)
+    else P.Icon(t,name) end
+    if style then t:SetVertexColor(unpack(W.palette[style])) else t:SetVertexColor(1,1,1) end
+    return t
+end
+local function fit(t,value,size,bold,width,height,wrap)
+    t:SetWordWrap(wrap)
+    W.Theme.Font(t,bold,size)
+    t:SetText(value)
+    while size>10 and ((t.IsTruncated and t:IsTruncated()) or
+            (not wrap and t:GetStringWidth()>width-.5) or t:GetStringHeight()>height+.5) do
+        size=size-1
+        W.Theme.Font(t,bold,size)
+    end
 end
 local function font() return f:CreateFontString(nil,"OVERLAY") end
-function U.Text(x,y,w,h,s,size,colour,heavy,align)
+function U.Label(x,y,w,h,s,size,colour,heavy,align,wrap)
     local a=pool(U.labels,font)
     place(a,x,y,w,h)
-    W.Theme.Font(a,heavy,size or 13)
     a:SetTextColor(unpack(W.palette[colour or "text"]))
     a:SetJustifyH(align or "LEFT")
     a:SetJustifyV("MIDDLE")
-    a:SetWordWrap(h>=30)
-    a:SetText(L(s))
+    fit(a,L(s),size or 13,heavy,w,h,wrap or false)
     return a
+end
+function U.Text(x,y,w,h,s,size,colour,heavy,align)
+    if y==128 and w==466 then
+        return U.Label(U.tab=="Live" and 64 or 26,44,U.tab=="Live" and 132 or 172,37,s,20,colour,true,align,true)
+    end
+    local a,b,c,d=U.Box(x,y,w,h)
+    return U.Label(a,b,c,d,s,size,colour,heavy,align,h>=30 or (#s>36 and h>=20))
 end
 local function enter(self)
     if self.tint then self.fill:SetColorTexture(unpack(W.palette[self.tint])) end
-    if U.status and self.hint then
+    if U.status and self.hint and self.hint~="" then
         U.hover=self
         U.status:SetText(self.hint)
     end
@@ -49,48 +85,93 @@ local function leave(self)
     if U.hover==self then U.hover=nil if U.status then U.status:SetText(U.last or "") end end
 end
 local function click(self)
-    if InCombatLockdown() then return end
+    if InCombatLockdown() or not self:IsVisible() then return end
     leave(self)
     if self.action then self.action() end
 end
 local function newButton()
     local b=CreateFrame("Button",nil,f)
-    b.fill=b:CreateTexture(nil,"BACKGROUND")
-    b.fill:SetAllPoints(b)
+    b.fill=P.Round(b,"BACKGROUND",1,14)
     b.caption=b:CreateFontString(nil,"OVERLAY")
-    b.caption:SetPoint("CENTER")
-    b.caption:SetJustifyH("CENTER")
-    b.caption:SetWordWrap(false)
+    b.sub=b:CreateFontString(nil,"OVERLAY")
+    b.glyph=b:CreateTexture(nil,"ARTWORK")
     b:SetScript("OnEnter",enter)
     b:SetScript("OnLeave",leave)
     b:SetScript("OnClick",click)
     b:SetScript("OnHide",leave)
     return b
 end
-function U.Button(id,x,y,w,h,s,fn,active,hint)
+local function within(o,b,x,y,w,h)
+    o:ClearAllPoints()
+    o:SetPoint("TOPLEFT",b,"TOPLEFT",x,-y)
+    o:SetSize(w,h)
+    o:Show()
+end
+local function face(t,x,y,w,h,label,size,colour,bold,align)
+    within(t,t:GetParent(),x,y,w,h)
+    t:SetJustifyH(align or "CENTER")
+    t:SetJustifyV("MIDDLE")
+    t:SetTextColor(unpack(W.palette[colour]))
+    fit(t,L(label),size,bold,w,h,false)
+end
+function U.Pill(id,x,y,w,h,label,fn,style,hint)
     local b=pool(U.buttons,newButton)
     place(b,x,y,w,h)
-    b.action,b.hint=fn,hint or L(s)
-    b.bg,b.tint=active and "accent" or "card",active and "accent" or "hover"
+    b.action,b.hint=fn,hint or L(label)
+    b.bg=style or "card"
+    b.tint=b.bg=="gold" and "gold" or b.bg=="accent" and "accent" or "hover"
+    b.fill:SetRadius(math.min(h/2,20))
+    b.fill:Show()
     b.fill:SetColorTexture(unpack(W.palette[b.bg]))
-    b.caption:SetWidth(w-8)
-    W.Theme.Font(b.caption,true,12)
-    b.caption:SetTextColor(unpack(W.palette[active and "label" or "text"]))
-    b.caption:SetText(L(s))
+    b.glyph:Hide()
+    b.sub:Hide()
+    local col=b.bg=="gold" and "ink" or b.bg=="accent" and "label" or "text"
+    face(b.caption,4,0,w-8,h,label,h>=38 and 14 or 12,col,true)
     U.controls[id]=b
+    return b
+end
+function U.Button(id,x,y,w,h,s,fn,active,hint)
+    local a,b,c,d=U.Box(x,y,w,h)
+    return U.Pill(id,a,b,c,d,s,fn,active and "accent" or "card",hint)
+end
+function U.Glyph(b,name,x,y,w,h,colour)
+    within(b.glyph,b,x,y,w,h)
+    P.Icon(b.glyph,name)
+    if colour then b.glyph:SetVertexColor(unpack(W.palette[colour])) else b.glyph:SetVertexColor(1,1,1) end
+end
+function U.Pair(b,title,sub,offset,colour,detail,center)
+    local w,h=b:GetWidth(),b:GetHeight()
+    local x=center and 5 or offset or 12
+    local room=w-x-(center and 5 or 10)
+    local justify=center and "CENTER" or "LEFT"
+    face(b.caption,x,h/2-21,room,22,title,16,colour or "text",true,justify)
+    face(b.sub,x,h/2+2,room,19,sub,12,detail or "muted",false,justify)
+    -- A long destination can use two lines above the zone name.
+    if h>=76 and (b.caption:GetStringWidth()>room or
+            (b.caption.IsTruncated and b.caption:IsTruncated())) then
+        within(b.caption,b,x,6,room,42)
+        fit(b.caption,L(title),14,true,room,42,true)
+        within(b.sub,b,x,50,room-16,19)
+        fit(b.sub,L(sub),12,false,room-16,19,false)
+    end
+    b.fill:SetRadius(center and h/2 or 14)
+    b.fill:SetColorTexture(unpack(W.palette[b.bg]))
+end
+function U.IconButton(id,x,y,name,fn,hint)
+    local b=U.Pill(id,x,y,32,32,"",fn,"card",hint)
+    U.Glyph(b,name,6,6,20,20,"text")
     return b
 end
 local function newEdit()
     local a=CreateFrame("EditBox",nil,f)
     a:SetAutoFocus(false)
-    W.Theme.Font(a,false,14)
-    a:SetTextInsets(10,10,0,0)
-    a.fill=a:CreateTexture(nil,"BACKGROUND")
-    a.fill:SetAllPoints(a)
+    W.Theme.Font(a,false,13)
+    a:SetTextInsets(9,9,0,0)
+    a.fill=P.Round(a,"BACKGROUND",0,12)
     a:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     a:SetScript("OnEnterPressed",function(self)
         self:ClearFocus()
-        if self.submit and not InCombatLockdown() then self.submit() end
+        if self.submit then self.submit() end
     end)
     a:SetScript("OnTextChanged",function(self)
         if self.changed then self.changed(self:GetText()) end
@@ -101,9 +182,9 @@ local function newEdit()
     a:SetScript("OnHide",leave)
     return a
 end
-function U.Field(id,x,y,w,value,limit,changed,submit,hint)
+function U.Input(id,x,y,w,h,value,limit,changed,submit,hint)
     local a=pool(U.fields,newEdit)
-    place(a,x,y,w,33)
+    place(a,x,y,w,h)
     a:SetTextColor(unpack(W.palette.text))
     a.fill:SetColorTexture(unpack(W.palette.hover))
     a:SetMaxLetters(limit)
@@ -112,14 +193,19 @@ function U.Field(id,x,y,w,value,limit,changed,submit,hint)
     U.controls[id]=a
     return a
 end
+function U.Field(id,x,y,w,value,limit,changed,submit,hint)
+    local a,b,c,d=U.Box(x,y,w,33)
+    return U.Input(id,a,b,c,d,value,limit,changed,submit,hint)
+end
 local function recycle()
     if W.Request then W.Request.Clear() end
+    if U.foldScene then U.foldScene.map:Hide() end
     if U.bookingScene then
         U.bookingScene.map:SetScript("OnUpdate",nil)
         U.bookingScene.map:Hide()
     end
     U.controls={}
-    for _,items in ipairs({U.buttons,U.labels,U.fields,U.blocks}) do
+    for _,items in ipairs({U.buttons,U.labels,U.fields,U.blocks,U.images}) do
         for i=1,items.n or 0 do
             local a=items[i]
             if items==U.fields then
@@ -168,17 +254,8 @@ local function make()
         if W.EndSession then W.EndSession() end
     end)
     if UISpecialFrames then table.insert(UISpecialFrames,"WuberLocal") end
-    f.base=f:CreateTexture(nil,"BACKGROUND",nil,0)
-    f.base:SetAllPoints(f)
-    banner=f:CreateTexture(nil,"BORDER")
-    banner:SetPoint("TOPRIGHT",f,"TOPRIGHT",0,-3)
-    banner:SetSize(292,71)
-    banner:SetTexCoord(0,1,.35,.59)
-    icon=f:CreateTexture(nil,"ARTWORK")
-    icon:SetPoint("TOPLEFT",f,"TOPLEFT",18,-14)
-    icon:SetSize(45,45)
-    icon:SetTexture(root.."portal_still")
     U.frame=f
+    U.phone=P.Build(f)
 end
 function U.Message(s)
     U.last=s or ""
@@ -189,36 +266,69 @@ function U.Close() if f then f:Hide() end end
 function U.Center()
     if f then f:ClearAllPoints() f:SetPoint("CENTER") end
 end
+local tabs={"Ride","Trips","Drive","Eats"}
+local function openRide()
+    if W.Discovery.Current() then W.Show("Drivers") else W.Show("Home") end
+end
+local function nav()
+    local offset=(f:GetWidth()-WIDTH)/2
+    U.Line(24,578,f:GetWidth()-48,1,"line")
+    local selection=U.tab=="Record" and "Trips" or (U.tab=="Live" or U.tab=="Quiet") and "Drive" or U.tab
+    if selection~="Drive" and selection~="Eats" and selection~="Trips" then selection="Ride" end
+    for i,tab in ipairs(tabs) do
+        local active=selection==tab
+        local b=U.Pill(tab,offset+10+(i-1)*89,581,89,51,"",function()
+            if tab=="Ride" then openRide()
+            else
+                if tab=="Eats" and W.view.kind=="summon" then W.view.kind="water" end
+                W.Show(tab)
+            end
+        end,active and "pick" or "card",L(tab))
+        b.fill:SetRadius(13)
+        if active then b.fill:SetColorTexture(unpack(W.palette.pick))
+        else b.fill:Hide() b.tint=nil end
+        if tab=="Eats" then U.Glyph(b,tab,5,5,80,40)
+        else
+            local colour=active and "accent" or "muted"
+            U.Glyph(b,tab,33,5,22,22,colour)
+            face(b.caption,2,28,85,19,tab,12,colour,active)
+        end
+    end
+end
 function U.Draw(msg)
     if not f or not f:IsShown() then return end
     recycle()
-    local c=W.palette
-    local scale=math.min(W.Scale(), (UIParent:GetWidth()-16)/WIDTH,(UIParent:GetHeight()-16)/HEIGHT)
+    local foldable=U.tab=="Home" or (U.tab=="Drivers" and not W.Discovery.Current())
+    local expanded=foldable and U.wide
+    f:SetWidth(expanded and 736 or WIDTH)
+    local scale=math.min(W.Scale(), (UIParent:GetWidth()-16)/f:GetWidth(),(UIParent:GetHeight()-16)/HEIGHT)
     f:SetScale(math.max(.35,scale))
-    f.base:SetColorTexture(unpack(c.bg))
-    banner:SetTexture(root.."skins\\layer_"..c.skin.."_1")
-    banner:SetAlpha(c.alpha)
-    icon:SetVertexColor(unpack(c.accent))
-    icon:SetAlpha(.65+.35*c.glow)
-    U.Rect(0,0,WIDTH,3,"accent")
-    U.Text(74,11,205,28,"WUBER   /   RX3",20,"text",true)
     local live=U.tab=="Live"
-    local stage=live and (W.Services.Route() and "LIVE TEST" or "LIVE OFF")
-        or ((U.tab=="Drivers" or U.tab=="Together") and "SIMULATION" or "LOCAL")
-    U.Text(75,39,220,18,W.VERSION.."    •    "..stage,11,"accent",true)
-    U.Button("practice",298,20,108,34,"Practice",W.Lesson,false,"Rehearse a fictional pickup and fare.")
-    U.Button("help",412,20,34,34,"?",function() W.Show("Help") end,false,"Setup and commands")
-    U.Button("close",452,20,36,34,"X",U.Close,false,"Close and clear the current session")
-    U.Rect(0,74,WIDTH,1,"line")
-    for i,tab in ipairs({"Drivers","Ride","Drive","Trips","Studio"}) do
-        local x=22+94*i-94
-        U.Button(tab,x,84,90,33,tab,function() W.Show(tab) end,U.tab==tab)
+    local stage=live and (W.Services.Route() and "LIVE" or "OFF")
+        or ((U.tab=="Drivers" or U.tab=="Together" or U.tab=="Home") and "SIM" or "LOCAL")
+    if U.tab=="Drivers" and W.Discovery.Active() then stage="FLIGHT" end
+    P.Paint(U.phone,stage)
+    nav()
+    if U.tab~="Home" then
+        U.IconButton("practice",202,46,"play",W.Lesson,"Open pickup practice")
     end
-    U.Rect(22,499,466,1,"line")
-    U.status=U.Text(22,503,466,38,"",12,"muted")
-    U.Text(22,542,274,18,live and "Live test   /   Manual actions" or "Private  /  No addon messages",11,"accent",true)
-    U.Text(299,542,189,18,"RX3 LABS   •   PRIVATE",11,"muted",true,"RIGHT")
+    local x=expanded and 360 or 0
+    if foldable then
+        U.IconButton("fold",242+x,46,expanded and "fold" or "unfold",function() U.wide=not U.wide U.Draw() end,"Toggle route preview")
+        if U.tab=="Home" then U.IconButton("help",202+x,46,"question",function() W.Show("Help") end,"Help & commands") end
+    else
+        U.IconButton("help",242,46,"question",function() W.Show("Help") end,"Help & commands")
+    end
+    U.IconButton("Studio",282+x,46,"settings",function() W.Show("Studio") end,"Theme Studio")
+    U.IconButton("close",322+x,46,"close",U.Close,"Close Wuber")
+    if live then
+        U.IconButton("Drivers",26,46,"back",function() W.Show("Drivers") end,"Stop live and return to drivers")
+    end
+    if U.tab~="Home" then
+        U.status=U.Label(26,525,324,49,"",11,"muted",false,"LEFT",true)
+    end
     W.Pages[U.tab]()
+    if expanded then W.Pages.Fold() end
     if msg then U.Message(msg) end
 end
 function U.Open(tab,msg)

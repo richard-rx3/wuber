@@ -56,8 +56,7 @@ local function make()
     b:SetFrameStrata("DIALOG")
     b:RegisterForClicks("LeftButtonUp")
     b:SetAttribute("useOnKeyDown",false)
-    b.fill=b:CreateTexture(nil,"BACKGROUND")
-    b.fill:SetAllPoints(b)
+    b.fill=W.Phone.Round(b,"BACKGROUND",0,20)
     b.caption=b:CreateFontString(nil,"OVERLAY")
     b.caption:SetPoint("CENTER")
     b.caption:SetJustifyH("CENTER")
@@ -89,6 +88,7 @@ function R.Bind(i,x,y,w,h,row,check,action)
     if not ready or InCombatLockdown() then return end
     local b,f=pool[i],U.frame
     local msg=valid(row.name,row.place)
+    x,y,w,h=U.Box(x,y,w,h)
     local left,top=f:GetLeft(),f:GetTop()
     if not b or not msg or not left or not top or f.moving then return end
     b:SetFrameLevel(f:GetFrameLevel()+5)

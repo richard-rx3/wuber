@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.5.2. Private state, local trip journal and read-only bag totals.
+-- 4.5.3. Private state, local trip journal and read-only bag totals.
 local _, W = ...
 W.Module("RX3.Local", {"RX3.Travel", "RX3.Studio"})
-W.VERSION = "4.5.2"
+W.VERSION = "4.5.3"
 local S = W.Studio
 local function safe(v)
     if type(issecretvalue) == "function" and issecretvalue(v) then return end
@@ -47,6 +47,14 @@ function W.InitLocal()
         icon=old.icon==true, keep=old.keep==true, intro=old.intro==true,
         theme=S.Normalize(old.theme) or S.Preset(1), slots=copySlots(old.slots), favourites={}, history={},
     }
+    -- Switch only the untouched 4.5.2 default to Classic, once. The RX3
+    -- preset stays available in Studio and custom themes remain selected.
+    local d=db.theme
+    if old.phoneVersion==nil and d.accent=="A6FF00" and d.base=="080C0B"
+        and d.variant=="full" and d.art=="none" and d.corner==14 and d.glass==15 and d.dim==48 and d.glow==55 then
+        d.accent,d.base="A974F5","0B0B16"
+    end
+    db.phoneVersion=1
     -- Migrate only appearance into numbered slots. Personal profile names are omitted.
     if upgrade then
         local legacy=WuberDB.rx3Studio

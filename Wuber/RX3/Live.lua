@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Session-only reader. Every chat subscription is tied to explicit consent
--- on the separate Live page. Only the Request module can compose a whisper.
+-- Only the Request module can compose a whisper. The local, opt-in chat
+-- filter is independent of live discovery and never contributes offers.
 local _,W=...
 local L=W.Module("RX3.Live",{"RX3.Request","RX3.Services","RX3.Pages"})
 W.Live=L
@@ -12,6 +12,73 @@ local channel,whisper="CHAT_MSG_CHANNEL","CHAT_MSG_WHISPER"
 local outgoing,pendingReply="CHAT_MSG_WHISPER_INFORM",nil
 -- Only inspect the next outgoing whisper after an explicit inbox action.
 -- The memo is the request's row (recipient, route and receipt time), never chat.
+-- All controls here are local. There is no network availability broadcast.
+local quiet,dnd,duty=true,false,"Offline"
+local function inInbox() return duty~="Offline" end
+function L.Duty()
+    if dnd then return "Do not disturb" end
+    return duty
+end
+
+-- Keep one decision for a shared chat line ID. WoW can deliver the same
+-- line to several chat windows. Never suppress the first copy in any tab.
+local filterOff,filterOwner
+local recent={}
+local function expireAds(now)
+    for i=#recent,1,-1 do
+        local age=now-recent[i].time
+        if age<0 or age>=45 then table.remove(recent,i) end
+    end
+end
+local function repeats(_,event,body,sender,language,full,other,flags,zone,slot,label,unused,line)
+    if not filterOff or event~=channel then return false end
+    local name=S.Name(sender)
+    if not name or name:lower()==filterOwner then return false end
+    local key,where,ad,id=S.AdKey(body,name,zone,slot,label,line)
+    if not key then return false end
+    local now=GetTime()
+    expireAds(now)
+    for _,entry in ipairs(recent) do
+        if entry.key==key and entry.where==where and entry.ad==ad then
+            return entry.id~=id
+        end
+    end
+    if #recent>=96 then table.remove(recent,1) end
+    recent[#recent+1]={key=key,where=where,ad=ad,id=id,time=now}
+    return false
+end
+
+local function playerName()
+    local first,last=UnitName("player")
+    first,last=W.Plain(first),W.Plain(last)
+    if type(first)=="string" and type(last)=="string" then return S.Name(first.." "..last) end
+end
+local function toggleFilter()
+    if filterOff then
+        local ok,result=pcall(filterOff,channel,repeats)
+        if not ok or result==false then
+            draw("Could not disable the chat filter. Reload the UI to reset it.")
+            return
+        end
+        filterOff,filterOwner,recent=nil,nil,{}
+        draw("Repeat filter disabled.")
+        return
+    end
+    local util=ChatFrameUtil
+    local add=ChatFrame_AddMessageEventFilter or (util and util.AddMessageEventFilter)
+    local remove=ChatFrame_RemoveMessageEventFilter or (util and util.RemoveMessageEventFilter)
+    local owner=playerName()
+    if not owner or type(add)~="function" or type(remove)~="function" then
+        draw("Chat filtering unavailable. Nothing changed.")
+        return
+    end
+    local ok,result=pcall(add,channel,repeats)
+    if ok and result~=false then
+        filterOff,filterOwner=remove,owner:lower()
+        draw("Filtering repeated summon ads locally for this login.")
+    else draw("Could not enable the repeat filter.") end
+end
+
 local function clearReply()
     if pendingReply then
         events:UnregisterEvent(outgoing)
@@ -25,13 +92,39 @@ local function subscribe(event)
     if event then events:RegisterEvent(event) end
 end
 local choice,me,draft,dirty,notice,untilTime
-local page,seen,blocked,clocks=1,{},{},{}
+local page,seen,clocks=1,{},{}
+-- Do not reset cooldowns by switching destinations or reopening Live.
+local blocked,dismissed,cleanLimits={},{},false
+local function expireLimits(now)
+    local changed=false
+    cleanLimits=false
+    for _,bucket in ipairs({blocked,dismissed}) do
+        for name,untilTime in pairs(bucket) do
+            if now>=untilTime or now+30<untilTime then bucket[name]=nil changed=true else cleanLimits=true end
+        end
+    end
+    return changed
+end
+local function limitDismiss(name,now)
+    expireLimits(now)
+    local count=0
+    local earliest,old
+    for key,t in pairs(dismissed) do
+        count=count+1
+        if not earliest or t<earliest then earliest,old=t,key end
+    end
+    if count>=40 then dismissed[old]=nil end
+    cleanLimits=true
+    dismissed[name:lower()]=now+30
+end
 local nextClick=0
 local function info(y,msg)
     text(22,y,466,42,msg,13,"muted")
 end
 local function title(label)
     text(22,128,466,27,label,17,"text",true)
+    button("quietTools",352,157,136,28,"Quiet tools",function() W.Show("Quiet") end,false,
+        "Open local spam controls. Leaving this view stops Live.")
 end
 local function status(msg)
     notice,untilTime=msg,GetTime()+6
@@ -41,7 +134,7 @@ local function stop()
     if S.Route() then subscribe(nil) end
     S.Stop()
     R.Clear()
-    page,seen,blocked,clocks=1,{},{},{}
+    page,seen,clocks,duty=1,{},{},"Offline"
     me,dirty,draft,notice,untilTime=nil,nil,nil,nil,nil
 end
 function L.Stop()
@@ -78,14 +171,12 @@ local function start()
     if not current() or S.Route() then return end
     local p=T.Find(U.controls.livePlace:GetText())
     if not p or p~=choice then resolve() return end
-    local first,last=UnitName("player")
-    first,last=W.Plain(first),W.Plain(last)
-    if type(first)~="string" or type(last)~="string" then
+    me=playerName()
+    if not me then
         tell("Your full character name is unavailable. Try again after loading.")
         return
     end
-    me=S.Name(first.." "..last)
-    if not me or not S.Start(choice) then
+    if not S.Start(choice) then
         tell("Could not verify your own name or destination. Live mode is off.")
         return
     end
@@ -94,14 +185,33 @@ local function start()
     subscribe(private and whisper or channel)
     draw()
 end
-local function inbox()
-    if not S.Route() then return end
-    local enable=not S.Listening()
+local function setDuty(value)
+    if not current() or not S.Route() then return end
+    if value==duty then return end
+    duty=value
     S.Start(choice)
-    S.InboxOn(enable)
-    subscribe((enable or private) and whisper or channel)
+    local listening=inInbox() and duty=="Available" and not dnd
+    S.InboxOn(listening)
+    if inInbox() then subscribe(listening and whisper or nil)
+    else subscribe(private and whisper or channel) end
     resetList()
     draw()
+end
+local function inbox()
+    setDuty(inInbox() and "Offline" or "Available")
+end
+local function toggleDnd()
+    dnd=not dnd
+    if current() and inInbox() then
+        local listening=duty=="Available" and not dnd
+        S.InboxOn(listening)
+        subscribe(listening and whisper or nil)
+        resetList()
+    end
+    draw()
+end
+local function notify(msg)
+    if not quiet then status(msg) end
 end
 events:SetScript("OnEvent",function(_,event,...)
     if not current() or not S.Route() or not me then return end
@@ -119,24 +229,24 @@ events:SetScript("OnEvent",function(_,event,...)
     local sender=S.Name(select(2,...))
     if not sender or sender:lower()==me:lower() then return end
     local now=GetTime()
-    if event==channel and not private and not S.Listening() then
+    if event==channel and not private and not inInbox() then
         if S.Feed(now,false,...) then
             dirty=true
-            status("New Services post for "..choice.name..". Check the original offer before whispering.")
+            notify("New Services post for "..choice.name..". Check the original offer before whispering.")
         end
     elseif event==whisper and S.Listening() then
-        if S.Incoming(now,false,...) then
+        if now>=(dismissed[sender:lower()] or 0) and S.Incoming(now,false,...) then
             dirty=true
-            status("New request. Accept prepares a private reply. You control all invitations.")
+            notify("New request. Accept prepares a private reply. You control all invitations.")
         end
-    elseif private and event==whisper and S.PrivateOffer(now,...) then
+    elseif private and not inInbox() and event==whisper and S.PrivateOffer(now,...) then
         dirty=true
-        status("Private offer received. Check the sender before requesting a summon.")
+        notify("Private offer received. Check the sender before requesting a summon.")
     end
 end)
 local function preview()
-    title(private and "Private whispers   /   Off" or "Live Services   /   Off")
-    text(22,161,466,22,"DESTINATION   /   EXACT NAME OR ALIAS",11,"accent",true)
+    title(private and "Private offers" or "Live Services")
+    text(22,161,322,22,"DESTINATION OR ALIAS",11,"accent",true)
     U.Field("livePlace",22,189,322,choice and choice.name or "",70,nil,resolve,"Enter SM or a full destination, then press Enter.")
     button("resolve",350,189,138,33,"Find",resolve)
     button("source",22,236,466,33,private and "Switch to Services" or "Switch to private whispers",function()
@@ -144,9 +254,9 @@ local function preview()
         private=not private
         draw()
     end)
-    info(280,private and "Match offers whispered directly to you. Drivers can turn on the request inbox after enabling. No public chat is read."
+    info(280,private and "Match offers only from direct whispers. Drivers can turn on the request inbox after enabling. Chat filtering is separate."
         or "Watch new summon offers in the built-in English Services channel. Join in WoW first. Private whispers use a separate setting.")
-    info(333,"Matched names, destination and times expire after 90 seconds without a new offer. Leaving this tab clears live data.")
+    info(333,"Rows expire after 90s without a new offer. Leaving clears rows. Cooldowns last up to 30s. Ignored names reset on reload.")
     info(385,"Request attempts one real whisper. Draft lets you review it first. Test with consenting players while policy feedback is pending.")
     button("offline",22,453,206,35,"Simulation",function() W.Show("Drivers") end)
     if choice then
@@ -157,7 +267,7 @@ local function preview()
     tell("Off by default. Only a player click can start a request. Policy review pending.")
 end
 local function nowRows(now)
-    if S.Listening() then return S.Inbox(now) end
+    if inInbox() then return S.Inbox(now) end
     return S.List(now)
 end
 local function find(name,now)
@@ -166,22 +276,30 @@ local function find(name,now)
     end
 end
 local function ready(row,now)
-    return current() and S.Route()==row.place and not S.Listening() and
-        now>=nextClick and not blocked[row.name] and find(row.name,now)~=nil
+    return current() and S.Route()==row.place and not inInbox() and not S.IsIgnored(row.name)
+        and now>=nextClick and now>=(blocked[row.name:lower()] or 0) and find(row.name,now)~=nil
 end
 local function asked(row,isDraft)
     local now=GetTime()
     nextClick=now+5
-    blocked[row.name]=now+30
+    cleanLimits=true
+    blocked[row.name:lower()]=now+30
     status(isDraft and "Draft opened. Check the name and press Enter to send, or Escape to discard."
         or "Whisper attempted. Check chat. If it failed, choose Draft after the 30s cooldown.")
     draw()
 end
 local function offer(i,row,y,now)
-    text(22,y+3,258,40,row.name,13,"text",true)
-    local clock=text(286,y+3,72,40,"",12,"muted",false,"CENTER")
+    text(22,y+3,174,40,(row.name:gsub("-","\n")),12,"text",true)
+    local clock=text(198,y+3,61,40,"",11,"muted",false,"CENTER")
+    button("ignore"..i,261,y+5,96,35,"Ignore",function()
+        if not find(row.name,GetTime()) then draw("Offer expired.") return end
+        if S.Ignore(row.name) then
+            status("Hidden for this login. Use Quiet tools to undo.")
+        else status("Ignore list full. Unignore a driver in Quiet tools.") end
+        draw()
+    end,false,"Hide "..row.name.." in Wuber for this login. Chat stays visible.")
     clocks[row.name]=clock
-    if blocked[row.name] or now<nextClick then
+    if now<(blocked[row.name:lower()] or 0) or now<nextClick then
         text(364,y+5,124,35,"Cooldown",12,"muted",true,"CENTER")
         return
     end
@@ -194,7 +312,7 @@ local function offer(i,row,y,now)
     end,true,"Prepare a whisper to "..row.name..". Press Enter to send.")
 end
 local function incoming(i,row,y)
-    text(22,y+2,205,40,row.name,12,"text",true)
+    text(22,y+2,205,40,(row.name:gsub("-","\n")),12,"text",true)
     clocks[row.name]=text(228,y+2,52,40,"",11,"muted",false,"CENTER")
     if row.replied then
         text(281,y+4,103,35,"Replied",11,"accent",true,"CENTER")
@@ -221,8 +339,8 @@ local function incoming(i,row,y)
     end
     button("dismiss"..i,390,y+5,98,34,row.replied and "Done" or "Dismiss",function()
         if pendingReply and pendingReply.name==row.name then clearReply() end
-        S.Dismiss(row,GetTime())
-        status("Removed locally. No message sent.")
+        if S.Dismiss(row,GetTime()) then limitDismiss(row.name,GetTime()) end
+        status("Removed locally. Repeat requests from this rider pause for 30s.")
         draw()
     end)
 end
@@ -264,14 +382,15 @@ local function live()
     local now=GetTime()
     local rows=nowRows(now)
     local present=sync(rows)
-    local isInbox=S.Listening()
+    local isInbox=inInbox()
     local last=math.max(1,math.ceil(#seen/4))
-    title(isInbox and "Driver inbox   /   Live" or private and "Private offers   /   Live" or "Heard in Services   /   Live")
-    text(22,159,466,24,choice.name,15,"accent",true)
-    button("inboxToggle",22,190,182,31,isInbox and "Return to offers" or "Enable driver inbox",inbox,false,
-        isInbox and "Clear requests and return to offers." or "Clear offers and read matching requests for this place only.")
+    title(isInbox and "Driver inbox" or private and "Private offers" or "Services offers")
+    text(22,159,322,26,choice.name,15,"accent",true)
+    button("inboxToggle",22,190,182,31,isInbox and "Off duty / Offers" or "On duty / Inbox",inbox,false,
+        isInbox and "Clear requests and return to offers." or "Clear offers and open your local inbox. No status is broadcast.")
     if isInbox then
-        text(210,189,140,32,"Inbox on",12,"accent",true,"CENTER")
+        button("dnd",210,190,140,31,dnd and "DND on" or "DND off",toggleDnd,dnd,
+            "Do not disturb pauses new requests and clears the inbox. It does not block WoW chat.")
     else
         button("mode",210,190,140,31,draft and "Draft mode" or "One-click mode",function()
             if not R.Available() then tell("Secure controls unavailable. Use Draft and press Enter.") return end
@@ -293,14 +412,17 @@ local function live()
     end
     if not any then
         if #rows>0 then info(278,"These entries expired. Press Refresh to bring recent activity into view.")
+        elseif isInbox and not S.Listening() then
+            info(262,L.Duty().."  /  Inbox paused. WoW whispers still work.")
+            info(321,"Choose Available and turn DND off to read new requests. No automatic replies are sent.")
         elseif isInbox then
-            info(262,"Waiting for a rider to whisper the exact request below. Use your own in-game controls for invites and summons.")
+            info(262,"Waiting for the exact request below. Accept opens a reply draft. Check chat before inviting manually.")
             info(321,S.Line(choice))
         elseif private then
-            info(257,"Ask a consenting driver to whisper an offer to you. Only new matching whispers appear. No Services messages are read.")
+            info(257,"Ask a consenting driver to whisper an offer to you. Only new matching whispers appear here.")
             info(316,"Example offer   /   Summons to "..choice.name..", whisper me")
         else
-            info(257,"Waiting for new Services posts. Earlier chat is never imported. A local notice will appear when a matching offer arrives.")
+            info(257,"Waiting for new Services posts. Earlier chat is never imported. Use Quiet tools to change local notices.")
             info(316,"Check that you joined the built-in Services channel. Only supported English summon offers appear here.")
         end
     end
@@ -309,31 +431,83 @@ local function live()
     text(132,417,96,29,page.." / "..last,12,"muted",true,"CENTER")
     button("newer",233,417,112,29,"Next",function() page=math.min(last,page+1) draw() end)
     button("updateRows",351,417,137,29,"Refresh",function() compact(nowRows(GetTime())) draw() end)
-    text(22,452,466,39,isInbox and "Accept opens a draft. Replied requires a matching sent whisper. Check chat for edited replies."
-        or draft and "Draft opens an editable whisper. Review and press Enter to send."
-        or "Request attempts one whisper. Check chat for a reply before joining.",12,"muted")
-    tell(notice or (isInbox and "Only matching requests are shown. Entries expire after 90 seconds."
-        or "Recent posts only. No ranking, reservations, invitations or automatic retries."))
+    if isInbox then
+        for i,label in ipairs({"Available","Busy","Away","Offline"}) do
+            button("duty"..i,22+(i-1)*118,454,112,34,label,function()
+                if label=="Offline" then stop() draw("Off duty. Live is off.")
+                else setDuty(label) end
+            end,duty==label and not dnd,"Local status only. Pausing clears the inbox. Offline stops Live.")
+        end
+    else
+        text(22,452,466,39,draft and "Draft opens an editable whisper. Press Enter to send."
+            or "Request attempts one whisper. Check chat before joining.",12,"muted")
+    end
+    tell(notice or (isInbox and (S.Listening() and "Accept drafts a reply. Replied requires a matching sent whisper."
+        or "Inbox paused. WoW chat is unchanged.")
+        or "Only recent offers. Ignore hides a driver in Wuber for this login."))
 end
 function W.Pages.Live()
     if S.Route() then live() else preview() end
 end
+-- Session controls are intentionally separate from the chat subscription.
+-- Opening this page stops Live using the same path as any tab change.
+local ignoredPage=1
+function W.Pages.Quiet()
+    text(22,128,466,27,"Quiet tools",18,"text",true)
+    button("quietMode",22,165,226,32,quiet and "Quiet mode on" or "Quiet mode off",function()
+        quiet=not quiet
+        draw()
+    end,quiet,"Hide new offer and request notices. Results still appear in the list.")
+    button("dnd",256,165,232,32,dnd and "Do not disturb on" or "Do not disturb off",toggleDnd,dnd,
+        "Do not disturb pauses local rider requests. Normal WoW whispers still appear.")
+    text(22,201,466,43,"Quiet mode mutes notices. Do not disturb pauses the inbox. Wuber never posts public ads or automatic replies.",12,"muted")
+    button("filterRepeats",22,250,466,33,filterOff and "Filter repeats on" or "Filter repeats off",toggleFilter,filterOff~=nil,
+        "Applies to matching English summon ads in Trade, Services and LookingForGroup until disabled or reloaded.")
+    text(22,286,466,45,"Hide repeat summon ads from the same seller in public chat for 45s. Stays active when closed. No whisper filtering.",12,"muted")
+    local list=S.Ignored()
+    local n=math.max(1,math.ceil(#list/2))
+    ignoredPage=math.min(ignoredPage,n)
+    text(22,331,320,22,"IGNORED IN WUBER   /   "..#list,11,"accent",true)
+    text(350,331,138,22,ignoredPage.." / "..n,12,"muted",false,"RIGHT")
+    if #list==0 then
+        text(22,360,466,64,"No ignored drivers. Use Ignore on a live offer to hide that driver in Wuber until you undo it or reload.",13,"muted")
+    end
+    for i=1,2 do
+        local name=list[(ignoredPage-1)*2+i]
+        if name then
+            local y=354+(i-1)*45
+            text(22,y,321,41,(name:gsub("-","\n")),12,"text",true)
+            button("unignore"..i,354,y+3,134,34,"Unignore",function()
+                S.Unignore(name)
+                draw("Unignored. Only new offers or requests can appear.")
+            end,false,"Show future offers and requests from "..name..".")
+        end
+    end
+    if n>1 then
+        button("older",22,450,136,34,"Previous",function() ignoredPage=math.max(1,ignoredPage-1) draw() end)
+        button("newer",164,450,130,34,"Next",function() ignoredPage=math.min(n,ignoredPage+1) draw() end)
+    end
+    button("backLive",n>1 and 300 or 22,450,n>1 and 188 or 466,34,"Private test",function() L.Open(nil,true) end,true,
+        "Open the private preview. Listening remains off until enabled.")
+    tell("These choices reset on reload. Availability is local and never broadcast.")
+end
+
 local elapsed=0
 events:SetScript("OnUpdate",function(_,dt)
-    if not S.Route() or not current() or U.frame.moving then return end
+    if not S.Route() and not cleanLimits and #recent==0 then return end
     elapsed=elapsed+dt
     if elapsed<.2 then return end
     elapsed=0
     local now=GetTime()
+    if #recent>0 then expireAds(now) end
+    if expireLimits(now) then dirty=true end
+    if not S.Route() or not current() or U.frame.moving then return end
     if pendingReply and not S.CanReply(pendingReply,now) then clearReply() end
     local rows=nowRows(now)
     if untilTime and now>=untilTime then notice,untilTime,dirty=nil,nil,true end
     if nextClick>0 and now>=nextClick then nextClick=0 dirty=true end
     local present={}
     for _,r in ipairs(rows) do present[r.name]=true end
-    for name,expires in pairs(blocked) do
-        if now>=expires or not present[name] then blocked[name]=nil dirty=true end
-    end
     for _,name in ipairs(seen) do
         if name and not present[name] then dirty=true break end
     end

@@ -1,4 +1,4 @@
-WUBER RX3    /    4.5.2 PRIVATE TEST    /    WoW Forever 16001
+WUBER RX3    /    4.5.3 PRIVATE TEST    /    WoW Forever 16001
 Independent community fork by RX3 Labs. Original addon by Anita Lift.
 31 December 2026. Policy feedback requested. No Blizzard endorsement.
 Start with US Normal (PvE) testers only. Keep public distribution on hold.
@@ -14,23 +14,25 @@ out of the game directory.
 
 FIRST RUN
 
-/wuber opens fictional drivers. Book Ember for an eight-second simulation.
-Mist declines, Cinder times out, Ash is busy. Nothing is sent in this mode.
-Use Test together to select a sample plan and Ctrl+C to copy it. You can
-share the recap in a private testing channel. Practice stays separate.
+/wuber opens the 4.2.6-style phone. Select a destination, then tap the
+gold Summon me button for an eight-second local simulation with Ember.
+No messages, invites or gold. Use Somewhere else to search 139 places.
+See all drivers lets you try Mist (decline), Cinder (timeout) and Ash
+(busy). Test together gives you a plan you can copy manually to Discord.
+Use the fold button for a route preview and the gear for Theme Studio.
+Reset look restores Classic. The RX3 neon look is still available.
 
 WATCH A BOOKING
 
-Use /wuber drivers Ironforge and click Book next to Ember. The original
-window shows the animated flight as soon as the fictional driver accepts.
-You can still cancel or switch tabs. Come back to Drivers for the recap.
-Other catalogue destinations use a schematic path. No live requests show
-a moving driver. Wuber has no location feed.
+Use /wuber drivers Ironforge or /wuber drivers Kharanos and click Book
+next to Ember. The flight appears when the fictional driver accepts.
+You can cancel or switch tabs. Return to Ride for the recap. Other
+destinations use a diagram. Wuber never tracks real players.
 
 PICKUP PRACTICE
 
 Use Practice, /wuber practice or /wuber pickup to choose a landing in the
-original six-step window. Pick Kharanos for 1g or Ironforge for 2g. Turn
+six-step handset lesson. Pick Kharanos for 1g or Ironforge for 2g. Turn
 off the 30-second review timer before choosing if you need more time.
 
 Review, confirm and accept the simulated invite. Watch the 24-second
@@ -44,7 +46,7 @@ resume it or play the accelerated six-second version. In Studio, use the
 size controls or switch motion off. Reduced motion shows stills. Use Next
 and Back in Practice. The portal transition is skipped with motion off.
 
-Restart returns to landing selection. Leave practice returns to Ride.
+Restart returns to the landing choices. Leave practice returns home.
 Escape, a real summon or combat closes Practice.
 
 PRIVATE TEST WITH TWO PLAYERS
@@ -55,7 +57,7 @@ For a zero-contact test, stay in the simulator. The steps below can send
 real whispers. They do not place a reservation or confirm a summon.
 
 1. Both type /wuber private SM and check for Scarlet Monastery. Both click
-   Enable live for this view. The driver then clicks Enable driver inbox.
+   Enable live for this view. The driver then clicks On duty / Inbox.
 2. The driver manually whispers this to the rider in WoW
 
    Summons to SM, whisper me
@@ -79,6 +81,29 @@ recognizes the exact English request shown in the driver's window.
 Private mode filters incoming whisper offers from anyone who can message
 you. Verify your partner yourself. It does not authenticate an individual.
 
+QUIET TOOLS
+
+Use /wuber quiet or Quiet tools on the home screen. Opening these settings
+ends an active Live session. All choices below reset on a UI reload.
+
+- Quiet mode starts on. It mutes Wuber notices for new offers and requests.
+  You can still read the rows. Wuber never advertises in public chat.
+- Do not disturb (DND) starts off. It clears and pauses the Wuber driver
+  inbox. DND does not block normal WoW whispers, change /dnd or auto-reply.
+- In the live inbox, Available listens if DND is off. Busy and Away clear
+  the inbox and pause it. Offline stops Live. Off duty / Offers returns
+  to the chosen offer source. Your status is local and never broadcast.
+- Ignore on a live offer hides the player in Wuber for this login, up to
+  50 players. Use Unignore in Quiet tools to see future matches again.
+  Normal chat and the game's own ignore list stay unchanged.
+- Filter repeats starts off. If enabled, Wuber tries to hide copies of
+  the same English summon ad by the same sender in the same supported
+  Trade, Services or LookingForGroup channel for 45 seconds. It keeps
+  the first message visible. The filter stays on while Wuber is closed
+  until switched off or the UI is reloaded. It never filters whispers.
+  Message formats, chat IDs, channel labels and client support vary.
+  If filtering looks wrong, switch it off or use /reload.
+
 SERVICES DISCOVERY
 
 /wuber live SM opens a separate preview for the built-in English Services
@@ -88,8 +113,8 @@ Use private whispers while policy feedback is outstanding. Do not solicit
 public test traffic or contact strangers to test the addon.
 
 Choose a single destination or unambiguous alias. Use Ride to resolve
-ambiguous terms like DM. New matching posts produce a short local notice
-inside the open window. Repeated offers refresh their age. The time shown
+ambiguous terms like DM. With Quiet mode off, new matches show a short
+notice inside the open window. Repeated offers refresh their age. The time shown
 is the age of the message. Availability, location, class and price are
 unverified. Refresh rearranges existing rows. It never queries a server.
 
@@ -109,12 +134,15 @@ click Draft. Verify the recipient and press Enter yourself. Draft is used
 when secure controls are unavailable. Observe chat restrictions.
 
 A request or draft starts a five-second global pause and a 30-second pause
-for that displayed sender. No automatic chat, invite, cast, trade, payment
-or driver ranking. Use normal in-game controls after a mutual agreement.
+for that sender, even if you change routes or reopen Live. Dismiss and
+Done pause repeats from that rider for 30 seconds. Repeated offers keep
+their place in the list. Duplicate requests never extend the original
+request or clear Replied. No automatic invites, casts, trades or payment.
+Use normal in-game controls after a mutual agreement.
 
 PRIVACY
 
-Listening is off at login. The only active source is Services, private
+Live starts off. The active source is Services, private
 offers or the driver inbox, depending on your choice. Switching to the
 inbox clears offers. Stop live, another tab, closing, combat, a real summon
 prompt, leaving the world or starting Practice ends the session. Later
@@ -126,6 +154,10 @@ After Accept, the inbox checks the next outgoing whisper while the
 request remains active. Escape discards the draft in WoW. The check can
 remain armed until that whisper, a new Accept, dismissal, expiry or the
 end of the inbox session. No outgoing chat body is stored by Wuber.
+
+The separate optional filter keeps at most 96 numeric summaries for 45s.
+It does not store bodies or feed driver discovery. Names can remain in
+memory for cooldowns up to 30s or until unignored or reloaded for Ignore.
 
 Up to 20 matches stay in memory. Posts expire 90 seconds after their latest
 match. Inbox requests expire 90 seconds after first receipt. Live names,
@@ -149,7 +181,8 @@ MORE COMMANDS
 /wuber privacy           Copy a journal export or manage older saved data.
 /wuber studio            Change size, motion, colours and minimap launcher.
 /wuber reset             Centre the window.
-/wuber close             Close tools and stop listening.
+/wuber quiet             Adjust notices, DND, repeat filtering and Ignore.
+/wuber close             End Live and close. Optional repeat filter stays on.
 
 Settings and favourites are account-wide. Keeping up to 25 manually added
 trip notes between sessions is opt-in. Earlier data stays inactive for

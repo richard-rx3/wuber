@@ -142,7 +142,7 @@ T.places = {
     P("Shen'dralas", "zone", 2652, 0.5, 0.5, nil, nil, "shen dralas", "16651"),
     P("Durotar", "zone", 1411, 0.5, 0.5, nil, nil, "razor hill;razorhill;senjin;senjin village", "14"),
     P("Mulgore", "zone", 1412, 0.5, 0.5, nil, nil, "bloodhoof;bloodhoof village", "215"),
-    P("Dun Morogh", "zone", 1426, 0.5, 0.5, nil, nil, "kharanos", "1"),
+    P("Dun Morogh", "zone", 1426, 0.5, 0.5, nil, nil, "", "1"),
     P("Elwynn Forest", "zone", 1429, 0.5, 0.5, nil, nil, "elwynn;goldshire", "12"),
     P("Teldrassil", "zone", 1438, 0.5, 0.5, nil, nil, "dolanaar", "141"),
     P("Darkshore", "zone", 1439, 0.5, 0.5, nil, nil, "", "148"),
@@ -150,6 +150,9 @@ T.places = {
     P("The Barrow Deeps", "dungeon", 2482, 0.689, 0.625, "Mount Hyjal", nil, "barrow;barrow deeps;bd", ""),
     P("Barrow Deeps: Winterspring", "dungeon", 1452, 0.498, 0.472, "Winterspring", nil, "", ""),
     P("Hyjal Summit", "dungeon", 2482, 0.898, 0.327, "Mount Hyjal", nil, "hs", ""),
+    -- Approximate inn landmark. Keep the authored village flight separate
+    -- from a request for anywhere in Dun Morogh.
+    P("Kharanos", "town", 1426, 0.474, 0.525, "Dun Morogh", "A", "", ""),
 }
 
 -- Additional entrances. Values are destination index, x, y, map width and radius in yards.

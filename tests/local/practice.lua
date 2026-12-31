@@ -9,7 +9,7 @@ local TL = dofile("tools/preview/textlayout.lua")
 local E = assert(loadfile("tests/layout/engine.lua"))(H)
 local tag = E.tag({ Wuber = H.ADDONS.Wuber })
 -- Isolate the lesson itself. The synthetic bootstrap has no gameplay methods.
-H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
+H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Studio.lua\nRX3\\Phone.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
 local function run(width, height, scale, still, locale)
     H.textMetrics=TL
     H.localeFonts=TL.LF
@@ -36,12 +36,13 @@ local function run(width, height, scale, still, locale)
     end
     W.Scale = function() return scale end
     W.ReduceMotion = function() return still end
-    W.Colors = function() return 0.72, 1, 0.2 end
+    W.palette = W.Studio.Palette(W.Studio.Preset(still and 10 or 1))
     local returned
     W.Show = function(page) returned = page end
     assert(W.Practice.Open())
     local f = c.env.WuberPractice
-    assert(f:GetWidth()==432 and f:GetHeight()==456, "Original window must not resize")
+    assert(f:GetWidth()==376 and f:GetHeight()==657, "Practice must fit the 4.2.6 phone")
+    assert(f.phone.mode:GetText()=="SIM" and f.phone.timer and f.phone.home:IsVisible())
     local function clean()
         assert(#w.errors == 0, table.concat(w.errors, "\n"))
         assert(#w.violations == 0, table.concat(w.violations, "\n"))
@@ -61,7 +62,7 @@ local function run(width, height, scale, still, locale)
         assert(f.flight:IsVisible()==flight)
         if flight then
             assert(f.flight.scene.map:IsVisible())
-            assert(f.flight.scene.map:GetWidth()==388 and f.flight.scene.map:GetHeight()==165)
+            assert(f.flight.scene.map:GetWidth()==324 and f.flight.scene.map:GetHeight()==211)
             assert(f.flight.scene.drake:IsVisible())
         else
             assert(f.route:IsVisible() and f.driver:IsVisible() and f.warning:IsVisible())
@@ -230,13 +231,44 @@ local function run(width, height, scale, still, locale)
     w:leaveCombat(c)
     assert(W.Practice.Open("watch"))
     click(f.cancel)
-    assert(not W.Practice.IsShown() and not f:GetScript("OnUpdate") and returned=="Ride")
+    assert(not W.Practice.IsShown() and not f:GetScript("OnUpdate") and returned=="Home")
+    assert(not f.phone.timer)
+    returned = nil
+    assert(W.Practice.Open("watch"))
+    click(f.phone.home)
+    assert(not W.Practice.IsShown() and not f.phone.timer and returned=="Home")
+    if not locale and width==1280 then
+        -- The original 388px camera lost the flyer near the left edge on the
+        -- narrower handset. Visit every animation pose in each phone viewport.
+        for _,size in ipairs({{324,211},{324,188},{314,221}}) do
+            local scene=W.PickupScene.New(f,size[1])
+            for _,route in ipairs({"iron","khar"}) do
+                for i=0,240 do
+                    local t=i/10
+                    if size[2]==211 then
+                        W.PickupScene.Flight(scene,route,"Ember",t,size[2],false)
+                    else
+                        local town=route=="iron" and "Ironforge" or "Kharanos"
+                        W.PickupScene.Booking(scene,town,"Ember",t,size[2],false)
+                    end
+                    assert(scene.drake:IsShown(),"Missing drake on "..route.." at "..t)
+                    local uv={scene.drake:GetTexCoord()}
+                    local frame=W.PickupData[route].drake[i+1]
+                    for j=1,4 do
+                        assert(math.abs(uv[j]-frame[j+5])<.0001,"Cropped drake on "..route.." at "..t)
+                    end
+                    local x0,x1,y0,y1=scene.land:GetTexCoord()
+                    assert(x0>=-.0001 and x1<=1.0001 and y0>=-.0001 and y1<=1.0001)
+                end
+            end
+        end
+    end
     clean()
-    print("PASS   Original pickup screens, inline flight, fare, layout and isolation",width,height,scale,still,locale or "no labels")
+    print("PASS   Handset practice screens, inline flight, fare, layout and isolation",width,height,scale,still,locale or "no labels")
 end
 run(1280, 720, 1, false)
 run(1024, 768, 1.2, true)
 run(390, 412, 1.2, false)
-H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Labels.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
+H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Labels.lua\nRX3\\Studio.lua\nRX3\\Phone.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
 for _, locale in ipairs(TL.LF.LOCALES) do run(1280, 720, 1, false, locale) end
 tag()

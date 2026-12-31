@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- From repo root: lua5.1 tests/local/discovery.lua
 local function client()
-    local W = {VERSION="4.5.2"}
+    local W = {VERSION="4.5.3"}
     assert(loadfile("Wuber/Core/Registry.lua"))("Wuber", W)
     local pure = {ipairs=ipairs, table=table, math=math, type=type}
     for _, name in ipairs({"Places", "Discovery"}) do
@@ -14,7 +14,7 @@ end
 
 local D, places = client()
 local other, destinations = client()
-assert(#places == 138)
+assert(#places == 139)
 local ids = {}
 for i, p in ipairs(places) do
     local rows = D.List(p)
@@ -31,7 +31,7 @@ for i, p in ipairs(places) do
     assert(ride.place == p and ride.state == "requested" and ride.started == 0)
     assert(D.Tick(20) and not D.Active())
     local recap = D.Recap()
-    assert(recap == "Wuber RX3 4.5.2 / Simulation / " .. p.name .. " / Ember / complete")
+    assert(recap == "Wuber RX3 4.5.3 / Simulation / " .. p.name .. " / Ember / complete")
     assert(#recap <= 96 and not recap:find("[%c|]"))
     D.Reset()
 end
@@ -85,4 +85,4 @@ for _, age in ipairs({0, 3, 6}) do
     D.Reset()
     assert(not D.Tick(160) and not D.Current() and not D.Active() and not D.Recap())
 end
-print("PASS simulated discovery, 138 routes, independent clients, one-click booking, outcomes and recaps")
+print("PASS simulated discovery, 139 routes, independent clients, one-click booking, outcomes and recaps")

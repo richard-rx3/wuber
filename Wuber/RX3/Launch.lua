@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.5.2. Single startup path for local tools. Live monitoring is off on login.
+-- 4.5.3. Single startup path for local tools. Live monitoring is off on login.
 local addon, W = ...
 W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Discovery", "RX3.Live"})
 local U, A, D = W.UI, W.view, W.Discovery
@@ -27,7 +27,7 @@ function W.Lesson(mode)
 end
 local function toggle()
     if U.Visible() or W.Practice.IsShown() then hide()
-    else W.Show("Drivers") end
+    else W.Show("Home") end
 end
 function W.Launcher()
     if not W.db.icon or not Minimap then
@@ -45,7 +45,7 @@ function W.Launcher()
     end
     launcher:Show()
 end
-local tabs={ride="Ride",drive="Drive",driver="Drive",trips="Trips",
+local tabs={home="Home",ride="Home",quiet="Quiet",drive="Drive",driver="Drive",trips="Trips",
     history="Trips",studio="Studio",theme="Studio",settings="Studio",setup="Help",help="Help",welcome="Help",privacy="Privacy"}
 local function slash(input)
     if not ready then return end
@@ -65,8 +65,8 @@ local function slash(input)
             local _,reason=W.Travel.Pin(A.place)
             U.Message(reason)
         end
-    elseif cmd=="eats" then A.kind="water" W.Show("Drive")
-    elseif cmd=="reset" then U.Center() W.Show("Ride","Window centred.")
+    elseif cmd=="eats" then A.kind="water" W.Show("Eats")
+    elseif cmd=="reset" then U.Center() W.Show("Home","Window centred.")
     elseif tabs[cmd] then W.Show(tabs[cmd])
     else W.Show("Help","Unknown command. Try /wuber live SM or /wuber practice.") end
 end
@@ -127,7 +127,9 @@ events:SetScript("OnUpdate",function(_,dt)
         elapsed=0
         local now=GetTime()
         local changed=D.Tick(now)
-        if U.Visible() and U.tab=="Drivers" then
+        if U.Visible() and U.tab=="Home" and changed and not D.Active() then
+            U.Draw()
+        elseif U.Visible() and U.tab=="Drivers" then
             if changed then U.Draw() else W.UpdateClock(now) end
         end
     end

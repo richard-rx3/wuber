@@ -1,13 +1,17 @@
 # Globals Wuber's files read and write (tools/check.lua check 3). Made with
 # `lua5.1 tools/check.lua --write-globals`; adding a name is a reviewed change.
 read Baganator
-read C_Timer
 read C_Item
 read C_Map
+read C_Timer
 read ChatFrameUtil
+read ChatFrame_AddMessageEventFilter
 read ChatFrame_OpenChat
+read ChatFrame_RemoveMessageEventFilter
+read CreateColor
 read CreateFrame
 read CreateVector2D
+read GetGameTime
 read GetInstanceInfo
 read GetItemCount
 read GetLocale

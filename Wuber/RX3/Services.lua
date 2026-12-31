@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Module: RX3.Services
 -- Purpose: One opt-in, in-memory view of recent English summon offers and requests.
--- API: Start, Stop, Route, Name, Line, Reply, Feed, PrivateOffer, List, InboxOn, Listening, Incoming, Inbox, CanReply, NoteReply, Dismiss.
+-- API: Start, Stop, Route, Name, Line, Reply, Feed, PrivateOffer, List, InboxOn, Listening,
+--      Incoming, Inbox, CanReply, NoteReply, Dismiss, AdKey, Ignore, IsIgnored, Ignored, Unignore.
 -- Uses: RX3.Local, RX3.Travel. Later: none. Events: caller supplies original chat arguments.
 -- No communications, saved state, stored message bodies, GUIDs, prices or group access.
 -- Test: tests/local/services.lua
@@ -112,30 +113,40 @@ local refuse = {lf=true,lfm=true,lfg=true,lfp=true,looking=true,wtb=true,buy=tru
     no=true,["not"]=true,none=true,closed=true,offline=true,stopped=true,scam=true,
     boost=true,boosts=true,boosting=true,carry=true,carries=true,portal=true,portals=true,
     unavailable=true,cancelled=true,canceled=true,never=true,finished=true,
-    discord=true,www=true,http=true,https=true,vip=true,usd=true,cash=true,paypal=true}
+    discord=true,www=true,http=true,https=true,vip=true,usd=true,cash=true,paypal=true,
+    spam=true,spamming=true,ignore=true,ignored=true,stop=true,bot=true,bots=true,report=true,
+    dont=true,paid=true,received=true,complain=true,why=true,avoid=true,quit=true}
 local summon = {summon=true,summons=true,summoning=true,summ=true,summs=true,sum=true,sums=true}
 local seller = {wts=true,selling=true,offering=true,available=true,summoning=true,ready=true,
     whisper=true,pst=true,pm=true,free=true,tips=true,inv=true}
 
 local conditional = {you=true,interested=true,there=true,any=true,desired=true,possible=true}
-local function matchesDestination(tokens)
-    local found, i = false, 1
+-- Be more conservative when deciding whether to hide a repeated public
+-- line than when suggesting a possible offer. Leave other prose visible.
+local adWords = {to=true,at=true,["for"]=true,now=true,here=true,each=true,
+    per=true,person=true,only=true,just=true,w=true,me=true,invite=true,
+    tip=true,welcome=true,appreciated=true,interested=true}
+local function matchesDestination(tokens, expected, ad)
+    local found, i = nil, 1
     while i <= #tokens do
         local best, last
         for j = math.min(#tokens, i + longest - 1), i, -1 do
             local p = names[table.concat(tokens, " ", i, j)]
             if p then best, last = p, j break end
         end
-        if tokens[i] == "if" and conditional[tokens[i+1]] then
+        local token=tokens[i]
+        if token == "if" and conditional[tokens[i+1]] then
             -- "if interested" is not an offer for Ironforge.
             i = i + 1
         elseif best then
-            if best ~= route then return false end
-            found, i = true, last + 1
+            if (expected and best ~= expected) or (found and found ~= best) then return false end
+            found, i = best, last + 1
         else
             -- "DM" alone can mean Dire Maul or Deadmines. A qualified
             -- alias such as "DM East" has already matched above.
-            if tokens[i] == "dm" and tokens[i+1] ~= "me" then return false end
+            if token == "dm" and tokens[i+1] ~= "me" then return false end
+            if ad and not (adWords[token] or summon[token] or seller[token]
+                or token:match("^%d+[gs]$")) then return false end
             i = i + 1
         end
     end
@@ -144,15 +155,16 @@ end
 
 local withdrawn = {done=true,closed=true,offline=true,finished=true,stopped=true,
     unavailable=true,canceled=true,cancelled=true}
-local function isOffer(text)
+local function isOffer(text, ad)
     text = W.Plain(text)
     if type(text) ~= "string" or #text > 255 or text:find("[%c|?@$]") then return false end
     local lower = text:lower()
     if not lower:find("sum",1,true) or lower:find("[%w]%.%a%a") or lower:find("://",1,true) then return false end
     local tokens, service, sale, closed = {}, false, false, false
+    local explicit = false
     for command in lower:gmatch("/([a-z]+)") do
         if command ~= "w" and command ~= "whisper" then return false end
-        sale = true
+        sale,explicit = true,true
     end
     for token in words(lower):gmatch("%S+") do
         local previous = tokens[#tokens]
@@ -163,10 +175,25 @@ local function isOffer(text)
         if (summon[previous] and token == "me") or (previous == "will" and token == "tip")
             then return false end
         if summon[token] then service = true end
-        if seller[token] or token:match("^%d+[gs]$") then sale = true end
+        if token=="wts" or token=="selling" or token=="offering" or token=="pst" or
+            token=="pm" or token=="whisper" or token:match("^%d+[gs]$") then explicit = true end
+        if seller[token] or explicit then sale = true end
         tokens[#tokens+1] = token
     end
-    if not service or not matchesDestination(tokens) then return false end
+    if not service or (ad and not explicit) then return false end
+    local target
+    if ad then indexPlaces() else target=route end
+    local destination=matchesDestination(tokens,target,ad)
+    if not destination then return false end
+    -- Err on the side of leaving ordinary conversation alone. A quote
+    -- inside a sentence about an ad is neither a listing nor a repeat.
+    if not closed and not summon[tokens[1]] and not seller[tokens[1]] then
+        local opening=false
+        for n=1,math.min(longest,#tokens) do
+            if names[table.concat(tokens," ",1,n)]==destination then opening=true break end
+        end
+        if not opening then return false end
+    end
     return sale and not closed, closed
 end
 
@@ -185,9 +212,66 @@ local function find(list,name)
         if row.name:lower() == name:lower() then return row, i end
     end
 end
+-- Ignore is a bounded, explicit local choice until the UI reloads. Store
+-- full normalized character names only for the requested ignore list.
+local ignored={}
+function S.IsIgnored(value)
+    local name=S.Name(value)
+    if not name then return false end
+    for _,v in ipairs(ignored) do
+        if name:lower()==v:lower() then return true end
+    end
+    return false
+end
+function S.Ignored()
+    local out={}
+    for i,v in ipairs(ignored) do out[i]=v end
+    return out
+end
+function S.Ignore(value)
+    local name=S.Name(value)
+    if not name or #ignored>=50 or S.IsIgnored(name) then return false end
+    ignored[#ignored+1]=name
+    for _,list in ipairs({offers,requests}) do
+        local _,index=find(list,name)
+        if index then table.remove(list,index) end
+    end
+    return true
+end
+function S.Unignore(value)
+    local name=S.Name(value)
+    if not name then return false end
+    for i,v in ipairs(ignored) do
+        if name:lower()==v:lower() then table.remove(ignored,i) return true end
+    end
+    return false
+end
+
+-- Compare short-lived numeric summaries, never retain chat bodies. This is
+-- only a display hint. No request selection or authorization uses a summary.
+local function summary(value)
+    local n=0
+    for i=1,#value do n=(n*257+value:byte(i))%4294967291 end
+    return n
+end
+local public={
+    ["trade"]=2,["trade - city"]=2,["lookingforgroup"]=26,
+    ["looking for group"]=26,["lookingforgroup - city"]=26,
+}
+function S.AdKey(body,sender,zone,slot,label,line)
+    zone,slot,label,line=W.Plain(zone),W.Plain(slot),W.Plain(label),W.Plain(line)
+    if not positive(line) or not positive(zone) or not positive(slot) or type(label)~="string"
+       or #label>40 then return end
+    if not services(zone,slot,label) and public[label:lower()]~=zone then return end
+    local name=S.Name(sender)
+    if not name or not isOffer(body,true) then return end
+    local text=W.Plain(body):lower():gsub("%s+"," ")
+    return summary(name:lower()),zone,summary(text),line
+end
+
 local function remember(list, sender, now)
     local name = S.Name(sender)
-    if not name then return false end
+    if not name or S.IsIgnored(name) then return false end
     expire(list, now)
     local existing = find(list, name)
     if existing then

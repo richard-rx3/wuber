@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Wuber RX3 |cffadff38Private Test|r
-## Notes: Optional Services discovery and direct whisper requests. Includes offline simulation, maps and practice.
+## Notes: Classic Wuber handset with local simulations, pickup practice and optional quiet whisper requests.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
-## Version: 4.5.2
+## Version: 4.5.3
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## Category: Transportation
@@ -23,6 +23,7 @@ RX3\Local.lua
 RX3\Services.lua
 RX3\PickupData.lua
 RX3\PickupScene.lua
+RX3\Phone.lua
 RX3\Practice.lua
 RX3\Interface.lua
 RX3\Pages.lua

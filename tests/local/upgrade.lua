@@ -30,7 +30,7 @@ local function click(id)
 end
 local W=c.W
 clean()
-assert(W.VERSION=="4.5.2" and #W.CheckModules()==0)
+assert(W.VERSION=="4.5.3" and #W.CheckModules()==0)
 assert(W.db==c.env.WuberDB.rx3Local and not W.db.drive and not W.db.vig and not W.db.autoInvite)
 assert(W.db.scale==.8 and W.ReduceMotion())
 assert(W.db.slots[1].value.accent==theme.accent and W.db.slots[1].value.art=="none")
@@ -85,6 +85,21 @@ for _,entry in ipairs({{"pickup","offers"},{"flight","flight"},{"practice","offe
 end
 W=reload()
 assert(not W.Practice.IsShown() and not W.UI.Visible())
+-- An untouched 4.5.2 neon theme migrates once. Motion, manually selected
+-- themes, favourites and named slot values survive reloads independently.
+local oldNeon=W.Studio.Preset(2)
+assert(oldNeon.accent=="A6FF00")
+oldNeon.motion="off"
+W.db.phoneVersion,W.db.theme=nil,oldNeon
+W=reload()
+assert(W.db.theme.accent=="A974F5" and W.ReduceMotion() and W.db.favourites.Ratchet)
+assert(W.db.slots[1].value.accent==theme.accent)
+W.db.theme=W.Studio.Preset(2)
+W=reload()
+assert(W.db.theme.accent=="A6FF00")
+W.db.phoneVersion,W.db.theme=nil,W.Studio.Preset(3)
+W=reload()
+assert(W.db.theme.accent==W.Studio.Preset(3).accent)
 w:advance(60)
 clean()
 print("PASS upgrade, keyboard, isolation, 25-entry cap, opt-out, export, confirmed purge and reload")

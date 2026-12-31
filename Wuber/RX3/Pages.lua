@@ -83,14 +83,14 @@ function pages.Ride()
     text(22,373,466,23,name(),15,"accent",true)
     info(399,detail)
     info(421,estimate)
-    button("map",22,454,86,34,"Map",showMap,false,"Toggle a small, private map preview.")
-    button("star",114,454,91,34,A.place and W.db.favourites[A.place.name] and "Remove" or "Save",function()
+    button("map",22,454,78,34,"Map",showMap,false,"Toggle a small, private map preview.")
+    button("star",106,454,111,34,A.place and W.db.favourites[A.place.name] and "Remove" or "Save",function()
         if not selection() then return end
         local list=W.db.favourites
         list[name()]=not list[name()] or nil
         draw(list[name()] and "Saved to favourites." or "Removed from favourites.")
     end,false,"Toggle favourite destination")
-    button("here",211,454,133,34,"My location",located)
+    button("here",223,454,121,34,"My location",located)
     button("use",350,454,138,34,"Drivers",function()
         if A.query~=shownQuery then
             if A.query:find("%S") then W.Discover(A.query) else W.Search("") end
@@ -115,10 +115,12 @@ local function stacks(y)
 end
 local function count(kind) return tostring(W.Stock(kind) or "?") end
 function pages.Drive()
-    heading("Driver checklist")
-    selector(166)
-    strip(211,"DESTINATION   /   MEETING POINT")
-    text(22,233,466,24,name(),15,"text",true)
+    heading("Drive")
+    U.Pill("driverTest",26,93,158,36,"Private inbox",function() W.Live.Open(nil,true) end,"pick",
+        "Review the private test. Enable listening, then choose On duty.")
+    U.Pill("quiet",192,93,158,36,"Quiet tools",function() W.Show("Quiet") end,"card","Quiet mode, Do not disturb and ignored drivers.")
+    selector(190)
+    text(22,232,466,24,name(),15,"text",true)
     button("choose",22,266,151,31,"Ride",function() W.Show("Ride") end,false,"Search for the meeting point.")
     button("here",179,266,151,31,"My location",located)
     button("map",336,266,152,31,"Map",showMap)
@@ -138,6 +140,26 @@ function pages.Drive()
         if selection() then W.Discover(A.place.name) end
     end,true,"See simulated Warlocks for the selected route.")
     tell("Read-only checklist. No public ads, automated actions or payment requests.")
+end
+
+function pages.Eats()
+    heading("Wuber Eats")
+    if A.kind=="summon" then A.kind="water" end
+    strip(163,"CONJURED ITEMS   /   LOCAL PLANNER")
+    for i=2,3 do
+        local kind=tasks[i]
+        button("kind"..i,22+236*(i-2),193,230,36,W.kinds[kind].."   ·   "..count(kind).." in bags",
+            function() A.kind=kind draw() end,A.kind==kind)
+    end
+    stacks(242)
+    strip(298,"MEETING POINT")
+    text(22,322,466,24,name(),15,"text",true)
+    button("choose",22,356,228,33,"Choose place",function() W.Search("") end)
+    button("here",260,356,228,33,"My location",located)
+    hint(399,"Arrange the handoff yourself. Check the rank and recipient before trading.")
+    button("refresh",22,454,228,34,"Refresh bags",function() draw() end)
+    button("add",260,454,228,34,"Add trip",function() A.role="Drive" W.Show("Record") end,true)
+    tell("Private checklist. Changing the quantity never sends a message or starts a trade.")
 end
 
 function W.EndSession()
@@ -164,6 +186,82 @@ function W.Discover(raw)
         D.Reset()
     end
     W.Show("Drivers")
+end
+
+-- The original handset uses three destinations and a fourth tile for search.
+-- Keep the selected tile stable between clicks. These are local scenarios.
+local function homePlaces()
+    local choices={}
+    local function add(p)
+        if not p or #choices==3 then return end
+        for _,item in ipairs(choices) do if item==p then return end end
+        choices[#choices+1]=p
+    end
+    for _,p in ipairs(T.places) do if W.db.favourites[p.name] then add(p) end end
+    for _,town in ipairs({"Ironforge","Scarlet Monastery","Ratchet"}) do add(T.Find(town)) end
+    if A.place and A.place~=choices[1] and A.place~=choices[2] then choices[3]=A.place end
+    A.place=A.place or choices[1]
+    return choices
+end
+
+function pages.Home()
+    local choices=homePlaces()
+    U.Label(26,49,205,37,"Where to?",26,"text",true)
+    U.Label(26,90,324,22,"3 simulated drivers available",14,"muted")
+    for i,p in ipairs(choices) do
+        local active=A.place==p
+        local b=U.Pill("tile"..i,i==2 and 192 or 26,i==3 and 207 or 121,158,78,"",
+            function() pick(p) end,active and "pick" or "card",p.name)
+        U.Pair(b,p.name,p.zone or p.kind,12,active and "accent" or "text")
+        if active then U.Glyph(b,"check",132,52,16,16,"accent") end
+    end
+    local more=U.Pill("tile4",192,207,158,78,"",function() W.Search("") end)
+    U.Pair(more,"Somewhere else","Search all places",12,"text","accent")
+    local active=D.Active()
+    local go=U.Pill("summon",26,303,324,62,"",function()
+        if not D.Active() then
+            local row=D.List(A.place)[1]
+            if not row or not D.Book(A.place,row.id,GetTime()) then W.Show("Drivers") return end
+        end
+        W.Show("Drivers")
+    end,"gold")
+    U.Pair(go,active and "Return to ride" or "Summon me",
+        "to "..(active and D.Current().place.name or A.place.name).."  ·  Simulation",nil,"ink","ink",true)
+    U.Label(26,376,324,20,"Practice ride with a simulated driver",13,"text",false,"CENTER")
+    U.Label(26,398,324,20,"No whispers, invites or gold",12,"muted",false,"CENTER")
+    local list=U.Pill("Drivers",78,427,220,33,"See all drivers",function() W.Discover(A.place.name) end)
+    list.caption:SetTextColor(unpack(W.palette.accent))
+    list.fill:Hide()
+    U.Line(26,476,324,1,"line")
+    U.Pill("practice",26,492,101,39,"Practice",W.Lesson)
+    U.Pill("goLive",135,492,106,39,"Live test",function() W.Live.Open(A.place.name,true) end)
+    U.Pill("quiet",249,492,101,39,"Quiet tools",function() W.Show("Quiet") end)
+    U.last="Wuber RX3  "..W.VERSION.."    ·    Private test"
+    U.status=U.Label(26,540,324,24,U.last,12,"muted",false,"CENTER")
+end
+
+-- An optional second pane for the folded handset. Only the two authored
+-- routes use terrain. Every other destination has an illustrative diagram.
+function pages.Fold()
+    local p=A.place
+    if not p then return end
+    local detail,estimate=T.Describe(p)
+    U.Line(375,90,1,464,"line")
+    U.Label(395,98,314,23,"ROUTE PREVIEW   /   SIMULATION",12,"accent",true)
+    U.Label(395,133,314,35,p.name,23,"text",true)
+    local scene=U.foldScene
+    if not scene then
+        scene=W.PickupScene.New(U.frame,314)
+        scene.map:ClearAllPoints()
+        scene.map:SetPoint("TOPLEFT",U.frame,"TOPLEFT",395,-185)
+        U.foldScene=scene
+    end
+    scene.map:Show()
+    W.PickupScene.Booking(scene,p.name,"Ember",11,221,true)
+    U.Label(395,425,314,26,detail,14,"text",true)
+    U.Label(395,455,314,40,estimate,13,"muted",false,"LEFT",true)
+    U.Pill("foldMap",395,508,150,41,"Map",showMap)
+    U.Pill("foldFind",553,508,156,41,"All places",function() W.Search("") end)
 end
 
 local states={
@@ -197,15 +295,15 @@ end
 local function flight(s)
     local scene=U.bookingScene
     if not scene then
-        scene=W.PickupScene.New(U.frame,466)
+        scene=W.PickupScene.New(U.frame,324)
         scene.map:ClearAllPoints()
-        scene.map:SetPoint("TOPLEFT",U.frame,"TOPLEFT",22,-272)
+        scene.map:SetPoint("TOPLEFT",U.frame,"TOPLEFT",26,-240)
         U.bookingScene=scene
     end
     local map,calm=scene.map,W.ReduceMotion()
     map:Show()
     local function paint(t)
-        W.PickupScene.Booking(scene,s.place.name,s.driver.name,t,150,calm)
+        W.PickupScene.Booking(scene,s.place.name,s.driver.name,t,188,calm)
     end
     if calm then return paint(s.state=="accepted" and 10 or 24) end
     local last
@@ -245,7 +343,7 @@ local function booking(s)
         end
         U.started=s.started
         W.UpdateClock(GetTime())
-        button("cancel",22,454,220,34,"Cancel",function()
+        button("cancel",22,454,466,34,"Cancel",function()
             D.Tick(GetTime())
             D.Cancel()
             draw()
@@ -266,7 +364,7 @@ function W.UpdateClock(now)
     local seconds=math.max(0,math.floor(now-U.started))
     if U.seconds~=seconds then
         U.seconds=seconds
-        U.timer:SetText("PRIVATE TEST   /   "..seconds.."s elapsed")
+        U.timer:SetText("SIM  ·  "..seconds.."s elapsed")
     end
 end
 
@@ -309,44 +407,39 @@ function pages.Drivers()
         local query=U.controls.destination:GetText()
         if not query:find("%S") then W.Search("") else W.Discover(query) end
     end
-    field("destination",22,164,248,route.name,70,nil,find,"Enter a destination or abbreviation and press Enter.")
-    button("findDrivers",276,164,94,33,"Search",find)
-    button("change",376,164,112,33,"All places",function()
+    U.Input("destination",26,94,151,41,route.name,70,nil,find,"Enter a destination or abbreviation and press Enter.")
+    U.Pill("findDrivers",183,94,68,41,"Search",find)
+    U.Pill("change",257,94,93,41,"All places",function()
         A.query,A.only,A.page="",false,1
         W.Show("Ride")
-    end,false,"Browse all destinations, favourites and maps.")
-    text(22,208,466,24,"Summon to "..route.name,14,"accent",true)
+    end,"card","Browse all destinations, favourites and maps.")
+    U.Label(26,146,324,23,"Summon to "..route.name,15,"accent",true)
     for i,driver in ipairs(D.List(route)) do
-        local y=240+(i-1)*50
-        U.Rect(22,y,466,1,"line")
-        text(22,y+5,111,38,driver.name,15,"text",true)
-        text(138,y+5,230,38,scenarios[i],12,"muted")
+        local y=179+(i-1)*70
+        local b=U.Pill("driver"..i,26,y,235,62,"",function() tell(scenarios[i]) end)
+        U.Pair(b,driver.name,scenarios[i],46)
+        U.Glyph(b,"summon",10,17,28,28,driver.busy and "muted" or "accent")
         if driver.busy then
-            text(376,y+8,112,32,"Busy",12,"muted",true,"CENTER")
+            U.Label(269,y,81,62,"Busy",13,"muted",true,"CENTER")
         else
-            button("book"..i,376,y+8,112,32,"Book",function()
-                if U.controls.destination:GetText()~=route.name then
-                    find()
-                    return
-                end
+            U.Pill("book"..i,269,y+9,81,44,"Book",function()
+                if U.controls.destination:GetText()~=route.name then find() return end
                 local session,why=D.Book(route,driver.id,GetTime())
                 if session then draw() else tell(why) end
-            end,true,"Start one simulated pickup with "..driver.name.." at "..route.name..".")
+            end,"gold","Start one simulated pickup with "..driver.name.." at "..route.name..".")
         end
     end
-    button("goLive",22,451,130,34,"Live test",function()
+    U.Pill("goLive",26,467,158,44,"Live test",function()
         if U.controls.destination:GetText()~=route.name then find() return end
         W.Live.Open(route.name,true)
-    end,false,"Review private whispers or Services. Listening starts only after you enable it.")
-    text(156,445,158,44,"Book simulates a ride.",12,"muted",false,"CENTER")
-    button("together",318,451,170,34,"Test together",function()
+    end,"pick","Review private whispers. Listening starts only after you enable it.")
+    U.Pill("together",192,467,158,44,"Test together",function()
         if U.controls.destination:GetText()~=route.name then find() return end
         A.scenario=1
         W.Show("Together")
-    end,false,"Prepare a test plan you can copy to a private channel.")
-    tell("No party, booking code or Discord account required. Nothing is sent to other players.")
+    end,"card","Prepare a test plan you can copy to a private channel.")
+    tell("Book starts a simulation. No party, code or Discord account required. No messages are sent.")
 end
-
 
 local function record()
     if not selection() then return end
@@ -434,7 +527,9 @@ function pages.Studio()
     button("prev",22,164,98,33,"Previous",function() cycleTheme(-1) end)
     text(128,164,254,33,W.palette.name,15,"accent",true,"CENTER")
     button("next",390,164,98,33,"Next",function() cycleTheme(1) end)
-    strip(207,"ACCENT                BACKGROUND             WINDOW SIZE")
+    text(22,207,109,21,"ACCENT",11,"accent",true)
+    text(137,207,109,21,"BASE",11,"accent",true)
+    text(252,207,236,21,"WINDOW SIZE",11,"accent",true,"CENTER")
     A.draft=A.draft or S.Normalize(d)
     field("accent",22,232,109,A.draft.accent,7,function(v) A.draft.accent=v end,nil,"Enter a six-digit hex colour.")
     field("base",137,232,109,A.draft.base,7,function(v) A.draft.base=v end,nil,"Enter a six-digit hex colour.")
@@ -490,12 +585,12 @@ end
 function pages.Help()
     heading("Welcome to Wuber RX3")
     strip(171,"01   /   BOOK A SIMULATED RIDE")
-    hint(193,"Open Drivers and click Book next to Ember. Watch the pickup complete in eight seconds. No group, payment or codes required.")
+    hint(193,"Tap Summon me on Ride for an eight-second test. See all drivers lets you try a decline or timeout.")
     strip(249,"02   /   EXPLORE")
-    hint(271,"Use Live test for optional Services requests. Use Ride for maps, Drive for supplies and Practice for a sample flight.")
+    hint(271,"Live test opens private setup. Quiet tools controls notices, repeat filtering and ignored players.")
     strip(327,"03   /   COMPARE TEST RESULTS")
     hint(349,"Select the recap after a run, then copy it to share privately. Each tester runs a separate simulation. No real driver is contacted.")
-    info(410,"/wuber private SM     /wuber live SM     /wuber practice")
+    info(410,"/wuber private SM     ·     /wuber quiet")
     button("skip",22,454,142,34,"Drivers",function() W.Show("Drivers") end,true)
     button("privacy",170,454,150,34,"Privacy",function() W.Show("Privacy") end)
     button("try",326,454,162,34,"Practice",W.Lesson)
@@ -505,7 +600,7 @@ end
 function pages.Privacy()
     heading("Privacy and local data")
     strip(166,"CURRENT VERSION")
-    hint(189,"Live names expire or clear when leaving Live. Only settings, favourites and optional manual trip notes are saved.")
+    hint(189,"Closing Live clears lists. Cooldowns can retain names for 30s. Ignore lasts until undone or reloaded.")
     local rows={"Date,Role,Task,Place,Copper"}
     for _,r in ipairs(W.journal) do
         rows[#rows+1]=date("%Y-%m-%d %H:%M",r.at)..","..r.role..","..r.kind..',"'..r.place..'",'..r.copper
@@ -527,7 +622,7 @@ function pages.Privacy()
             if not A.purge or A.purge~="ERASE" then tell("Type ERASE in uppercase first.") return end
             WuberDB={rx3Local=W.db}
             A.purge=nil
-            draw("Older saved data cleared. Your 4.4 settings and notes remain.")
+            draw("Older saved data cleared. Your RX3 settings and notes remain.")
         end
         field("erase",22,411,224,"",5,function(v) A.purge=v end,nil,"Type ERASE to confirm permanent removal of older Wuber data.")
         button("eraseNow",252,411,236,33,"Erase older data",remove)
