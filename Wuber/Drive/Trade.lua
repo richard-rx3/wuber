@@ -259,7 +259,17 @@ end
 -- game said "Trade complete", or both sides had accepted when the window closed and no
 -- failure line came. What the purse gained stands in for an amount never read, and only right
 -- after such a trade (a vendor sale or a mail a moment later is not a payment).
-local FALLBACK_WINDOW = 3 -- seconds after the close the purse may still speak for the trade
+-- RX3 4.2.2: as for the rider, a purse change is evidence only near the close.
+-- Keep a prompt reading for the later completion checks, never a later unrelated gain.
+local FALLBACK_WINDOW = 0.6
+local function promptGain(t)
+	if t ~= DR.lastTrade or not t.start or not t.closedAt then return 0 end
+	if now() - t.closedAt <= FALLBACK_WINDOW then
+		local m = purse()
+		if m and m > t.start then t.gain = m - t.start end
+	end
+	return t.gain or 0
+end
 
 local function completed(t)
 	if t.failed then return false end
@@ -281,10 +291,10 @@ local tradeDone
 function tradeDone(t)
 	if t.counted or not completed(t) or t == DR.trade then return end -- (one that is still open is not paid yet)
 	local amount = (t.money or 0) - (t.mine_money or 0) -- change the driver gave back is not a payment
-	if amount <= 0 and (t.money or 0) <= 0 and t.start and t.closedAt and now() - t.closedAt <= FALLBACK_WINDOW and t == DR.lastTrade then
+	if amount <= 0 and (t.money or 0) <= 0 then
 		-- the window closed before its last amount was read: what the purse gained (once the next trade has closed too, that is its gold)
-		local m = purse()
-		if m and m > t.start then amount = m - t.start end
+		local gain = promptGain(t)
+		if gain > 0 then amount = gain end
 	end
 	-- (3.0.0) gold went the other way: what they paid early may be handed back. The purse shows it a moment after the window has shut
 	-- (not the price of the food a Mage brought for my order)
@@ -362,7 +372,7 @@ function DR.TradePaying(key)
 	if t and t.key == key then return t.mine == 1 and t.theirs == 1 and (t.money or 0) > (t.mine_money or 0) end
 	t = DR.JustTraded(key) and DR.lastTrade
 	if not t or not completed(t) then return false end
-	return (t.money or 0) > (t.mine_money or 0) or (purse() or 0) > (t.start or math.huge)
+	return (t.money or 0) > (t.mine_money or 0) or promptGain(t) > 0
 end
 
 -- The ride became a gift while a trade with its rider is open: this window closes that trade, also for a rider without Wuber. Tried again
@@ -411,6 +421,10 @@ W.On("TRADE_CLOSED", function()
 		t.key, t.money or 0)
 	t.rider = customer(t.key) ~= nil
 	DR.lastTrade = t
+	if (t.money or 0) <= 0 then
+		-- The 1 s retry is outside the evidence window. Sample before it expires.
+		W.After(0.55, function() if not t.counted and not t.failed then promptGain(t) end end)
+	end
 	if t.rider then W.After(DR.TRADE_REST + 0.05, function() call("Changed") end) end -- (the card may open or resume again)
 	if t.mine == 1 and t.theirs == 1 then
 		-- both sides had accepted: the trade happened unless the game says it failed (its

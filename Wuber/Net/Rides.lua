@@ -1208,6 +1208,8 @@ local function heardStage(key, f)
 	-- (3.0.0) a step that names nobody means the driver: another Warlock named before broke their cast off
 	if payee and payee ~= "" and W.Key(payee) then r.payee, r.payto = payee, W.Short(payee) else r.payee, r.payto = nil, nil end
 	-- 2.2: the rest of the driver's crew (fields 4 on), the only others a fare may go to
+	-- RX3 4.2.2: each stage carries the current list. No fourth field means no additional recipients.
+	r.crew = nil
 	if f[4] then
 		local crew = {}
 		for i = 4, math.min(#f, 9) do
@@ -2680,6 +2682,9 @@ local function handedBack(r, m, fare)
 	return true
 end
 
+-- RX3 4.2.2: a client may report zero even when a fare was traded. Recorded purse updates
+-- arrive 0.10-0.45 s after close. Allow a little slack, not the whole 3 s used for visible gold.
+local ZERO_READ_WINDOW = 0.6
 -- The purse against the one seen when the trade opened: what went counts toward the fare.
 -- Returns whether a payment was counted.
 local function countPaid(r)
@@ -2689,11 +2694,12 @@ local function countPaid(r)
 	local spent = r.moneyBefore - m
 	if r.handed and -spent >= r.handed then return handedBack(r, m, fare) end
 	if spent <= 0 then return false end
-	-- (3.0.0) No gold was in that trade: this was spent on something else. Never when it is all that is open (the fare, then the BALLER
-	-- tip): gold for that counts, whatever the game showed. Nor while a trade stands open with gold in it.
+	-- When the reader is missing or showed zero, a later purchase can equal the fare.
+	-- Keep prompt split payments on clients that have no reader.
 	local open = fare - (r.paidSoFar or 0)
 	if open <= 0 and r.baller and not r.ballerPaid then open = open + W.BallerTipFor(r) end
-	if r.noGold and spent < open and not (Mod.trade and (Mod.trade.put or 0) > 0) then
+	local closed = Mod.trade and Mod.trade.r == r and Mod.trade.closedAt
+	if (r.noGold and spent < open or closed and now() - closed > ZERO_READ_WINDOW) and not (Mod.trade and (Mod.trade.put or 0) > 0) then
 		r.moneyBefore = m
 		return false
 	end
@@ -2788,6 +2794,7 @@ W.On("UI_ERROR_MESSAGE", riderTradeLine)
 W.On("TRADE_CLOSED", function()
 	local t = Mod.trade
 	if t then
+		t.closedAt = t.closedAt or now() -- the client may fire twice
 		t.over = true
 		if t.ours == false then Mod.othersGold = now() + 3 end -- (whether it went through is said only after this)
 	end
