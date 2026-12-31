@@ -19,10 +19,16 @@ On step 4 of setup, check the region, server type and faction against the charac
 
 ## Try a pickup without spending anyone's shards
 
-1. On first setup, choose your phone size, colours, map pins and driver chat options. On the last screen choose **Practice** and **Try sample pickup**. You can also enter `/wuber practice`. The sample uses a fictional ride and sends no booking, whisper or invite. Passive addon discovery can still run as usual.
-2. To check a real listing, select a destination and click **Summon me**. Read the driver, landing and fare on **Ready for pickup?**. The first click sends no ride request or buyer whisper. Choose **Cancel** or **Practice instead**. Waiting 30 seconds, closing the phone or entering combat also clears a live review.
-3. **Confirm pickup is live.** It asks one driver who may use a Soul Shard immediately. Confirm only when you are ready. There is no automatic switch to another driver on refusal. A changed offer requires review again. A seller in chat gets the displayed whisper. A raid request joins the named leader's summon queue. A repeat booking opens the driver's card again.
-4. A real request can be acted on before you cancel. Wuber cannot stop a manual summon, intercept other addons or take back an earlier request. It does not pay or reimburse anybody.
+1. Type `/wuber practice` or select **Practice** on the last setup screen. Look for **PRACTICE** at the top. These drivers are fictional. The walkthrough sends no booking, whisper or invite. Passive discovery can still run as usual.
+2. Try Ashveil's 1g offer for Kharanos. Cancel or wait 30 seconds and check that the count stays at zero. Pick Ember's 2g offer for Ironforge. The timer can be turned off in practice.
+3. Check the landing and fare. Select **Confirm pickup** once. Look for one simulated request and accept the sample invite. Watch the Warlock approach the summoning point while you wait in Stormwind. You can pause, resume or skip the flight. The route and countdown are examples.
+4. Check the summoner and destination before accepting. Try entering the wrong amount, then enter **2** for Ember or **1** for Ashveil. Choose **Check practice trade**. Expect **Practice complete**, no real trade and no change in your gold or trip history. Try declining an invite or summon on a second run.
+
+## Checking a real listing
+
+1. To check a real listing, select a destination and click **Summon me**. Read the driver, landing and fare on **Ready for pickup?**. The first click sends no ride request or buyer whisper. Choose **Cancel** or **Practice instead**. Waiting 30 seconds, closing the phone or entering combat also clears a live review.
+2. **Outside practice, Confirm pickup is live.** It asks one driver who may use a Soul Shard immediately. Confirm only when you are ready. There is no automatic switch to another driver on refusal. A changed offer requires review again. A seller in chat gets the displayed whisper. A raid request joins the named leader's summon queue. A repeat booking opens the driver's card again.
+3. A real request can be acted on before you cancel. Wuber cannot stop a manual summon, intercept other addons or take back an earlier request. It does not pay or reimburse anybody.
 
 ## Install on Windows
 
