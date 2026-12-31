@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Validate the exact local runtime, run the offline suites and build a reproducible RC ZIP."""
+import argparse
+import hashlib
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DIR = ROOT / 'Wuber'
+VERSION = '4.4.0'
+MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
+           'RX3/Party RX3/Local RX3/Practice RX3/Interface RX3/Pages RX3/Launch').split()
+SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
+         'midnight_neon molten shadow').split()
+CASES = ['party', 'party_world', 'practice', 'screens', 'travel', 'upgrade']
+STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
+          'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
+          'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',
+          'Media/icon.tga', 'Media/pin.tga', 'Media/portal_still.tga', 'Media/circle.tga'}
+STATIC.update('Media/skins/layer_' + s + '_1.tga' for s in SKINS)
+EXPECTED = STATIC | {name + '.lua' for name in MODULES}
+# Defence in depth. The exact list, module tests and simulator are separate controls.
+DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGList|'
+                  r'Send(?:Chat|Addon)Message\w*|RegisterAddonMessagePrefix|'
+                  r'Join\w*Channel\w*|LeaveChannelByName|SetChannelPassword|CHAT_MSG_\w+|'
+                  r'ChatFrame_\w+|InviteUnit|AcceptGroup|DeclineGroup|LeaveParty|'
+                  r'UninviteUnit|PromoteToLeader|ConvertToRaid|FollowUnit|TargetUnit|'
+                  r'AcceptTrade|ClickTradeButton|InitiateTrade|CancelTrade|SetTradeMoney|'
+                  r'PickupContainerItem|PickupItem|UseContainerItem|UseItemByName|'
+                  r'CastSpell\w*|ConfirmSummon|CancelSummon|SendMail|'
+                  r'SetOverrideBinding\w*|SecureActionButtonTemplate|macrotext|'
+                  r'RunScript|RunMacro\w*|loadstring|setfenv|getfenv|dofile|loadfile|'
+                  r'IsFounder|IsCreator|IsVig|VIG_REVOKED|AdvertPlan|AdvertText|'
+                  r'PRICE_SETTLE|MIN_PRICE|WuberNet|WUBERT|autoInvite|autoTrade|'
+                  r'autoReply|autoPublic|autoAccept|autoLeave|groupShare|watchPublic)\b')
+
+def require(value, msg):
+    if not value:
+        raise SystemExit(msg)
+
+def check():
+    paths = list(DIR.rglob('*'))
+    require(not any(p.is_symlink() for p in paths), 'No symlinks permitted')
+    actual = {p.relative_to(DIR).as_posix() for p in paths if p.is_file()}
+    require(actual == EXPECTED, 'Unexpected or missing files: ' + repr(sorted(actual ^ EXPECTED)))
+    toc = (DIR/'Wuber.toc').read_text(encoding='utf-8').splitlines()
+    require('## Version: ' + VERSION in toc and '## X-RX3-Stage: RC1' in toc, 'Wrong version')
+    require('## X-Wuber-Test-Build: 1' in toc, 'Candidate marker missing')
+    require([s for s in toc if s.startswith('## SavedVariables')] == ['## SavedVariables: WuberDB'],
+            'Unexpected saved variable')
+    require([s.replace('\\','/') for s in toc if s and not s.startswith('#')] ==
+            [s+'.lua' for s in MODULES], 'Load order changed')
+    binding = ET.parse(DIR/'Bindings.xml').getroot()
+    require(len(binding)==1 and binding[0].get('name')=='WUBER_TOGGLE' and
+            (binding[0].text or '').strip()=='if SlashCmdList and SlashCmdList["WUBER"] then SlashCmdList["WUBER"]("") end',
+            'Only the window toggle is allowed')
+    for path in sorted(actual):
+        if path.endswith(('.lua','.xml','.toc')):
+            body=(DIR/path).read_text(encoding='utf-8')
+            bad=DENY.search(body)
+            require(not bad, path+' contains prohibited capability '+(bad.group() if bad else ''))
+            require('\0' not in body and not body.startswith('\x1bLua'), 'Binary code in '+path)
+    print('PASS local package boundary,',len(actual),'files and',len(MODULES),'modules',flush=True)
+
+def run(argv):
+    subprocess.run(argv, cwd=ROOT, check=True)
+
+def build(destination):
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    require(not destination.exists(), 'Output already exists. Choose a new path.')
+    with zipfile.ZipFile(destination,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as f:
+        for rel in sorted(EXPECTED):
+            blob=zipfile.ZipInfo('Wuber/'+rel, (2026,12,31,0,0,0))
+            blob.create_system=3
+            blob.external_attr=0o100644 << 16
+            f.writestr(blob,(DIR/rel).read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    with zipfile.ZipFile(destination) as f:
+        require(f.testzip() is None and len(f.infolist())==len(EXPECTED), 'Damaged archive')
+        for rel in EXPECTED:
+            require(f.read('Wuber/'+rel)==(DIR/rel).read_bytes(), rel+' changed')
+    print('SHA-256',hashlib.sha256(destination.read_bytes()).hexdigest(),destination.name)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--lua',default='lua5.1',help='Command for a Lua 5.1 interpreter')
+    parser.add_argument('--zip',type=Path,help='New output ZIP. Omit for checks only.')
+    args=parser.parse_args()
+    check()
+    lua=shlex.split(args.lua)
+    run(lua+['tools/check.lua','--warn'])
+    for subdir in ['Wuber','tests/local']:
+        run([sys.executable,'scrub-check.py',subdir,'--patterns','scrub-patterns.public.txt'])
+    for name in CASES:
+        run(lua+['tests/local/'+name+'.lua'])
+    check()
+    if args.zip:
+        build(args.zip.resolve())
+
+if __name__=='__main__':
+    main()
