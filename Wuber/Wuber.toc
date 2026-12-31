@@ -1,15 +1,16 @@
 ## Interface: 16001
-## Title: Wuber
+## Title: Wuber (RX3 Test)
 ## Notes: Call a summon like a ride: see which Warlocks are online, where they are and their price, and request one with a click. Warlocks can drive too.
 ## Author: Anita Lift
 ## X-License: GPL-3.0-only
-## Version: 4.2.0
+## Version: 4.2.1
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## OptionalDeps: OpenMap
 ## Category: Transportation
 ## X-Category: Transportation
-## X-Curse-Project-ID: 1813140
+## X-Wuber-Test-Build: 1
+## X-RX3-Build: 2026-12-30
 
 Core\Registry.lua
 Locales\deDE.lua

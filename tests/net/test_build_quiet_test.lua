@@ -95,8 +95,9 @@ test("test build: a marked client does not take the founder's word alone (two di
 	T.clean(w2)
 end)
 
-test("test build: the source toc (what the published zip is built from) carries no marker", function()
+test("test build: RX3 test copies are marked and have no public release ID", function()
 	local toc = T.readFile(T.dir .. "/../Wuber/Wuber.toc")
 	ok(type(toc) == "string" and #toc > 0, "Wuber.toc readable")
-	ok(not toc:find("X-Wuber-Test-Build", 1, true), "no test-build marker in the source toc")
+	ok(toc:find("## X-Wuber-Test-Build: 1", 1, true), "must advertise only a development version")
+	ok(not toc:find("X-Curse-Project-ID", 1, true), "no release target on the test branch")
 end)

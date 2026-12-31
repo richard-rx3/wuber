@@ -42,7 +42,7 @@ test("net.update: contract (registered, deps, header, public names); idle: nothi
 		["W.NewerVersion"] = "function", ["W.UPDATE_URL"] = "string",
 		["Mod.count"] = "function", ["Mod.shown"] = "function", ["Mod.tryNotice"] = "function", ["Mod.U"] = "table",
 	})
-	eq(W.UPDATE_URL, "curseforge.com/wow/addons/wuber", "the address")
+	eq(W.UPDATE_URL, "github.com/richard-rx3/wuber", "the address")
 	eq(W.NewerVersion(), nil, "nothing newer known")
 	eq(W.db.newer, nil, "nothing saved")
 	eq(W.db.updateNotes, nil, "the setting: nil = on (no saved default)")
@@ -432,10 +432,10 @@ test("net.update: Settings - the read-only address at the end of Help; the foote
 	w:advance(1)
 	local f = st.help and st.help.urlBox
 	ok(f, "the address box (Help page)")
-	eq(f.edit:GetText(), "curseforge.com/wow/addons/wuber", "the address")
+	eq(f.edit:GetText(), "github.com/richard-rx3/wuber", "the address")
 	f.edit:SetText("something else")
 	f.edit:GetScript("OnTextChanged")(f.edit, true)
-	eq(f.edit:GetText(), "curseforge.com/wow/addons/wuber", "typing changes nothing")
+	eq(f.edit:GetText(), "github.com/richard-rx3/wuber", "typing changes nothing")
 	ok(f.edit.wuberTip, "a tooltip on the box")
 	ok(not st.about:GetText():find("is out", 1, true), "nothing newer: the usual footer")
 	-- a newer version known: the footer says so
