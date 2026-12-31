@@ -2447,6 +2447,17 @@ end
 local function waitForGold(r)
 	local untilAt = now() + 3
 	r.moneyUntil = untilAt
+	-- Give the purse a chance to settle. Never ask the group or mark a fare paid
+	-- on a completed trade that showed no amount. The notice is local to this ride.
+	local t = Mod.trade
+	if t and t.r == r and t.ours and t.over and not t.back and (t.put or 0) == 0 then
+		W.After(0.9, function()
+			if Mod.trade ~= t or r ~= W.ride or r.moneyUntil ~= untilAt or r.paymentUnconfirmed then return end
+			if not r.moneyBefore or not r.tradeComplete or W.FareLeft() <= 0 then return end
+			r.paymentUnconfirmed = true
+			W.Print(W.L["Payment unconfirmed. Check with your driver before paying again."])
+		end)
+	end
 	W.After(3.1, function()
 		if r.moneyUntil ~= untilAt then return end
 		if tradeShown() then -- (the open one counts for itself from here on: what is bought after it is no second payment)
@@ -2703,7 +2714,7 @@ local function countPaid(r)
 		r.moneyBefore = m
 		return false
 	end
-	r.noGold = nil
+	r.noGold, r.paymentUnconfirmed = nil, nil
 	W.Log("mypay.went", (r.paidSoFar or 0) + spent >= fare and "whole-fare" or "part-of-the-fare", r.driverKey, spent)
 	-- (3.0.0) UI.Overpay looks whether that was far too much, with the ride as it stood before. Never more than the game showed in the trade: the
 	-- purse may have paid for something else as well (unknown: after a /reload, or with a second trade open already)

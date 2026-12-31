@@ -306,6 +306,15 @@ end
 function DR.NonPayer(c)
 	local due = DR.Due(c)
 	if due <= 0 then return end
+	-- An unreadable trade can still have transferred gold. Keep a manual
+	-- review row, never an automatic block, debt message or mail request.
+	if c.paymentUnconfirmed then
+		if o().autoBlock and c.key and DR.leftUnpaid and not DR.BlockEntry(c.key) then
+			DR.leftUnpaid[c.key] = { key = c.key, name = c.name, due = due, at = GetTime(), c = c }
+			DR.Changed()
+		end
+		return
+	end
 	if DR.MailOwes then DR.MailOwes(c, due) end
 	local decides, others = DR.DriverDecides(c)
 	decides = decides or c.spared == true

@@ -258,6 +258,7 @@ function DR.CanLine(kind, c)
 	local no = never(c, key)
 	if no then return false, no end
 	if kind == "pay" then
+		if c.paymentUnconfirmed then return false, "payment unconfirmed" end
 		if type(DR.opts) == "function" and DR.opts().remindPay == false then return false, "pay reminders are off" end
 		if c.state ~= "arrived" then return false, "not landed yet" end
 		if c.reminded then return false, "already reminded on this ride" end

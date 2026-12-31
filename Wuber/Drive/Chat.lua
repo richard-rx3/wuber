@@ -781,7 +781,7 @@ function DR.Pending()
 			kind = "where"
 		elseif c.state == "paid" then
 			if not c.thanked and DR.Speaks(c.cashier) then kind = (c.paid or 0) > (c.price or 0) and "tip" or "thanks" end
-		elseif c.state == "arrived" and call("JustTraded", c.key) then
+		elseif c.state == "arrived" and (c.paymentUnconfirmed or call("JustTraded", c.key)) then
 			kind = nil -- (they may just have paid: nothing is asked of them until that is known)
 		elseif c.state == "arrived" then
 			local chase = o.remindPay ~= false -- off: the driver is never asked to tell a rider they owe the rest

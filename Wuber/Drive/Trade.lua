@@ -7,7 +7,7 @@
 -- Events: listens On PLAYER_LOGIN, On PLAYER_LOGOUT, On TRADE_SHOW, On TRADE_MONEY_CHANGED,
 --   On PLAYER_TRADE_MONEY, On TRADE_TARGET_ITEM_CHANGED, On TRADE_PLAYER_ITEM_CHANGED, On TRADE_UPDATE,
 --   On TRADE_ACCEPT_UPDATE, On TRADE_CLOSED, On TRADE_REQUEST_CANCEL, On UI_INFO_MESSAGE,
---   On UI_ERROR_MESSAGE, Listen DRIVE_STATE; fires -
+--   On UI_ERROR_MESSAGE, On PLAYER_MONEY, Listen DRIVE_STATE; fires -
 -- Standalone: no
 -- Test: tests/drive/trade_test.lua
 -- From: Drive_Trade.lua 1-261 (Wuber 2.2.1)
@@ -276,6 +276,12 @@ local function completed(t)
 	return t.complete == true or t.closedBoth == true
 end
 
+-- Record a prompt purse event even if the next frame runs after the grace period.
+W.On("PLAYER_MONEY", function()
+	local t = DR.lastTrade
+	if t and not DR.trade and not t.counted and not t.failed and (t.money or 0) == 0 then promptGain(t) end
+end)
+
 -- (3.0.0) DR.FareTold(): a toast with this payment in it stands on the screen (UI.Driver.Mini's, or GLOW UP's in FX.Moments), so the chat
 -- needs no line of its own. A toast that could not come (a cinematic, "Click the summoning portal" in its place) says nothing here: the
 -- line is printed then.
@@ -311,6 +317,20 @@ function tradeDone(t)
 	end
 	if amount <= 0 then -- (AUD-68) not counted yet: the 1 s timer or a later call may still read the purse
 		W.Log("pay.ignored", "no-gold-seen-in-the-trade", t.key)
+		-- Let a late purse update settle first. Pause automatic asks on this
+		-- rider's row only. A manual trade can still confirm the payment.
+		if not t.reviewScheduled and t.closedAt and t.rider and not t.giving and (t.money or 0) == 0 and (t.mine_money or 0) == 0 then
+			local c = customer(t.key)
+			t.reviewScheduled = true
+			W.After(math.max(0, t.closedAt + 0.95 - now()), function()
+				if DR.lastTrade ~= t or DR.trade or t.counted or t.failed or not completed(t) then return end
+				if not c or c ~= customer(t.key) or c.paymentUnconfirmed or c.gifted or c.crewRide then return end
+				if (tonumber(call("Due", c)) or 0) <= 0 or promptGain(t) > 0 then return end
+				c.paymentUnconfirmed = true
+				W.Print(W.Lf("Payment unconfirmed for %s. Check with the rider before asking again.", W.ShowName(c.name, "rider", "as")))
+				call("Changed")
+			end)
+		end
 		if amount == 0 and not t.closedBoth and not t.lookAgain then -- (3.0.0) no such timer runs, and the purse is late now and then
 			t.lookAgain = true
 			W.After(0.7, function() tradeDone(t) end)
@@ -325,6 +345,7 @@ function tradeDone(t)
 	if c or not t.giving then c = call("PaidRow", c, t.key) end
 	c = c or call("LeftOwing", t.key) or not t.giving and call("StopBack", t.key, true) or nil -- (3.0.3: the last, a trade as I pressed Stop)
 	if c then
+		c.paymentUnconfirmed = nil
 		local gift = c.gifted and customer(c.key) == c and not c.guildHouse and not c.guildGift and not c.crewRide -- (then DR.GiftPaid has said it)
 		local told = countPaid(c.name, amount)
 		gift = gift and c.gifted
@@ -610,7 +631,7 @@ function DR.PumpTrade()
 		local unit = DR.units and DR.units[c.key]
 		local missed = asked ~= nil and asked.key == c.key and asked.at == c.tradeAt and not asked.came and (c.tradeMiss or 0) < TRADE_MISSES
 		if c.state == "arrived" and unit and not c.walked and not c.gifted and (c.tries or 0) > 0 and (tonumber(call("Due", c)) or 0) > 0
-			and not (DR.PayeeBlind and DR.PayeeBlind(c))
+			and not c.paymentUnconfirmed and not (DR.PayeeBlind and DR.PayeeBlind(c))
 			and DR.Speaks and DR.Speaks((DR.PayeeKey and DR.PayeeKey(c)) or c.caster)
 			and (missed or (c.tradeTries or 0) < 2) and t - (c.arrivedAt or t) >= TRADE_LANDED and t - (c.tradeAt or -100) >= (missed and TRADE_MISSED or TRADE_AGAIN)
 			and inTradeRange(unit) then
