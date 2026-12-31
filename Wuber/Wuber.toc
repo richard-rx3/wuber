@@ -3,7 +3,7 @@
 ## Notes: Optional Services discovery and direct whisper requests. Includes offline simulation, maps and practice.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
-## Version: 4.5.1
+## Version: 4.5.2
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## Category: Transportation

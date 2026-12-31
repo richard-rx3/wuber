@@ -114,6 +114,10 @@ function U.Field(id,x,y,w,value,limit,changed,submit,hint)
 end
 local function recycle()
     if W.Request then W.Request.Clear() end
+    if U.bookingScene then
+        U.bookingScene.map:SetScript("OnUpdate",nil)
+        U.bookingScene.map:Hide()
+    end
     U.controls={}
     for _,items in ipairs({U.buttons,U.labels,U.fields,U.blocks}) do
         for i=1,items.n or 0 do

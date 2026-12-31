@@ -30,7 +30,7 @@ local function click(id)
 end
 local W=c.W
 clean()
-assert(W.VERSION=="4.5.1" and #W.CheckModules()==0)
+assert(W.VERSION=="4.5.2" and #W.CheckModules()==0)
 assert(W.db==c.env.WuberDB.rx3Local and not W.db.drive and not W.db.vig and not W.db.autoInvite)
 assert(W.db.scale==.8 and W.ReduceMotion())
 assert(W.db.slots[1].value.accent==theme.accent and W.db.slots[1].value.art=="none")
@@ -78,7 +78,7 @@ click("retain")
 assert(#W.journal==24 and #W.db.history==0)
 W=reload()
 assert(#W.journal==0 and not W.db.keep and not c.env.WuberDB.mentioned)
-for _,entry in ipairs({{"pickup","offers"},{"flight","fly"},{"practice","home"}}) do
+for _,entry in ipairs({{"pickup","offers"},{"flight","flight"},{"practice","offers"}}) do
     c:slash("/wuber "..entry[1])
     assert(W.Practice.IsShown() and c.env.WuberPractice.stage==entry[2])
     assert(not W.UI.Visible() and not W.Services.Route())

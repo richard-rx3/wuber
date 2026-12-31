@@ -63,6 +63,21 @@ w:advance(8)
 clean()
 local W, V = first.W, second.W
 local A, B = W.Discovery, V.Discovery
+-- Observe the real inline renderer. It must only follow a local driver booking.
+local render,frames,last=W.PickupScene.Booking,0
+W.PickupScene.Booking=function(scene,place,driver,t,height,calm)
+    assert(W.UI.Visible() and W.UI.tab=="Drivers" and A.Active())
+    assert(scene.map:IsVisible() and scene.map:GetParent()==W.UI.frame)
+    assert(place==A.Current().place.name and driver=="Ember" and t>=0 and t<=24)
+    frames,last=frames+1,t
+    render(scene,place,driver,t,height,calm)
+    assert(scene.drake:IsVisible() and scene.driver.label:GetText()==driver)
+    assert(not scene.you:IsVisible(), "No player position in simulated driver bookings")
+end
+local function noFlight()
+    local scene=W.UI.bookingScene
+    assert(not scene or (not scene.map:IsShown() and not scene.map:GetScript("OnUpdate")))
+end
 assert(not W.Party and not W.UI.Visible() and not V.UI.Visible())
 assert(not first.player.group and not second.player.group)
 local function click(client, id)
@@ -135,7 +150,7 @@ for i, name in ipairs({"Ember","Mist","Cinder"}) do
     click(first,"copyPlan")
     local note=box:GetText()
     assert(box:HasFocus() and H.state[box].highlight[2]==-1)
-    assert(note:find("4.5.1 simulation",1,true) and note:find("/wuber drivers Scarlet Monastery",1,true))
+    assert(note:find("4.5.2 simulation",1,true) and note:find("/wuber drivers Scarlet Monastery",1,true))
     assert(note:find(name,1,true) and not note:find(a,1,true))
     assert(not note:find("[@|%c]") and not note:find("http",1,true))
     assert(not A.Current() and not B.Current())
@@ -150,6 +165,7 @@ drivers(first,"/wuber drivers SM")
 -- Both windows have the same destination but no booking is shared.
 click(first, "book1")
 local started = state(A, "requested")
+assert(frames==0 and not W.UI.bookingScene)
 assert(A.Active() and started.place == W.Travel.Find("SM"))
 assert(not B.Current() and V.UI.controls.book1 and not W.UI.controls.book1)
 assert(not W.UI.controls.copyRecap and not W.UI.controls.recap)
@@ -166,14 +182,24 @@ first:fire("CHAT_MSG_SYSTEM", b .. " is already in a group.")
 w:advance(2.5)
 state(A, "accepted")
 assert(W.UI.timer:GetText():find("2s elapsed",1,true))
+local map=assert(W.UI.bookingScene).map
+assert(map:IsVisible() and map:GetScript("OnUpdate") and last>0 and last<20)
+assert(map:GetWidth()==466 and map:GetHeight()==150 and not V.UI.bookingScene)
+assert(W.UI.bookingScene.dest.label:GetText()=="Landing")
 recap(second, "declined")
 click(first, "Trips")
+noFlight()
+local previous=frames
 w:advance(3)
-assert(W.UI.tab == "Trips")
+assert(W.UI.tab == "Trips" and frames==previous)
 click(first, "Drivers")
 state(A, "ready")
-w:advance(3)
+assert(W.UI.bookingScene.map==map and map:IsVisible() and last>20 and last<24)
+w:advance(2.25)
+assert(map:IsVisible() and last==24 and not map:GetScript("OnUpdate"))
+w:advance(.75)
 recap(first, "complete")
+noFlight()
 state(B, "declined")
 -- The tester must explicitly select any recap again after editing the field.
 first:type(W.UI.controls.recap, "Private personal note", false)
@@ -219,9 +245,25 @@ click(first, "book1")
 w:advance(2.5)
 state(A, "accepted")
 click(first, "cancel")
+noFlight()
 w:advance(15)
 recap(first, "cancelled")
 click(first, "again")
+-- Reduced motion samples each milestone once, retaining all original buttons.
+local motion=W.db.theme.motion
+W.db.theme.motion="off"
+previous=frames
+drivers(first,"/wuber drivers Ironforge")
+click(first,"book1")
+w:advance(2.5)
+assert(map:IsVisible() and not map:GetScript("OnUpdate") and last==10)
+assert(W.UI.bookingScene.dest.label:GetText()=="Ironforge")
+w:advance(3)
+assert(map:IsVisible() and not map:GetScript("OnUpdate") and last==24 and frames==previous+2)
+assert(first:pressEscape())
+noFlight()
+W.db.theme.motion=motion
+drivers(first,"/wuber drivers Ratchet")
 -- A stale completion from the previous request must never advance a new one.
 click(first, "book1")
 w:advance(5.5)
@@ -249,7 +291,10 @@ for _, event in ipairs({"ZONE_CHANGED_NEW_AREA", "PLAYER_LEAVING_WORLD", "PLAYER
 end
 drivers(first, "/wuber drivers SM")
 click(first, "book1")
+w:advance(2.5)
+assert(map:IsVisible())
 w:enterCombat(first)
+noFlight()
 first:slash("/wuber discover SM")
 assert(not W.UI.Visible() and not A.Current())
 w:leaveCombat(first)

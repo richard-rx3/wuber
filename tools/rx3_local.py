@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'Wuber'
-VERSION = '4.5.1'
+VERSION = '4.5.2'
 MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
            'RX3/Discovery RX3/Local RX3/Services RX3/PickupData RX3/PickupScene RX3/Practice RX3/Interface RX3/Pages '
            'RX3/Request RX3/Live RX3/Launch').split()

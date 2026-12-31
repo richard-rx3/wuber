@@ -4,7 +4,7 @@ local _, W = ...
 local U, T, D, S = W.UI, W.Travel, W.Discovery, W.Studio
 local A={query="",page=1,kind="summon",stacks=1,role="Ride",amount="0",slot=1,log=1}
 W.view=A
-local pages=W.Module("RX3.Pages", {"RX3.Interface", "RX3.Local", "RX3.Travel", "RX3.Discovery", "RX3.Studio"})
+local pages=W.Module("RX3.Pages", {"RX3.Interface", "RX3.Local", "RX3.Travel", "RX3.Discovery", "RX3.Studio", "RX3.PickupScene"})
 W.Pages=pages
 local text, button, field, draw, tell=U.Text,U.Button,U.Field,U.Draw,U.Message
 local function heading(s) U.Text(22,128,466,27,s,18,"text",true) end
@@ -168,8 +168,8 @@ end
 
 local states={
     requested={"Request sent in simulation","Waiting for the fictional driver to respond.",1},
-    accepted={"Booking accepted","The driver is preparing your simulated pickup.",2},
-    ready={"Ready for pickup","The simulation will finish automatically. No spell will be cast.",3},
+    accepted={"Booking accepted","Driver in flight",2},
+    ready={"Ready for pickup","At the summoning point",3},
     complete={"Pickup complete","The simulated ride is over. Your gold and trip journal are unchanged.",4},
     cancelled={"Booking cancelled","The simulation stopped. Try another driver when you’re ready.",0},
     declined={"Driver declined","The driver declined this test request. Choose another driver to retry.",0},
@@ -192,6 +192,36 @@ local function again()
     D.Reset()
     draw()
 end
+-- Only the successful local simulation embeds a flight. Reuse the exact booking
+-- clock even after a tab change. The scene never advances or completes a booking.
+local function flight(s)
+    local scene=U.bookingScene
+    if not scene then
+        scene=W.PickupScene.New(U.frame,466)
+        scene.map:ClearAllPoints()
+        scene.map:SetPoint("TOPLEFT",U.frame,"TOPLEFT",22,-272)
+        U.bookingScene=scene
+    end
+    local map,calm=scene.map,W.ReduceMotion()
+    map:Show()
+    local function paint(t)
+        W.PickupScene.Booking(scene,s.place.name,s.driver.name,t,150,calm)
+    end
+    if calm then return paint(s.state=="accepted" and 10 or 24) end
+    local last
+    local function update()
+        local now=GetTime()
+        if last and now-last<.033 then return end
+        last=now
+        local elapsed=math.max(2,now-s.started)
+        -- Accepted at 2s, landed at Ready (5s), portal open for the final 0.5s.
+        local t=elapsed<5 and (elapsed-2)*20/3 or math.min(24,20+(elapsed-5)*1.6)
+        paint(t)
+        if t>=24 then map:SetScript("OnUpdate",nil) end
+    end
+    map:SetScript("OnUpdate",update)
+    update()
+end
 local function booking(s)
     local details=states[s.state]
     heading(details[1])
@@ -202,12 +232,19 @@ local function booking(s)
         U.Rect(22+(i-1)*118,234,112,4,i<=details[3] and "accent" or "line")
         text(22+(i-1)*118,244,112,22,label,12,colour,true,"CENTER")
     end
-    hint(276,details[2])
+    local showFlight=s.state=="accepted" or s.state=="ready"
+    if not showFlight then hint(276,details[2]) end
     if D.Active() then
-        U.timer=text(22,341,466,21,"",11,"accent",true)
+        if showFlight then
+            flight(s)
+            U.timer=text(22,426,196,21,"",11,"accent",true)
+            text(222,426,266,21,details[2],12,"muted",false,"RIGHT")
+        else
+            U.timer=text(22,341,466,21,"",11,"accent",true)
+            hint(365,"You can browse other tabs while you wait. Return to Drivers to see the result. Closing Wuber clears this run.")
+        end
         U.started=s.started
         W.UpdateClock(GetTime())
-        hint(365,"You can browse other tabs while you wait. Return to Drivers to see the result. Closing Wuber clears this run.")
         button("cancel",22,454,220,34,"Cancel",function()
             D.Tick(GetTime())
             D.Cancel()

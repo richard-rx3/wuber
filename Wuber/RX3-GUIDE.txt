@@ -1,4 +1,4 @@
-WUBER RX3    /    4.5.1 PRIVATE TEST    /    WoW Forever 16001
+WUBER RX3    /    4.5.2 PRIVATE TEST    /    WoW Forever 16001
 Independent community fork by RX3 Labs. Original addon by Anita Lift.
 31 December 2026. Policy feedback requested. No Blizzard endorsement.
 Start with US Normal (PvE) testers only. Keep public distribution on hold.
@@ -19,23 +19,33 @@ Mist declines, Cinder times out, Ash is busy. Nothing is sent in this mode.
 Use Test together to select a sample plan and Ctrl+C to copy it. You can
 share the recap in a private testing channel. Practice stays separate.
 
+WATCH A BOOKING
+
+Use /wuber drivers Ironforge and click Book next to Ember. The original
+window shows the animated flight as soon as the fictional driver accepts.
+You can still cancel or switch tabs. Come back to Drivers for the recap.
+Other catalogue destinations use a schematic path. No live requests show
+a moving driver. Wuber has no location feed.
+
 PICKUP PRACTICE
 
-/wuber practice opens the new tutorial menu. Choose Large text or Reduced
-motion before starting a lesson. The toggles last until the lesson window
-closes. Live design, still is a fictional sample with a stale-report toggle.
+Use Practice, /wuber practice or /wuber pickup to choose a landing in the
+original six-step window. Pick Kharanos for 1g or Ironforge for 2g. Turn
+off the 30-second review timer before choosing if you need more time.
 
-/wuber pickup starts the lesson. Pick Kharanos for 1g or Ironforge for 2g.
-Review the destination within 30 seconds or turn the timer off. Check the
-invite name, watch the driver fly ahead, and wait for both helpers. You
-stay in Stormwind until you check and accept the simulated summon. Type
-the sample fare as a whole number. No real request, group or trade occurs.
+Review, confirm and accept the simulated invite. Watch the 24-second
+flight, pause it or skip to the open portal. Click Check the summon,
+compare the driver and landing, then accept or decline. Accepting plays
+a short portal transition before the original fare screen. Enter the
+sample number without a g. No trade opens and no gold is spent.
 
-/wuber flight opens the Ironforge animation directly. Drag the timeline
-to pause at any point, then resume or replay in six seconds. In Reduced
-motion, choose Next or Back to inspect stills. With either setting, the
-open portal waits for your click. Leave returns to the lesson menu. Escape
-closes Practice. A real summon or combat also closes it.
+/wuber flight jumps to the Ironforge flight. Drag the timeline to pause,
+resume it or play the accelerated six-second version. In Studio, use the
+size controls or switch motion off. Reduced motion shows stills. Use Next
+and Back in Practice. The portal transition is skipped with motion off.
+
+Restart returns to landing selection. Leave practice returns to Ride.
+Escape, a real summon or combat closes Practice.
 
 PRIVATE TEST WITH TWO PLAYERS
 
@@ -130,7 +140,7 @@ MORE COMMANDS
 /wuber discover SM       Simulated drivers for Scarlet Monastery.
 /wuber find DM           Choose among destination search results.
 /wuber map Ratchet       Preview a private map pin when available.
-/wuber practice          Open the pickup lesson menu.
+/wuber practice          Start at the original landing choices.
 /wuber pickup            Start with landing selection.
 /wuber flight            Watch the Ironforge flight.
 /wuber drive             Check Warlock shards and Mage supplies.
