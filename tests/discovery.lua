@@ -1,5 +1,5 @@
 -- Discovery: adverts in public chat (the driver's one-click advert, "[Wuber]"-tagged lines
--- heard), rulesets and seeds, drivers announcing themselves to the founders, the founders'
+-- heard), rulesets and seeds, neutral driver discovery, the old local
 -- directory, the "How Wuber finds drivers" page and the OpenMap hint. Loaded by run.lua.
 
 local T = ...
@@ -46,11 +46,13 @@ local function advertButton(d) return d.env.WuberAdvertButton end
 -- The driver's advert
 ---------------------------------------------------------------------------
 
-test("advert: GO ONLINE is one click that also posts ONE line in Trade; then at most once per 15 min", function()
+test("advert: when enabled GO ONLINE is one click that also posts ONE line in Trade; then at most once per 15 min", function()
 	local w = newWorld()
 	local d = driver(w, BOB)
 	local r = rider(w)
 	settle(w)
+	d.W.db.advertOnline = true
+	d.W.Fire("SETTINGS", "advertOnline")
 	ok(HAVE_UI, "needs the UI")
 	eq(#posts(w), 0, "nothing posted at login")
 	openDrive(d)
@@ -100,6 +102,8 @@ test("advert: never without a click, never in combat, never with the setting off
 	local w = newWorld()
 	local d = driver(w, BOB)
 	settle(w)
+	d.W.db.advertOnline = true
+	d.W.Fire("SETTINGS", "advertOnline")
 	-- the plan alone posts nothing; going online from code posts nothing
 	ok(d.W.AdvertPlan("Ratchet", 5000), "a plan is ready")
 	goOnline(d)
@@ -234,7 +238,7 @@ end)
 -- Rulesets and seeds
 ---------------------------------------------------------------------------
 
-test("ruleset: parsed from the realm name; founders whispered only on EU-PvE; seeds by ruleset", function()
+test("ruleset: parsed from the realm name; no unsolicited directory traffic; seeds by ruleset", function()
 	local w = ringsOff(newWorld({ realm = T.H.FOUNDER_REALM }))
 	local d = driver(w)
 	settle(w)
@@ -266,7 +270,7 @@ test("ruleset: parsed from the realm name; founders whispered only on EU-PvE; se
 		eq(#whispered(w, nil, "Odd Rider", f), 0, "an unknown ruleset never whispers " .. f)
 	end
 	ok(#whispered(w, "Q", "Usa Rider", "Hub Lock") >= 1, "its own ruleset's seed is asked")
-	ok(#whispered(w, "Q", "Eu Rider", ANITA) >= 1, "EU-PvE asks the founders")
+	eq(#whispered(w, "Q", "Eu Rider", ANITA), 0, "no automatic founder lookup even on EU-PvE")
 	eq(#whispered(w, "Q", "Eu Rider", "Hub Lock"), 0, "not another ruleset's seeds")
 	ok(table.concat(unk.W.NetStatusLines(), " "):find("Ruleset: unknown.", 1, true), "status says unknown")
 	-- everything else works on an unknown ruleset: the channel driver is listed
@@ -280,7 +284,7 @@ end)
 -- Announces and the founders' directory
 ---------------------------------------------------------------------------
 
-test("announce: a driver whispers his D to the founders online at once and every 15 min; offline ones back off; never off-ruleset", function()
+test("announce: regular channel delivery without direct founder broadcasts on login or at 15 minutes", function()
 	local w = ringsOff(newWorld({ realm = T.H.FOUNDER_REALM }))
 	local hay = w:addClient(HAYLEY, { spot = "Orgrimmar", class = "MAGE", allowMissing = true })
 	local d = driver(w, BOB)
@@ -289,27 +293,24 @@ test("announce: a driver whispers his D to the founders online at once and every
 	goOnline(d)
 	goOnline(us)
 	w:advance(5)
-	eq(#whispered(w, "D", BOB, HAYLEY), 1, "announced to Hayley (online)")
-	-- Anita is offline: Bob's own login round found that out ("No player named"), so no
-	-- announce goes to her while that back-off runs (5 min, a founder like anybody since 2.6.5)
-	ok(d.W.fallback.offlineUntil["anita lift"], "Anita known offline")
-	eq(#whispered(w, "D", BOB, ANITA), 0, "no announce to an offline founder")
-	for _, f in ipairs({ ANITA, FARRA, HAYLEY, ROCKS }) do eq(#whispered(w, nil, "Usa Lock", f), 0, "US-PvP never announces to " .. f) end
+	local function noDirectoryTraffic()
+		for _, f in ipairs({ ANITA, FARRA, HAYLEY, ROCKS }) do
+			eq(#whispered(w, "D", BOB, f), 0, "no automatic announcement, online or offline")
+			eq(#whispered(w, nil, "Usa Lock", f), 0, "US-PvP never announces to " .. f)
+		end
+	end
+	noDirectoryTraffic()
+	ok(#msgs(w, "D", BOB, "CHANNEL") > 0, "the ordinary driver announcement still goes")
 	w:advance(300)
-	eq(#whispered(w, "D", BOB, HAYLEY), 1, "not again within 15 min")
+	noDirectoryTraffic()
 	w:advance(620)
-	eq(#whispered(w, "D", BOB, HAYLEY), 2, "again after 15 min")
-	eq(#whispered(w, "D", BOB, ANITA), 1, "Anita is tried again at the next announce, her back-off over")
-	-- Hayley's client keeps him in its directory, with his ruleset
-	local e = hay.W.db.directory["bob stone"]
-	ok(e, "in the founder's directory")
-	eq(e.name, BOB)
-	eq(e.ruleset, "EU-PvE")
-	eq(d.W.db.directory["bob stone"], nil, "a non-founder keeps no directory")
+	noDirectoryTraffic()
+	eq((hay.W.db.directory or {})["bob stone"], nil, "no new entry on the old directory client")
+	eq((d.W.db.directory or {})["bob stone"], nil, "no new entry for a regular client")
 	clean(w)
 end)
 
-test("directory: opt-out respected; 30 days and 300 at most; a Q to a founder gets rotating names in a K", function()
+test("directory: opt-out respected; 30 days and 300 at most; legacy rotation stays local when a rider asks", function()
 	local w = ringsOff(newWorld({ realm = T.H.FOUNDER_REALM }))
 	local hay = w:addClient(HAYLEY, { spot = "Orgrimmar", class = "MAGE", allowMissing = true })
 	local shy = driver(w, "Shy Lock")
@@ -317,9 +318,10 @@ test("directory: opt-out respected; 30 days and 300 at most; a Q to a founder ge
 	shy.W.Char().starter = false
 	goOnline(shy)
 	w:advance(5)
-	local D = whispered(w, "D", "Shy Lock", HAYLEY)
-	eq(#D, 1, "announced")
+	local D = msgs(w, "D", "Shy Lock", "CHANNEL")
+	ok(#D > 0, "channel announcement")
 	eq(fields(D[1])[18], "0", "the opt-out as D's last field")
+	hay.W.db.directory = hay.W.db.directory or {}
 	eq(hay.W.db.directory["shy lock"], nil, "never in the directory")
 	-- the directory's limits
 	local dir, now = hay.W.db.directory, hay.env.time()
@@ -341,15 +343,18 @@ test("directory: opt-out respected; 30 days and 300 at most; a Q to a founder ge
 	eq(#a, 8, "8 names")
 	eq(a[1], "Lock Aone", "latest first")
 	ok(a[1] ~= b[1], "the next asker gets other names first (" .. list(b) .. ")")
-	-- a Q by whisper to the founder: a K with directory names
+	-- Ask directly to distinguish a private directory from a normal exchange of fresh names.
 	local r = w:addClient("New Rider", { spot = "Orgrimmar", class = "MAGE", allowMissing = true })
 	w:advance(15)
-	local K = whispered(w, "K", HAYLEY, "New Rider")
-	ok(#K >= 1, "the founder answered the Q with a K")
-	local f = fields(K[1])
-	ok(#f >= 3 and f[3]:find("^Lock "), "directory names in it: " .. K[1].text)
-	ok(r.W.fallback.unconfirmed[H.key(f[3])], "the rider asks them (shown only once they answer)")
-	eq(r.W.drivers[H.key(f[3])], nil, "not shown yet")
+	w:inject("New Rider", "Q~1~0", "WHISPER", hay)
+	w:advance(3)
+	for _, packet in ipairs(whispered(w, "K", HAYLEY, "New Rider")) do
+		ok(not packet.text:find("Lock ", 1, true), "no saved directory names in replies")
+	end
+	for key in pairs(dir) do
+		eq(r.W.fallback.unconfirmed[key], nil, "no unsolicited lookup")
+		eq(r.W.drivers[key], nil, "no listing without evidence")
+	end
 	clean(w)
 end)
 
@@ -469,6 +474,8 @@ test("Settings: advert and starter list toggles under Driving change what happen
 	local d = driver(w, BOB)
 	local hay = w:addClient(HAYLEY, { spot = "Orgrimmar", class = "MAGE", allowMissing = true })
 	settle(w)
+	d.W.db.advertOnline = true
+	d.W.Fire("SETTINGS", "advertOnline")
 	d.W.UI.Toggle(true)
 	w:advance(3)
 	d.W.UI.OpenSettings("driving") -- (round 9, G1: one section at a time)
@@ -488,9 +495,10 @@ test("Settings: advert and starter list toggles under Driving change what happen
 	d.W.UI.CloseSettings(true)
 	goOnline(d)
 	w:advance(3)
-	local D = whispered(w, "D", BOB, HAYLEY)
+	local D = msgs(w, "D", BOB, "CHANNEL")
 	ok(#D >= 1, "announced")
 	eq(fields(D[#D])[18], "0", "opted out on the wire")
-	eq(hay.W.db.directory["bob stone"], nil, "not in the directory")
+	eq((hay.W.db.directory or {})["bob stone"], nil, "not in the directory")
 	clean(w)
 end)
+

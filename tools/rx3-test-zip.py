@@ -16,7 +16,7 @@ def check(condition, message):
 
 def main():
     toc = (ADDON / "Wuber.toc").read_text(encoding="utf-8-sig")
-    version = re.search(r"^## Version: (4\.2\.[123])$", toc, re.M)
+    version = re.search(r"^## Version: (4\.2\.[1-6])$", toc, re.M)
     check(version and "## X-Wuber-Test-Build: 1" in toc, "Expected an RX3 test manifest")
     check("X-Curse-Project-ID" not in toc, "Test packages must not specify a public project")
     v = version[1]

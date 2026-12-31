@@ -4,7 +4,7 @@
 -- a founder's client hands every asker from its directory of the last 30 days. What these pin:
 --   1. A name passed on as seen 10 minutes ago or longer is not asked on that word; a younger one and a name heard just
 --      now are, as before. A "seen N minutes ago" name whose whisper bounced here is not taken again until she is heard.
---   2. A founder's client passes on only drivers heard in the last 10 minutes who have not closed or bounced since.
+--   2. A former founder keeps a private archive, but only shares open drivers under ordinary peer rules.
 --   3. A driver whose whisper bounced, or who said she closed, is in no K of this client until she is heard again.
 --   4. A saved driver last heard over a day ago is left alone for 30 minutes after her first bounce (a favourite, and a
 --      driver at a watched place and a driver heard today, for 5 as before), and the rounds of a closed window do not ask her: she is asked when the
@@ -115,7 +115,7 @@ test("bounce source: a 'seen N minutes ago' name that bounced here is not taken 
 	T.clean(w)
 end)
 
-test("bounce source: a founder's client passes on only drivers heard in the last 10 minutes", function()
+test("bounce source: a former founder's local archive keeps its 10-minute filter and stays private", function()
 	local w = T.newWorld({ realm = H.FOUNDER_REALM, seed = SEED })
 	local a = T.rider(w, ANITA)
 	T.settle(w)
@@ -138,7 +138,7 @@ test("bounce source: a founder's client passes on only drivers heard in the last
 	for _ = 1, 6 do -- (the window moves on at every call: six calls would have walked through all 25)
 		for _, name in ipairs(W.DirectoryNames("nobody")) do seen[name] = true end
 	end
-	ok(seen["Fresh Lock"], "a driver heard 5 minutes ago is passed on")
+	ok(seen["Fresh Lock"], "a driver heard 5 minutes ago is in the local list")
 	ok(seen["Edge Lock"], "and one heard 9 minutes ago")
 	eq(seen["Hour Lock"], nil, "not one heard an hour ago")
 	eq(seen["Day Lock"], nil, "nor two days ago")
@@ -154,24 +154,19 @@ test("bounce source: a founder's client passes on only drivers heard in the last
 	w:inject("Asker One", "Q~1~0", "WHISPER", a)
 	w:advance(4)
 	local told = namesTold(w, ANITA, "Asker One", mark)
-	ok(told ~= nil, "the asker got names")
-	if told then
-		ok(told["Fresh Lock"] and told["Edge Lock"], "the two heard lately")
-		for name in pairs(told) do
-			ok(name == "Fresh Lock" or name == "Edge Lock", "nobody else (" .. name .. ")")
-		end
-	end
+	eq(told, nil, "the private archive is never used to answer a query")
 	T.clean(w)
 end)
 
-test("bounce source: a founder's client stops passing on a driver who closed or whose whisper bounced, until she is heard again", function()
+test("bounce source: a former founder's client also stops passing on a driver who closed or whose whisper bounced, until she is heard again", function()
 	local w = T.newWorld({ realm = H.FOUNDER_REALM, seed = SEED })
 	local a = T.rider(w, ANITA)
 	T.settle(w)
 	local W = a.W
+	local open = D_OPEN:gsub("~5000~", "~30000~") -- clear the EU-PvE minimum fare
 	local function told(name)
 		for _ = 1, 3 do
-			for _, n in ipairs(W.DirectoryNames("nobody")) do
+			for _, n in ipairs(W.Mod("Net.Discovery").gossipNames("nobody")) do
 				if n == name then return true end
 			end
 		end
@@ -179,8 +174,8 @@ test("bounce source: a founder's client stops passing on a driver who closed or 
 	end
 	local p = w:addBot("Shut Lock", { spot = "Gadgetzan" })
 	w:addBot("Left Lock", { spot = "Gadgetzan" })
-	w:inject("Shut Lock", D_OPEN, "WHISPER", a)
-	w:inject("Left Lock", D_OPEN, "WHISPER", a)
+	w:inject("Shut Lock", open, "WHISPER", a)
+	w:inject("Left Lock", open, "WHISPER", a)
 	w:advance(2)
 	ok(told("Shut Lock") and told("Left Lock"), "two drivers who just said they are open are passed on")
 	-- one says she closed
@@ -188,8 +183,8 @@ test("bounce source: a founder's client stops passing on a driver who closed or 
 	w:advance(1)
 	ok(not told("Shut Lock"), "the one who closed is not")
 	ok(told("Left Lock"), "the other still is")
-	ok(W.db.directory[W.Key("Shut Lock")] ~= nil, "(she stays in the directory)")
-	w:inject("Shut Lock", D_OPEN, "WHISPER", a)
+	eq((W.db.directory or {})[W.Key("Shut Lock")], nil, "no new directory entries")
+	w:inject("Shut Lock", open, "WHISPER", a)
 	w:advance(1)
 	ok(told("Shut Lock"), "open again: passed on again")
 	-- one logs off without a word, and a whisper to her bounces
@@ -325,3 +320,4 @@ test("bounce source: the search for a list driver leaves a bounced name alone fo
 	ok(n >= 1 and n <= 2, "whispered at the start and once after 5 minutes, then left alone for 30 (" .. n .. " whispers in 28 minutes)")
 	T.clean(w)
 end)
+

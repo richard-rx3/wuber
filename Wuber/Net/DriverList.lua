@@ -3,7 +3,7 @@
 --   sorted and filtered roster (price, ready now, best, offer, free only), the open drivers' prices for the driver's price
 --   sheet (PriceRange, 2.6.0) and the per-place counts of drivers seen in
 --   the last 48 hours (from this PC's own seenDrivers; nothing is sent or asked for).
--- API: W.DriverList, W.DriverList.NOTE_MAX, W.DriverList.CleanNote, W.DriverList.Note, W.DriverList.NoteWire,
+-- API: W.RX3Ranking, W.DriverList, W.DriverList.NOTE_MAX, W.DriverList.CleanNote, W.DriverList.Note, W.DriverList.NoteWire,
 --   W.DriverList.Full, W.DriverList.Heard, W.DriverList.Sorted, W.DriverList.FreeOnly, W.DriverList.OpenFor,
 --   W.DriverList.RecentPlaces, W.DriverList.SeenToday, W.DriverList.PriceRange, W.DriverList.PlaceSummary, W.DriverList.AtFlightMaster (2.7.0),
 --   W.DriverList.PlaceGroups, W.DriverList.MANY_THRESHOLD, W.DriverList.Quiet, W.DriverList.QuietLast,
@@ -48,6 +48,11 @@ local DL = {
 	MANY_THRESHOLD = 21, -- (3.0.0) this many drivers at one place: the rider's list shows places first (PlaceGroups), not drivers
 }
 W.DriverList = DL
+
+-- One explanation shared by first-run help and the Sort tooltip.
+function W.RX3Ranking()
+	return W.L["Offers weigh availability, reliability, fares and queues. Ties vary by rider. No paid or founder priority."]
+end
 
 local LINKS = { "www", "http", "%.com", "%.net", "%.org", "%.gg", "%.io", "discord" }
 
@@ -136,8 +141,6 @@ end
 -- driver table -> let this player down (W.LetDown), the price "ready" and "best" compare, and the first things
 -- "best" goes by as one number: worked out once for each driver (look, below), not at every comparison of a sort
 local down, cost, lead, tie = {}, {}, {}, {} -- (tie: W.TieRank)
-local even = {} -- (2.9.8, "offer" only) driver table -> counts as the cheapest while asking more: the founder's mark does not go before the others' turn
-
 -- (3.0.0) The drivers whose fare is very low now ([key] = true): filled by refreshQuiet below, read here at every comparison.
 -- lowKeys: the same with everybody open counted as another one, riders waiting or not: only for the fares drivers read of each other
 -- (fareKind), so that nobody is asked to go under a very low one while the others are full.
@@ -166,7 +169,7 @@ local function look(d, best, shown)
 	if best then lead[d] = W.RowStanding(d) * 32 + (quietKeys[d.key] and 16 or 0) + (down[d] and 8 or 0) + W.VigStanding(d, shown) end
 end
 local function lookAt(list, best, shown)
-	for d in pairs(cost) do down[d], cost[d], lead[d], even[d], tie[d] = nil, nil, nil, nil, nil end -- (the tables stay: no garbage)
+	for d in pairs(cost) do down[d], cost[d], lead[d], tie[d] = nil, nil, nil, nil end -- (the tables stay: no garbage)
 	for _, d in ipairs(list) do look(d, best, shown) end
 end
 
@@ -199,14 +202,12 @@ local function shareCloseFares(list)
 	end
 	for d, g in pairs(group) do
 		local p = W.OrderPrice(d)
-		if p > low[g] and DL.FreeOnly(d) and closeTo(low[g], p) then cost[d], even[d] = low[g] * 100, true end
+		if p > low[g] and DL.FreeOnly(d) and closeTo(low[g], p) then cost[d] = low[g] * 100 end
 	end
 end
 
--- Two drivers alike: the founder, then this player's own steady number (W.TieRank).
+-- Equal offers use this rider's stable tie break regardless of cosmetic flags.
 local function tieBefore(a, b)
-	local ca, cb = a.creator == true and not even[a], b.creator == true and not even[b]
-	if ca ~= cb then return ca end
 	local ta, tb = tie[a], tie[b]
 	if ta ~= tb then return ta < tb end
 	return tostring(a.key) < tostring(b.key)

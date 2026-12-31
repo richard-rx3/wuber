@@ -180,13 +180,12 @@ end
 
 -- Wraps the round's tier function (lower is asked first): favourites 1, then the community's members and drivers who
 -- answered lately 2, then seen drivers 3.001 to 3.991 in a fresh random order (one key per name, new each round), then
--- today's order for the rest (names to confirm 4, contacts 5, the Helper file 6, built-in names 7), founders last 8.
+-- today's order for the rest (names to confirm 4, contacts 5, the Helper file 6, built-in names 7).
 function Mod.tier(today, t)
 	local fb = base().fb
 	local key = {}
 	return function(e)
 		if e.fav then return 1 end
-		if e.founder then return 8 end
 		if e.club or e.rode then return 2 end
 		local a = fb.answeredAt[e.key]
 		if a and t - a < K.ANSWERED_FOR then return 2 end
@@ -813,7 +812,7 @@ local function usable(key, t)
 end
 
 -- Who to ask: ring-capable open drivers I hold first-hand at the place; then drivers seen lately at the place; then other
--- ring-capable drivers; then the order of the whisper rounds (favourites, seen, others, Helper file, built-in, founders).
+-- ring-capable drivers; then the order of the whisper rounds (favourites, seen, others, Helper file, built-in).
 -- Random inside a tier. Never a hidden driver, never one tried in this search lately.
 local function pickCandidate(place, t, except)
 	local B = base()
@@ -836,7 +835,7 @@ local function pickCandidate(place, t, except)
 		local best, bestRank = {}, 99
 		for _, e in ipairs(W.Mod("Net.Discovery") and W.KnownDrivers() or {}) do
 			if not have[e.key] and e.key ~= except and e.addr and usable(e.key, t) then
-				local rank = (e.fav and 1) or (e.founder and 6) or (e.seed and 5) or (e.helper and 4) or (e.unconfirmed or e.contact) and 3 or 2
+				local rank = (e.fav and 1) or (e.seed and 5) or (e.helper and 4) or (e.unconfirmed or e.contact) and 3 or 2
 				if rank < bestRank then best, bestRank = {}, rank end
 				if rank == bestRank then best[#best + 1] = { key = e.key, name = e.name, addr = e.addr } end
 			end
@@ -1644,7 +1643,7 @@ function Mod.skip(e, scope, force, round)
 			if scope == "confirm" then return false end -- (a name passed on in a K: asked at once, as before; no table has her)
 			-- (a starter name nobody has heard from: the round's own cap walks them, all while she lists nobody and 2 a round once
 			-- she lists anybody, so a driver only a starter name leads to is still found; pre-mortem T2)
-			if e.seed and not (e.founder or e.fav or e.club or e.seen or e.trip or e.helper) then return false end
+			if e.seed and not (e.fav or e.club or e.seen or e.trip or e.helper) then return false end
 			if next(L.old) == nil and not opening then return true end
 		end
 		local t, at, named = now(), L.oldAsked[e.key], tt().named[e.key]

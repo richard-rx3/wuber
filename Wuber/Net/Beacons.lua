@@ -408,7 +408,7 @@ end
 -- map name, the place at its position, or "Unknown"), destWire (the beaconed text, used in
 -- R), destOk (destWire passed the whitelist: whisper it as is), mapID, x, y, price,
 -- service (anti-spam filtered), serviceRefused, state, team, seats, faction, ver, badge
--- ("" none), queue (nil if not sent), creator (W.CREATOR, checked locally), proto, heard,
+-- ("" none), queue (nil if not sent), creator (legacy, always false), proto, heard,
 -- danger (2.3.0 field 18: 0, 1 enemy players seen, 2 a fight), dangerAt (GetTime() of it),
 -- dangerSecs (how long before the beacon, as sent), avgSummon (2.3.4 field 21: the driver's average
 -- summon in whole seconds, 20..900, or nil), rank (2.4 field 22: verified summons, 1..99999, or nil) }
@@ -1398,8 +1398,6 @@ local function sortedBefore(a, b)
 	if pa ~= pb then return pa < pb end
 	local wa, wb = a.wuberHour == true, b.wuberHour == true
 	if wa ~= wb then return wa end
-	local ca, cb = a.creator == true, b.creator == true
-	if ca ~= cb then return ca end
 	local ta, tb = tie[a], tie[b]
 	if ta ~= tb then return ta < tb end
 	return tostring(a.key) < tostring(b.key)
@@ -1453,17 +1451,15 @@ function W.DriversSorted(plain)
 	return list
 end
 
--- How strongly a driver's card and pin glow: glow 0..1, isCreator. Open drivers are ranked
+-- How strongly a driver's card and pin glow: glow 0..1, then false for the legacy flag. Open drivers are ranked
 -- by price as W.OrderPrice has it (the cheapest 0.7 down to 0.2 for the dearest; a lone open driver 0.7); busy and
--- paused drivers 0.15; the founder always 1.0, brighter than anyone. (2.9.6) A driver known only from others' tables: 0.15
+-- paused drivers 0.15. (2.9.6) A driver known only from others' tables: 0.15
 -- while an open driver I heard myself is listed, and never counted against one. (3.0.0) An open driver with a very low fare
 -- (W.DriverList.Quiet) glows as little as a busy one and takes no glow from the others.
 function W.Prominence(d)
 	if type(d) ~= "table" then return 0, false end
-	local founder = (d.creator or W.IsCreator(d.key)) and true or false
-	if founder and not d.told then return 1, true end
 	local DL = W.DriverList
-	if not founder and (d.state ~= "open" or (DL and DL.Quiet(d))) then return 0.15, false end
+	if d.state ~= "open" or (DL and DL.Quiet(d)) then return 0.15, false end
 	local n, cheaper, toldN, toldCheaper = 0, 0, 0, 0
 	local price = orderPrice(d)
 	local anyHidden = maybeHidden()
@@ -1475,8 +1471,7 @@ function W.Prominence(d)
 		end
 	end
 	if d.told then
-		if n > 0 then return 0.15, founder end
-		if founder then return 1, true end
+		if n > 0 then return 0.15, false end
 		n, cheaper = toldN, toldCheaper
 	end
 	if n <= 1 then return 0.7, false end

@@ -33,8 +33,7 @@
 -- tabs (Ride; Trips from UI_Trips.lua; Drive from Driver.lua), Settings (UI_Settings.lua,
 -- the cog), the splash, toasts (one at a time), the milestone / level-up pop card, the
 -- first-open coach marks and the minimap button. Round two: prominence (W.Prominence: the
--- cheaper the open driver, the stronger the glow; the founder's card brightest, with a
--- gold-violet edge, crown, shimmer and Founder chip), favourites, "Your usual", the watch
+-- cheaper the open driver, the stronger the glow), favourites, "Your usual", the watch
 -- bell, time saved, queue place + countdown, the "book" screen (UI.Show("book", place),
 -- UI.SetSearch), the route on the map strips, how to pay and combat requests.
 -- Reads the network only through W.drivers / W.DriversSorted(), W.ride and Net's
@@ -265,7 +264,7 @@ end
 
 -- How strongly a driver glows (0..1) and whether it is the creator. W.Prominence (NET) when
 -- it is there; else the same rule here: open drivers by price rank, cheapest brightest,
--- capped at 0.7; the creator always 1.
+-- capped at 0.7.
 local function prominence(d, list)
 	if type(W.Prominence) == "function" then
 		local ok, glow, isCreator = pcall(W.Prominence, d.raw or d)
@@ -275,7 +274,6 @@ local function prominence(d, list)
 			return clamp(glow, 0, 1), d.creator
 		end
 	end
-	if d.creator then return 1, true end
 	if d.state ~= "open" then return 0, false end
 	local cheaper, n = 0, 0
 	for _, o in ipairs(list or {}) do
@@ -301,8 +299,6 @@ local function sortDrivers(list)
 		if a.letDown ~= b.letDown then return b.letDown == true end
 		if (a.wuberHour == true) ~= (b.wuberHour == true) then return a.wuberHour == true end
 		if a.orderPrice ~= b.orderPrice then return a.orderPrice < b.orderPrice end -- (2.9.6: a lowered price settles first)
-		-- the creator first among drivers of the same price
-		if a.creator ~= b.creator then return a.creator == true end
 		local ta, tb = W.TieRank(a.key), W.TieRank(b.key)
 		if ta ~= tb then return ta < tb end
 		return a.key < b.key

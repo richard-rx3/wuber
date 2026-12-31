@@ -1,6 +1,6 @@
 -- Module: Net.Discovery
 -- Purpose: Whisper rounds, the gossip mesh (K), known drivers and contacts, community seeds,
---   the founders' directory and driver announces (sets Net.Beacons.noteDirectory).
+--   peer discovery and legacy directory access.
 -- API: W.NameFromKey, W.CommunitySeeds, W.KnownDrivers, W.IsKeptKnown, W.Contacts, W.WhisperRound,
 --   W.AmFounder, W.PruneDirectory, W.DirectoryNames, W.TickAnnounce, W.HelperListInfo, W.HelperStatus, W.HelperElsewhere, W.HelperOutdated, W.HELPER_LATEST,
 --   NETK.{KEEP_ASK,KEEP_LOOK,OFFLINE_AGAIN,BOUNCE_KEEP,CHANNEL_FRESH,ROUND_MAX,ROUND_STEP,OPEN_EVERY,OPEN_BURST_GAP,OPEN_MAX,CLOSED_EVERY,CLOSED_OTHERS,SILENT_AFTER,REJOIN_GAP,Q_GAP,Q_CAP,OFFLINE_FOR,OFFLINE_FOUNDER,KNOWN_MAX,RODE_FOR,RODE_MAX,RODE_ASK,RODE_GAP,SEEDS_KNOWN,SEEDS_PER_ROUND,OWN_WAIT,SEED_SILENT,SEEDS_OWN,PEERS_MAX,GOSSIP_NAMES,GOSSIP_FRESH,GOSSIP_PEER_GAP,GOSSIP_CAP,GOSSIP_LIVE_MIN,GOSSIP_SEEN,GOSSIP_TOLD_KEEP,GOSSIP_AGED_ASK,UNCONFIRMED_MAX,UNCONFIRMED_FOUNDER,UNCONFIRMED_TRIES,K_SEEN_FRESH,ADVERT_FRESH,MENTION_GAP,MENTION_CAP,MENTION_STEP,MENTION_QUEUE,MENTION_QUIET,DIRECTORY_KEEP,DIRECTORY_MAX,DIRECTORY_FRESH,ANNOUNCE_EVERY,ANNOUNCE_MAX,HELPER_SAME_AGE}
@@ -17,7 +17,7 @@
 ---------------------------------------------------------------------------
 -- Being a rider: the whisper fallback and the gossip mesh
 ---------------------------------------------------------------------------
--- The channel is only a bonus. Every client keeps the drivers it knows (the founder's team,
+-- The channel is only a bonus. Every client keeps the drivers it knows (ordinary starter names,
 -- favourites, trips, drivers heard in the last 14 days) and the Wuber users it has
 -- whispered with ("contacts", 14 days), and asks them by whisper (Q) in small rounds. Two
 -- clients that whisper may swap a K: up to 8 names of drivers each heard DIRECTLY (their
@@ -36,7 +36,7 @@ local NETK, address, call, clock, fb = BaseMod.NETK, BaseMod.address, BaseMod.ca
 local myKey, now, pruneSeen, seenList = BaseMod.myKey, BaseMod.now, BaseMod.pruneSeen, BaseMod.seenList
 local CX, comm = CommunityMod.CX, CommunityMod.comm
 local whisperKind = TransportMod.whisperKind
-local beaconFor, whisperBeacon = BeaconsMod.beaconFor, BeaconsMod.whisperBeacon
+local beaconFor = BeaconsMod.beaconFor
 local db = FavouritesMod.db
 local plain, str, num = W.Plain, W.Str, W.Num
 
@@ -74,8 +74,8 @@ NETK.GOSSIP_LIVE_MIN = 6   -- fewer live names than this: recently seen ones fol
 NETK.GOSSIP_SEEN = 4       -- ... at most this many
 NETK.GOSSIP_TOLD_KEEP = 1800 -- a K goes to a peer only when it holds a name she has not had from us, nor told us herself, in this long
 NETK.GOSSIP_AGED_ASK = 10  -- a name a peer passes on as "seen N minutes ago" is asked only when N is under this (see heardGossip)
-NETK.UNCONFIRMED_MAX = 60  -- names to confirm (150 on a founder's client: the hub)
-NETK.UNCONFIRMED_FOUNDER = 150
+NETK.UNCONFIRMED_MAX = 60  -- names to confirm, the same on every client
+NETK.UNCONFIRMED_FOUNDER = NETK.UNCONFIRMED_MAX -- legacy constant
 NETK.UNCONFIRMED_TRIES = 2 -- Qs to an unconfirmed name before it is dropped (and ignored 30 min)
 NETK.K_SEEN_FRESH = 10     -- a known driver not answering us, whom a whispered K saw this many minutes ago or less (or no age), is asked at once
 
@@ -86,7 +86,7 @@ fb.kSentTo = {}     -- key -> when we last sent them a K
 fb.kSent = {}       -- times of our Ks, for the cap
 fb.advertHeard = {} -- key -> { name, at, channel, confirmed }: senders of "[Wuber]" lines in public chat
 fb.routeHeard = {}  -- key -> when a guild/group K named this known driver (to prompt a quick Q)
-fb.announceAt = {}  -- founder key -> when our driver D was last whispered to them (driver announces)
+fb.announceAt = {}  -- kept empty for older callers
 
 NETK.MENTION_GAP = 3600   -- a name that says "wuber" in public chat gets one hidden Q per this (seconds)
 NETK.MENTION_CAP = 12      -- ... and at most this many such Qs in any hour
@@ -205,12 +205,7 @@ local function rememberPeer(key, name, addr)
 end
 
 local function isPureSeed(e)
-	return e.seed and not e.founder and not e.fav and not e.club and not e.seen and not e.trip and not e.helper
-end
-
--- a starter name or a founder this client knows only as such (never heard from, never saved by the player)
-local function isStarterName(e)
-	return (e.seed or e.founder) and not e.fav and not e.club and not e.seen and not e.trip and not e.helper
+	return e.seed and not e.fav and not e.club and not e.seen and not e.trip and not e.helper
 end
 
 -- 2.6.5 (the pre-mortem's cold start): the starter names of every ruleset, for a client whose ruleset is unknown
@@ -273,7 +268,7 @@ local function clientOffset(n)
 end
 
 local function isPureHelper(e)
-	return e.helper and not e.founder and not e.fav and not e.club and not e.seen and not e.trip
+	return e.helper and not e.fav and not e.club and not e.seen and not e.trip
 end
 
 ---------------------------------------------------------------------------
@@ -509,11 +504,11 @@ local function noChannel()
 	return ok and shown == true
 end
 
--- The drivers this client knows and may ask by whisper: the founder's team, favourites,
+-- The drivers this client knows and may ask by whisper: favourites,
 -- drivers heard in the last 14 days (W.db.seenDrivers, 60 at most; 40 kept here) and from the trip
 -- history (40 in all), then the unconfirmed names from gossip; never ourselves or a hidden
--- driver. A list of { key, name, addr, founder, fav, seen (time() last heard), trip,
--- unconfirmed }: founders first, then favourites, then the latest heard.
+-- driver. A list of { key, name, addr, fav, seen (time() last heard), trip,
+-- unconfirmed }: favourites, then the latest heard, then starter names.
 function W.KnownDrivers()
 	local me = myKey()
 	local out, by = {}, {}
@@ -543,14 +538,16 @@ function W.KnownDrivers()
 	-- (2.9.9) the same when all there is to go by is what other players said ("peers"): their word takes no name from her
 	local seedNames = W.SeedList()
 	if #seedNames == 0 and (W.Ruleset() == nil or W.RulesetSource() == "peers") then seedNames = unknownServerSeeds() end
-	local seedN = 0 -- (the starter names' own places in the list: the founders head it on their ruleset and are not among them)
+	local seedN = 0
 	for i, sname in ipairs(seedNames) do
-		local e = entry(sname, true)
+		-- Core prepends the old directory accounts on one ruleset. Skip just
+		-- that automatic entry. Favourites, direct sightings and trips still work.
+		local e = not W.CREATOR[W.Key(sname)] and entry(sname, true)
 		if e then
-			if W.CREATOR[e.key] then e.founder = true else e.seed = true end
+			e.seed = true
 			if not e.name then e.name = goodName(sname) end
 			if not e.seedOrder then e.seedOrder = i end
-			if e.seed and not e.seedPos then
+			if not e.seedPos then
 				seedN = seedN + 1
 				e.seedPos = seedN
 			end
@@ -597,7 +594,6 @@ function W.KnownDrivers()
 		if type(t) == "table" and W.SeenHere(t) then named(entry(t.driverKey or t.driver), t.driver, nil) end
 	end
 	local function rank(e)
-		if e.founder then return 1 end
 		if e.fav or e.club or e.rode then return 2 end
 		if not isPureSeed(e) and not isPureHelper(e) then return 3 end
 		return 4
@@ -751,7 +747,7 @@ function W.Contacts()
 	local out, me = {}, myKey()
 	prunePeers(clock())
 	for key, p in pairs(peerList()) do
-		if key ~= me and not W.CREATOR[key] and W.SeenHere(p) then
+		if key ~= me and (not W.CREATOR[key] or W.OnFounderRuleset()) and W.SeenHere(p) then
 			local name = goodName(p.name) or goodName(W.NameFromKey(key))
 			if name then out[#out + 1] = { key = key, name = name, addr = address(p.addr) or name, contact = true, at = p.at } end
 		end
@@ -773,7 +769,7 @@ local function capLeft(list, t, cap, window)
 end
 
 -- How long since our last Q to this one before another: 15 s for "Ping drivers"; while the
--- window is closed 5 min (favourites) or 10 min (founders, contacts); else 10 min for a
+-- window is closed 5 min (favourites) or 10 min (other contacts); else 10 min for a
 -- contact, 5 min for a driver who didn't answer our last Q (not driving now: they whisper
 -- us when they go online), 100 s for one who answers (their changes come to us anyway),
 -- otherwise 45 s.
@@ -849,11 +845,11 @@ function W.WhisperRound(scope, force, opening)
 		if not known[e.key] and not W.IsHidden(e.key) then consider(e) end
 	end
 	-- (pre-mortem T1) while she lists nobody, a driver of her own (saved, a favourite, her club, a past trip) asked in the last
-	-- NETK.OWN_WAIT s (and not bounced) means the starter names and founders wait for the next round: one lost answer does not
+	-- NETK.OWN_WAIT s (and not bounced) means the starter names wait for the next round: one lost answer does not
 	-- bring a crowd of questions, and a round with no fresh question of her own asks them all as before (spec A10)
 	local listsNobody = next(W.drivers) == nil
 	if listsNobody then
-		local function own(e) return (e.fav or e.seen or e.club or e.trip) and not isStarterName(e) end
+		local function own(e) return (e.fav or e.seen or e.club or e.trip) and not isPureSeed(e) end
 		local waits = false
 		local turnAsked
 		if W.RINGS_ON then turnAsked = W.Mod("Net.RingRider").turnAsked end -- rings
@@ -866,7 +862,7 @@ function W.WhisperRound(scope, force, opening)
 		if waits then
 			local kept = {}
 			for _, e in ipairs(list) do
-				if not isStarterName(e) then kept[#kept + 1] = e end
+				if not isPureSeed(e) then kept[#kept + 1] = e end
 			end
 			list = kept
 		end
@@ -914,19 +910,15 @@ function W.WhisperRound(scope, force, opening)
 	-- 2.6.5 (the pre-mortem's cold start): while we list no driver at all, every starter name we keep (the round's own cap and
 	-- NETK.Q_CAP still hold): a starter name that bounces or stays silent gives its place to the next one for the next round
 	local seedsMax = listsNobody and NETK.SEEDS_KNOWN or NETK.SEEDS_PER_ROUND
-	-- (pre-mortem T1) once a listed driver has answered her by whisper, the founders count among the starter names of the
-	-- round (they head the list). A driver only heard on the channel does not stop them: a founder's answer also carries
-	-- the directory's names
 	local function answered(since)
 		for k in pairs(W.drivers) do
 			if (fb.answeredAt[k] or -1) >= since then return true end
 		end
 		return false
 	end
-	local foundersCount = answered(0)
 	for _, e in ipairs(list) do
 		if #picked >= maxQ then break end
-		if isPureSeed(e) or (foundersCount and isStarterName(e)) then
+		if isPureSeed(e) then
 			if seedsPicked < seedsMax then
 				seedsPicked = seedsPicked + 1
 				picked[#picked + 1] = e
@@ -935,7 +927,7 @@ function W.WhisperRound(scope, force, opening)
 			picked[#picked + 1] = e
 		end
 	end
-	-- (pre-mortem T2) the cold round's starter names and founders are only for finding a first driver: one not sent yet when a
+	-- (pre-mortem T2) the cold round's starter names are only for finding a first driver: one not sent yet when a
 	-- listed driver has answered this round stays unasked (and keeps its kept place)
 	local coldPlan = listsNobody
 	for i = 1, #picked do
@@ -958,7 +950,7 @@ function W.WhisperRound(scope, force, opening)
 			local h = fb.chanHeard[e.key]
 			if h and now() - h < NETK.CHANNEL_FRESH and W.drivers[e.key] then return end
 			if BaseMod.away(e.key, now()) then return end
-			if coldPlan and i > 1 and isStarterName(e) and answered(t) then
+			if coldPlan and i > 1 and isPureSeed(e) and answered(t) then
 				if fb.qAt[e.key] == t then fb.qAt[e.key] = q0 end
 				return
 			end
@@ -1019,21 +1011,8 @@ local function gossipNames(except)
 end
 
 ---------------------------------------------------------------------------
--- The founders' directory (founder clients only)
----------------------------------------------------------------------------
--- Drivers announce themselves to the founders (below), so a founder's client learns every
--- Wuber driver of its ruleset directly. It keeps each driver it confirmed itself (his own D,
--- same faction, a real version, not opted out of the starter list) in W.db.directory
--- [key] = { name, lastSeen = time(), dest, ruleset }: 30 days, 300 at most. Anyone who
--- whispers a founder a Q gets a K of up to 8 of those names (latest seen first, rotating so
--- different askers get different names). The usual K rules hold for the asker: a name is
--- shown only once that driver answers with his own D.
--- Only names worth asking are passed on: a driver still listed from their own D, or heard in the last NETK.DIRECTORY_FRESH seconds (an open driver announces
--- herself every NETK.ANNOUNCE_EVERY, and a founder's client asks her before her row lapses), who has not said she closed
--- since (her X) and whose whisper from here did not bounce. The directory keeps its 30 days and 300 names; before, the
--- rotation handed every asker eight of them whatever their age (a real founder's held 53, 45 of them last heard over a day
--- before), and each of those names cost the asker a whisper that came back "No player named".
-
+-- The old directory is readable for compatibility. Retain identity checks
+-- and expiry, but do not collect new entries or broadcast this private list.
 function W.AmFounder() return W.IsFounder(myKey()) end
 local amFounder = W.AmFounder
 do
@@ -1072,24 +1051,9 @@ function W.PruneDirectory()
 end
 
 BeaconsMod.noteDirectory = function(key, name, d)
-	if not amFounder() or W.CREATOR[key] then return end
-	local list = directory()
-	if d.unlisted then
-		list[key] = nil -- opted out: never passed on
-		return
-	end
-	name = goodName(name)
-	if not name then return end
-	local e = list[key]
-	local isNew = type(e) ~= "table"
-	if isNew then e = {} end
-	e.name, e.lastSeen, e.dest, e.ruleset = name, num(call(time)) or 0, d.dest, d.ruleset
-	list[key] = e
-	dirGone[key] = nil
-	if isNew then W.PruneDirectory() end
+	if d.unlisted and amFounder() and type(db().directory) == "table" then db().directory[key] = nil end
 end
 
--- Net.Inbox, a driver's own X: she closed, so a founder's client stops passing her name on until her next D.
 function Mod.directoryGone(key)
 	if key and amFounder() then dirGone[key] = true end
 end
@@ -1182,8 +1146,7 @@ end
 Mod.held = held -- (read by the tests)
 
 -- After any Wuber whisper from a peer: our K to them, if we have names she does not hold yet and haven't
--- looked at what to tell her in 10 min (6 Ks a minute at most; 12 on a founder's client), a moment later. A
--- founder answers a Q with names from the directory.
+-- looked at what to tell her in 10 min (6 Ks a minute at most), a moment later.
 local function maybeGossip(addr, key, kind, f)
 	-- (2.6.5) a table question (a list question that says its version) is answered by an open driver with her table, which
 	-- names the other open drivers: no names (K) go with it. Any other question gets the names as before, also one that says
@@ -1194,24 +1157,22 @@ local function maybeGossip(addr, key, kind, f)
 	if W.RINGS_ON then tables = W.Mod("Net.RingList").on() == true end -- rings
 	if W.RINGS_ON and tables and kind == "Q" and type(f) == "table" and W.Mod("Net.RingList").turnQ(f) and W.DriverBeacon and W.DriverBeacon() then return end -- rings
 	local t = now()
-	if W.RINGS_ON and tables and not amFounder() and W.Mod("Net.Rings").namesKnown(key, kind, f) then return end -- rings
+	if W.RINGS_ON and tables and W.Mod("Net.Rings").namesKnown(key, kind, f) then return end -- rings
 	local last = fb.kSentTo[key]
 	if last and t - last < NETK.GOSSIP_PEER_GAP then return end
-	local founderQ = kind == "Q" and amFounder()
-	local names = founderQ and W.DirectoryNames(key) or gossipNames(key)
-	if #names == 0 and founderQ then names = gossipNames(key) end
+	local names = gossipNames(key)
 	if #names == 0 then return end
 	if not newsFor(key, names, t) then
 		fb.kSentTo[key] = t -- nothing new for her: looked at again when the gap is over, and no K counted
 		return
 	end
-	if capLeft(fb.kSent, t, amFounder() and NETK.GOSSIP_CAP * 2 or NETK.GOSSIP_CAP) <= 0 then return end
+	if capLeft(fb.kSent, t, NETK.GOSSIP_CAP) <= 0 then return end
 	if TransportMod.kRoom and not TransportMod.kRoom() then return end
 	fb.kSentTo[key] = t
 	fb.kSent[#fb.kSent + 1] = t
 	W.After(0.5 + math.random() * 1.5, function()
 		if TransportMod.kRoom and not TransportMod.kRoom() then return end
-		local fresh = founderQ and names or gossipNames(key)
+		local fresh = gossipNames(key)
 		if #fresh > 0 and newsFor(key, fresh, now()) then W.SendTo(addr, "K", unpack(fresh)) end
 	end)
 end
@@ -1239,15 +1200,15 @@ local function heardGossip(key, f, allowSelf, source)
 	local rs, seen = W.RulesetSure(), seenList() -- (2.9.6: never a guess: a name is left out only on what I know)
 	if rs == "" then rs = nil end
 	noteNames(held.heard, key, f, t) -- (she holds these: our K need not tell her)
-	local cap = W.IsFounder(me) and NETK.UNCONFIRMED_FOUNDER or NETK.UNCONFIRMED_MAX
+	local cap = NETK.UNCONFIRMED_MAX
 	local n, theirs = 0, 0
 	for _, u in pairs(fb.unconfirmed) do
 		n = n + 1
 		if u.from == key then theirs = theirs + 1 end
 	end
 	-- One player's names wait in at most as many places as one K has names, so the names of others always find room (a K comes
-	-- once in ten minutes from one player, and its names are asked and gone by then). A founder's directory is larger.
-	local room = W.CREATOR[key] and cap or NETK.GOSSIP_NAMES
+	-- once in ten minutes from one player, and its names are asked and gone by then).
+	local room = NETK.GOSSIP_NAMES
 	-- (3.0.3, the memory and CPU hotfix) Whether I know a driver: listed now, among the drivers this client may ask, or a contact. The
 	-- two lists are long to make (every saved driver, trip and starter name, sorted) and a busy driver hears a K every two seconds: they
 	-- are made when a name's fate hangs on them (hangs, below), once a K at most. Nearly every name is listed, waiting or too old already.
@@ -1283,21 +1244,20 @@ local function heardGossip(key, f, allowSelf, source)
 		local mayAsk = k and not W.drivers[k] and (unanswered or allowSelf and (k == key or not age))
 		local hangs = mayWait or mayAsk -- (else nothing below is done, known or not)
 		local known = hangs and isKnown(k)
-		local seenLately = known and unanswered
 		local sd = k and seen[k]
 		local srs = type(sd) == "table" and sd.ruleset or nil
 		local wrongRuleset = rs ~= nil and srs ~= nil and srs ~= "" and srs ~= rs
-		if hangs and k ~= me and (allowSelf or k ~= key) and not (W.CREATOR[k] and not (allowSelf and k == key) and not seenLately)
+		if hangs and k ~= me and (allowSelf or k ~= key) and (not W.CREATOR[k] or W.OnFounderRuleset())
 			and not W.IsHidden(k) and not wrongRuleset then
 			if not known then
 				if mayWait then
 					fb.unconfirmed[k] = { key = k, name = name, at = t, from = key, tries = 0, age = age or 0 }
-					if W.FindLog then W.FindLog.Hint(k, source or (W.CREATOR[key] and "directory" or "gossip")) end
+					if W.FindLog then W.FindLog.Hint(k, source or "gossip") end
 					n, theirs, added = n + 1, theirs + 1, added + 1
 				end
 			elseif mayAsk then
 				fb.routeHeard[k] = t
-				if W.FindLog then W.FindLog.Hint(k, source or (W.CREATOR[key] and "directory" or "gossip")) end
+				if W.FindLog then W.FindLog.Hint(k, source or "gossip") end
 				added = added + 1
 			end
 		end
@@ -1665,47 +1625,11 @@ local function tickWhisper()
 end
 
 ---------------------------------------------------------------------------
--- Drivers announce themselves to the founders
----------------------------------------------------------------------------
--- A driver (Wuber's own driver mode or a provider) whispers his D to each founder character
--- when he goes online and every 15 min while online, so founder clients learn every driver
--- of the ruleset (their directory, above) and can pass the names on. Only on the founders'
--- ruleset; not to a founder known to be offline ("No player named": 30 min back-off); not
--- from a founder's own client (founders are everyone's seeds anyway); at most 4 a round.
-
-do
+-- Keep the old entry point callable. A driver is advertised through normal
+-- group, channel and peer discovery, never to a hard-coded private audience.
 NETK.ANNOUNCE_EVERY = 900
-NETK.ANNOUNCE_MAX = 4
-local announce = { online = false, nextAt = 0 }
-
-local function tickAnnounce(b)
-	local t = now()
-	if not b then
-		announce.online = false
-		return
-	end
-	if announce.online and t < announce.nextAt then return end
-	announce.online, announce.nextAt = true, t + NETK.ANNOUNCE_EVERY
-	if W.net.cantSend or amFounder() or not W.OnFounderRuleset() then return end
-	local sent = 0
-	for _, fname in ipairs(W.SEED_FOUNDERS) do
-		local key = W.Key(fname)
-		local off = key and BaseMod.away(key, t)
-		local last = key and fb.announceAt[key]
-		if key and key ~= myKey() and not off and not (last and t - last < NETK.ANNOUNCE_EVERY - 5)
-			and sent < NETK.ANNOUNCE_MAX then
-			sent = sent + 1
-			fb.announceAt[key] = t
-			W.After(0.2 + sent * 0.7, function()
-				if BaseMod.away(key, now()) then return end
-				local nb = beaconFor(key)
-				if nb then whisperBeacon(goodName(fname) or fname, nb) end
-			end)
-		end
-	end
-end
-W.TickAnnounce = tickAnnounce
-end -- announces
+NETK.ANNOUNCE_MAX = 0
+function W.TickAnnounce() end
 
 -- One hidden Q to a name that mentioned Wuber in public chat (Net.Outreach decides who and when and
 -- re-checks its rules just before): it counts against the normal whispered-Q cap, like a round's Q.
@@ -1723,12 +1647,11 @@ end
 -- A driver heard only by whisper is asked once more before her row lapses
 ---------------------------------------------------------------------------
 -- A driver listed from her own whispered D leaves the list NETK.DRIVER_TTL_WHISPER (660 s) after it (W.ExpireDrivers), and
--- nothing made sure she was asked again before that: a founder's client hears each driver's announce only every 15 min, a
--- closed window asks at most every 10 min in rounds that come every 5, a round can be full. So a driver who was open all
+-- nothing made sure she was asked again before that: a closed window asks at most every 10 min in rounds that come every 5, a round can be full. So a driver who was open all
 -- along dropped off at 11 min and came back at the next answer or announce, minutes later. Now, NETK.KEEP_ASK seconds
 -- before such a row would lapse, she is asked ONE plain Q (the same three fields as any whispered Q, inside the same
 -- per-minute cap and booked like one, so no round asks her again on top), if her row matters to somebody now: the window
--- is open, she is a favourite or at a watched place, or this is a founder's client. An open driver answers with her D and
+-- is open, she is a favourite or at a watched place. An open driver answers with her D and
 -- stays; a closed one does not answer, and her row lapses when it always did: no row lives longer than before unless the
 -- driver herself said she is open. A ring member (her row is the ring's) and a row told by another driver are not asked.
 -- (2.9.20) While the window is open, a favourite who was heard on the channel is asked in the same way, before
@@ -1757,11 +1680,11 @@ keepAlive = function(t)
 		if x ~= y then return x < y end
 		return a.key < b.key
 	end)
-	local looking, founder = uiShown(), amFounder()
+	local looking = uiShown()
 	local sent = 0
 	for _, d in ipairs(due) do
 		if sent >= 2 then break end
-		local matters = looking or founder or (db().favs[d.key] and W.FavHere(d.key))
+		local matters = looking or (db().favs[d.key] and W.FavHere(d.key))
 			or (W.IsWatched and d.dest and W.IsWatched(d.dest) == true)
 		local member = false
 		if W.RINGS_ON then member = W.Mod("Net.Rings").ttl(d) ~= nil end -- rings
