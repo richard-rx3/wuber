@@ -34,6 +34,7 @@ add("Select recap", "Ergebnis markieren", "Seleccionar resumen", "Sélectionner 
 add("Back to drivers", "Zurück zu Fahrern", "Volver a choferes", "Retour aux chauffeurs", "Voltar aos motoristas", "К водителям", "기사 목록으로", "返回司机列表", "返回司機清單")
 add("Requested", "Angefragt", "Solicitado", "Demandé", "Solicitado", "Запрошено", "요청됨", "已请求", "已請求")
 add("Accepted", "Angenommen", "Aceptado", "Accepté", "Aceito", "Принято", "수락됨", "已接受", "已接受")
+add("Replied", "Beantwortet", "Respondido", "Répondu", "Respondido", "Ответ дан", "답장함", "已回复", "已回覆")
 add("Ready", "Bereit", "Listo", "Prêt", "Pronto", "Готово", "준비 완료", "就绪", "就緒")
 add("Complete", "Fertig", "Completo", "Terminé", "Concluído", "Завершено", "완료", "完成", "完成")
 add("Trips", "Fahrten", "Trayectos", "Trajets", "Viagens", "История", "이동 기록", "行程记录", "旅程")

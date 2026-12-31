@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Module: RX3.Services
 -- Purpose: One opt-in, in-memory view of recent English summon offers and requests.
--- API: Start, Stop, Route, Name, Line, Feed, PrivateOffer, List, InboxOn, Listening, Incoming, Inbox, Decide.
+-- API: Start, Stop, Route, Name, Line, Reply, Feed, PrivateOffer, List, InboxOn, Listening, Incoming, Inbox, CanReply, NoteReply, Dismiss.
 -- Uses: RX3.Local, RX3.Travel. Later: none. Events: caller supplies original chat arguments.
 -- No communications, saved state, stored message bodies, GUIDs, prices or group access.
 -- Test: tests/local/services.lua
@@ -37,6 +37,10 @@ end
 function S.Line(place)
     local p = canonical(place)
     if p then return "Hi, still summoning to " .. p.name .. "?" end
+end
+function S.Reply(place)
+    local p = canonical(place)
+    if p then return "Yes, I can summon to " .. p.name .. ". I will invite you manually." end
 end
 
 local function words(s)
@@ -194,7 +198,7 @@ local function remember(list, sender, now)
     end
     if #list >= LIMIT then return false end
     local row = {name=name,place=route,at=now}
-    if list == requests then row.accepted = false end
+    if list == requests then row.replied = false end
     list[#list+1] = row
     return true
 end
@@ -204,7 +208,7 @@ local function snapshot(list, now)
     if not now then return out end
     expire(list, now)
     for i,row in ipairs(list) do
-        out[i] = {name=row.name,place=row.place,at=row.at,accepted=row.accepted}
+        out[i] = {name=row.name,place=row.place,at=row.at,replied=row.replied}
     end
     return out
 end
@@ -238,13 +242,33 @@ function S.Incoming(now, isSelf, body, sender)
     return remember(requests, sender, now)
 end
 function S.Inbox(now) return snapshot(requests, now) end
-function S.Decide(raw, now, accept)
-    local name = S.Name(raw)
+-- Bind actions to the original request. A stale control must not act on a
+-- later request by the same player, even if it is for the same destination.
+local function activeRequest(snapshotRow, now)
     now = clock(now)
-    if not listening or not now or not name or type(accept) ~= "boolean" then return false end
+    if not listening or not now or type(snapshotRow) ~= "table" or snapshotRow.place ~= route
+        or type(snapshotRow.name) ~= "string" then return end
     expire(requests, now)
-    local row, index = find(requests, name)
+    local row, index = find(requests, snapshotRow.name)
+    if row and row.at == snapshotRow.at then return row, index end
+end
+function S.CanReply(snapshotRow, now)
+    local row = activeRequest(snapshotRow, now)
+    return row ~= nil and not row.replied
+end
+-- A matching outgoing whisper means we sent a reply. There is no delivery
+-- receipt, party invitation or reservation here. Never keep the chat body.
+function S.NoteReply(snapshotRow, now, body, target)
+    local row = activeRequest(snapshotRow, now)
+    if not row or row.replied or S.Name(target) ~= row.name or W.Plain(body) ~= S.Reply(route) then
+        return false
+    end
+    row.replied = true
+    return true
+end
+function S.Dismiss(snapshotRow, now)
+    local row, index = activeRequest(snapshotRow, now)
     if not row then return false end
-    if accept then row.accepted = true else table.remove(requests, index) end
+    table.remove(requests, index)
     return true
 end

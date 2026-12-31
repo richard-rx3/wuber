@@ -1,7 +1,7 @@
-# Wuber RX3 · 4.5.0 private test
+# Wuber RX3 · 4.5.1 private test
 
 An independent RX3 Labs fork of Wuber by Anita Lift for WoW Forever, Interface
-16001. This branch combines 4.4.2 through 4.5.0 for a single private test.
+16001. The first private round is for **US Normal (PvE)** testers.
 The source is public. Distribution to addon hosts is on hold while Blizzard
 feedback is pending. No approval or official affiliation is implied.
 
@@ -10,6 +10,9 @@ feedback is pending. No approval or official affiliation is implied.
 | WoW command | What you see | Who receives a message |
 | --- | --- | --- |
 | `/wuber` | Simulated drivers, maps, Practice, supply checks, notes and themes | Nobody |
+| `/wuber practice` | Pickup tutorial menu, accessibility options and a static design sample | Nobody |
+| `/wuber pickup` | Choose Kharanos or Ironforge and rehearse a pickup | Nobody |
+| `/wuber flight` | 24-second Ironforge flight with a six-second replay option | Nobody |
 | `/wuber private SM` | Optional matching of new offers whispered to you for Scarlet Monastery | Only the selected sender if you request a pickup |
 | `/wuber live SM` | Optional matching of recent posts in built-in English Services | Only the selected sender if you request a pickup |
 
@@ -19,6 +22,17 @@ posting, channel joining, addon relay, party check or exchanged codes.
 A recent post does not confirm availability. One click attempts a whisper.
 The driver decides whether to accept. Actual invitations, summons, trades and
 payments use the player's own game controls.
+
+## What's new in 4.5.1
+
+Choose a landing, review the fare, check the invite and watch the player
+you selected fly ahead. Pause, skip or step through the helper sequence with
+reduced motion. The tutorial waits at the open portal for your decision.
+All driver positions, timings, invites, summons and fares here are fictional.
+
+In the opt-in driver inbox, **Accept** opens an editable reply. Escape leaves
+the request open. **Replied** means the client reported the expected outgoing
+whisper for that request. It establishes neither delivery nor a booking.
 
 ## Try a private request
 
@@ -32,10 +46,12 @@ payments use the player's own game controls.
 4. The rider checks the sender and clicks **Request** once. Verify delivery in
    WoW chat. Where one-click chat fails, wait for the cooldown and use **Draft**,
    review the text and press Enter.
-5. The driver clicks **Accept**, reviews the reply and presses Enter. Both click
-   **Stop live** to finish. Skip all invites and trades for this test.
+5. The driver clicks **Accept**, then Escape. Check that the request is still
+   available. Click **Accept** again and send the unchanged reply with Enter.
+   Verify both chat windows and the driver's **Replied** label. Both players
+   click **Stop live**. Skip all invites and trades for this test.
 
-See the [player guide](Wuber/RX3-GUIDE.txt) and [private test plan](docs/RX3-4.5.0.md).
+See the [player guide](Wuber/RX3-GUIDE.txt) and [private test plan](docs/RX3-4.5.1.md).
 The simulator and its copyable plans and recaps remain available independently.
 
 ## Discord community bot
@@ -52,7 +68,7 @@ Use Python 3 and Lua 5.1 for the addon and Python 3 and Node.js 24 for the bot.
 Run at the repository root with unused output names. Omit `--zip` for tests only.
 
 ```sh
-python3 tools/rx3_local.py --zip Wuber-RX3-4.5.0-Private.zip
+python3 tools/rx3_local.py --zip Wuber-RX3-4.5.1-Private.zip
 python3 tools/rx3_bot.py --zip RX3-Labs-Discord-Bot-4.5.0.zip
 ```
 

@@ -9,7 +9,7 @@ local pool={}
 local ready=false
 local function valid(name,place,reply)
     if not name or S.Name(name)~=name or not place or place~=S.Route() then return end
-    local line=reply and "Yes, I can summon to "..place.name..". I will invite you manually." or S.Line(place)
+    local line=reply and S.Reply(place) or S.Line(place)
     if not line then return end
     local msg="/w "..name.." "..line
     if #msg<=240 and not msg:find("[%c|]") then return msg end
@@ -19,7 +19,9 @@ function R.Draft(name,place,reply)
     local msg=valid(name,place,reply)
     if not msg then return false end
     local open=ChatFrame_OpenChat or (ChatFrameUtil and ChatFrameUtil.OpenChat)
-    return type(open)=="function" and pcall(open,msg)
+    if type(open)~="function" then return false end
+    local ok,result=pcall(open,msg)
+    return ok and W.Plain(result)~=false
 end
 
 local function erase(b)

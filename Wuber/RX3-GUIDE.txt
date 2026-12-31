@@ -1,7 +1,7 @@
-WUBER RX3    /    4.5.0 PRIVATE TEST    /    WoW Forever 16001
+WUBER RX3    /    4.5.1 PRIVATE TEST    /    WoW Forever 16001
 Independent community fork by RX3 Labs. Original addon by Anita Lift.
 31 December 2026. Policy feedback requested. No Blizzard endorsement.
-Keep public distribution and earlier 4.3.x beta testing on hold.
+Start with US Normal (PvE) testers only. Keep public distribution on hold.
 
 INSTALL
 
@@ -19,6 +19,24 @@ Mist declines, Cinder times out, Ash is busy. Nothing is sent in this mode.
 Use Test together to select a sample plan and Ctrl+C to copy it. You can
 share the recap in a private testing channel. Practice stays separate.
 
+PICKUP PRACTICE
+
+/wuber practice opens the new tutorial menu. Choose Large text or Reduced
+motion before starting a lesson. The toggles last until the lesson window
+closes. Live design, still is a fictional sample with a stale-report toggle.
+
+/wuber pickup starts the lesson. Pick Kharanos for 1g or Ironforge for 2g.
+Review the destination within 30 seconds or turn the timer off. Check the
+invite name, watch the driver fly ahead, and wait for both helpers. You
+stay in Stormwind until you check and accept the simulated summon. Type
+the sample fare as a whole number. No real request, group or trade occurs.
+
+/wuber flight opens the Ironforge animation directly. Drag the timeline
+to pause at any point, then resume or replay in six seconds. In Reduced
+motion, choose Next or Back to inspect stills. With either setting, the
+open portal waits for your click. Leave returns to the lesson menu. Escape
+closes Practice. A real summon or combat also closes it.
+
 PRIVATE TEST WITH TWO PLAYERS
 
 Use two consenting players who can whisper each other. No party, booking
@@ -35,9 +53,13 @@ real whispers. They do not place a reservation or confirm a summon.
 3. The rider verifies the character name and clicks Request once. It
    attempts one private whisper to that driver. Check the actual chat
    window. In Draft mode, review the text and press Enter to send instead.
-4. The driver sees a matching request. Accept marks it locally and opens
-   a reply. Review it and press Enter, or press Escape to discard the draft.
-   Dismiss and Done remove a row locally. Neither sends anything.
+4. The driver clicks Accept, then Escape. The request stays open. Click
+   Accept again and press Enter to send the unchanged reply. Replied
+   appears only if the next outgoing whisper matches that rider, reply
+   and active request. Check both chat windows. Delivery is unverified.
+   Edits, blocked chat or missing client events can leave the row open.
+   Before retrying, check chat to avoid sending a duplicate. Dismiss and
+   Done remove a row locally. Neither sends anything.
 5. Stop live on both clients. End the test here. No invites or trades are
    needed. An actual Warlock ritual still uses normal game group rules.
 
@@ -90,6 +112,11 @@ area changes also stop it. No offline backfill. Protected button cleanup
 may wait for combat to end. A chat draft already opened in WoW remains
 under your control. Press Escape to discard it.
 
+After Accept, the inbox checks the next outgoing whisper while the
+request remains active. Escape discards the draft in WoW. The check can
+remain armed until that whisper, a new Accept, dismissal, expiry or the
+end of the inbox session. No outgoing chat body is stored by Wuber.
+
 Up to 20 matches stay in memory. Posts expire 90 seconds after their latest
 match. Inbox requests expire 90 seconds after first receipt. Live names,
 raw messages, requests and simulation results are never written to the
@@ -103,7 +130,9 @@ MORE COMMANDS
 /wuber discover SM       Simulated drivers for Scarlet Monastery.
 /wuber find DM           Choose among destination search results.
 /wuber map Ratchet       Preview a private map pin when available.
-/wuber practice          Six-step fictional flight and sample fare.
+/wuber practice          Open the pickup lesson menu.
+/wuber pickup            Start with landing selection.
+/wuber flight            Watch the Ironforge flight.
 /wuber drive             Check Warlock shards and Mage supplies.
 /wuber eats              Plan water and food. Counts individual items.
 /wuber trips             Enter personal trip notes and amounts manually.

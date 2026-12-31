@@ -135,7 +135,7 @@ for i, name in ipairs({"Ember","Mist","Cinder"}) do
     click(first,"copyPlan")
     local note=box:GetText()
     assert(box:HasFocus() and H.state[box].highlight[2]==-1)
-    assert(note:find("4.5.0 simulation",1,true) and note:find("/wuber drivers Scarlet Monastery",1,true))
+    assert(note:find("4.5.1 simulation",1,true) and note:find("/wuber drivers Scarlet Monastery",1,true))
     assert(note:find(name,1,true) and not note:find(a,1,true))
     assert(not note:find("[@|%c]") and not note:find("http",1,true))
     assert(not A.Current() and not B.Current())

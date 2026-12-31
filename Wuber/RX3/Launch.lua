@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.5.0. Single startup path for local tools. Live monitoring is off on login.
+-- 4.5.1. Single startup path for local tools. Live monitoring is off on login.
 local addon, W = ...
 W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Discovery", "RX3.Live"})
 local U, A, D = W.UI, W.view, W.Discovery
@@ -20,10 +20,10 @@ function W.Show(tab,message)
     if tab~="Studio" then A.draft,A.themeCode=nil,nil end
     U.Open(tab,message)
 end
-function W.Lesson()
+function W.Lesson(mode)
     if not ready or InCombatLockdown() then return end
     hide()
-    return W.Practice.Open()
+    return W.Practice.Open(mode)
 end
 local function toggle()
     if U.Visible() or W.Practice.IsShown() then hide()
@@ -57,6 +57,8 @@ local function slash(input)
     elseif cmd=="live" or cmd=="private" then W.Live.Open(rest,cmd=="private")
     elseif cmd=="discover" or cmd=="drivers" then W.Discover(rest)
     elseif cmd=="practice" then W.Lesson()
+    elseif cmd=="pickup" then W.Lesson("practice")
+    elseif cmd=="flight" then W.Lesson("watch")
     elseif cmd=="find" or cmd=="map" then
         W.Search(rest)
         if cmd=="map" and A.place then

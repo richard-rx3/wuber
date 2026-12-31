@@ -9,7 +9,17 @@ local text,button,draw,tell=U.Text,U.Button,U.Draw,U.Message
 local events=CreateFrame("Frame")
 local private=false
 local channel,whisper="CHAT_MSG_CHANNEL","CHAT_MSG_WHISPER"
+local outgoing,pendingReply="CHAT_MSG_WHISPER_INFORM",nil
+-- Only inspect the next outgoing whisper after an explicit inbox action.
+-- The memo is the request's row (recipient, route and receipt time), never chat.
+local function clearReply()
+    if pendingReply then
+        events:UnregisterEvent(outgoing)
+        pendingReply=nil
+    end
+end
 local function subscribe(event)
+    clearReply()
     events:UnregisterEvent(channel)
     events:UnregisterEvent(whisper)
     if event then events:RegisterEvent(event) end
@@ -95,6 +105,17 @@ local function inbox()
 end
 events:SetScript("OnEvent",function(_,event,...)
     if not current() or not S.Route() or not me then return end
+    if event==outgoing then
+        local row=pendingReply
+        clearReply()
+        if row and S.NoteReply(row,GetTime(),...) then
+            dirty=true
+            status("Reply sent. Check chat before inviting manually.")
+        elseif row then
+            status("No exact match. Check your whispers before replying again.")
+        end
+        return
+    end
     local sender=S.Name(select(2,...))
     if not sender or sender:lower()==me:lower() then return end
     local now=GetTime()
@@ -175,20 +196,32 @@ end
 local function incoming(i,row,y)
     text(22,y+2,205,40,row.name,12,"text",true)
     clocks[row.name]=text(228,y+2,52,40,"",11,"muted",false,"CENTER")
-    if row.accepted then
-        text(281,y+4,103,35,"Accepted",11,"accent",true,"CENTER")
+    if row.replied then
+        text(281,y+4,103,35,"Replied",11,"accent",true,"CENTER")
     else
         button("accept"..i,281,y+5,103,34,"Accept",function()
-            if S.Decide(row.name,GetTime(),true) then
-                local ok=R.Draft(row.name,row.place,true)
-                status(ok and "Accepted locally. Press Enter to send your reply, then invite manually."
-                    or "Accepted locally. Reply and invite manually in the game.")
-            else status("Request expired.") end
+            if not S.CanReply(row,GetTime()) then
+                draw("Request expired or already answered.")
+                return
+            end
+            clearReply()
+            if R.Draft(row.name,row.place,true) then
+                local ok,res=pcall(events.RegisterEvent,events,outgoing)
+                if ok and res~=false then
+                    pendingReply=row
+                    status("Reply draft only. Enter sends it. Escape leaves the request open.")
+                else
+                    status("Press Enter to send. This client cannot verify replies. Check chat.")
+                end
+            else
+                status("Could not open chat. Retry or reply manually. No reply confirmed.")
+            end
             draw()
-        end,true,"Mark accepted and draft a reply. No invite will be sent.")
+        end,true,"Draft a reply. Only an exact outgoing reply marks this row Replied.")
     end
-    button("dismiss"..i,390,y+5,98,34,row.accepted and "Done" or "Dismiss",function()
-        S.Decide(row.name,GetTime(),false)
+    button("dismiss"..i,390,y+5,98,34,row.replied and "Done" or "Dismiss",function()
+        if pendingReply and pendingReply.name==row.name then clearReply() end
+        S.Dismiss(row,GetTime())
         status("Removed locally. No message sent.")
         draw()
     end)
@@ -276,7 +309,7 @@ local function live()
     text(132,417,96,29,page.." / "..last,12,"muted",true,"CENTER")
     button("newer",233,417,112,29,"Next",function() page=math.min(last,page+1) draw() end)
     button("updateRows",351,417,137,29,"Refresh",function() compact(nowRows(GetTime())) draw() end)
-    text(22,452,466,39,isInbox and "Accept opens a reply for review. You send it and invite manually."
+    text(22,452,466,39,isInbox and "Accept opens a draft. Replied requires a matching sent whisper. Check chat for edited replies."
         or draft and "Draft opens an editable whisper. Review and press Enter to send."
         or "Request attempts one whisper. Check chat for a reply before joining.",12,"muted")
     tell(notice or (isInbox and "Only matching requests are shown. Entries expire after 90 seconds."
@@ -292,6 +325,7 @@ events:SetScript("OnUpdate",function(_,dt)
     if elapsed<.2 then return end
     elapsed=0
     local now=GetTime()
+    if pendingReply and not S.CanReply(pendingReply,now) then clearReply() end
     local rows=nowRows(now)
     if untilTime and now>=untilTime then notice,untilTime,dirty=nil,nil,true end
     if nextClick>0 and now>=nextClick then nextClick=0 dirty=true end
