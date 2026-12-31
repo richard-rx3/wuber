@@ -1,3 +1,5 @@
+![Wuber — RX3 Labs fork banner](brand/wuber-rx3-hero.webp)
+
 # Wuber
 
 **[Get Wuber on CurseForge](https://www.curseforge.com/wow/addons/wuber)** · [Website](https://wuber.io/) · [Watch live](https://www.youtube.com/@WuberAddon/live) · [Support on Ko-fi](https://ko-fi.com/wuber)
