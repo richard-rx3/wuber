@@ -568,8 +568,8 @@ end
 -- the footer under the window's section (UI.Settings.Panel's st.about)
 local function aboutText()
 	local v = type(W.NewerVersion) == "function" and S(call(W.NewerVersion)) or nil
-	if v then return W.Lf("Wuber %s · Wuber %s is out. Get it on CurseForge.\n/wuber opens this app.", tostring(W.VERSION or ""), v) end
-	return W.Lf("Wuber %s · summons on demand · wuber.io\n/wuber opens this app.", tostring(W.VERSION or ""))
+	if v then return W.Lf("Wuber %s · RX3 Test\nWuber %s is out. See Help.", tostring(W.VERSION or ""), v) end
+	return W.Lf("Wuber %s · RX3 Test\nOpen Help to run setup again.", tostring(W.VERSION or ""))
 end
 
 -- [acts]

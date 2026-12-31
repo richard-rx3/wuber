@@ -776,6 +776,10 @@ local function run(msg)
 	rest = rest or ""
 	if cmd == "" then
 		toggleWindow()
+	elseif cmd == "practice" and W.UI.Pickup then
+		W.UI.Pickup.Practice()
+	elseif cmd == "setup" and W.UI.RX3Welcome then
+		W.UI.RX3Welcome.Open(true)
 	elseif cmd == "drive" then
 		driveCommand(rest)
 	elseif cmd == "price" then
@@ -922,6 +926,8 @@ function W.MissingParts()
 	end
 	if not (W.modules["FX.Living.Motion"] and type(W.FX) == "table" and type(W.FX.Motion) == "table") then out[#out + 1] = "FX_Living_Motion" end
 	if not (W.modules["FX.Living.Particles"] and type(W.FX) == "table" and type(W.FX.Particles) == "table") then out[#out + 1] = "FX_Living_Particles" end
+	if not W.modules["UI.Pickup"] then out[#out + 1] = "UI_Pickup" end
+	if not W.modules["UI.Welcome"] then out[#out + 1] = "UI_Welcome" end
 	if not (W.modules["UI.QuickSetup"] and type(W.UI) == "table" and type(W.UI.QuickSetup) == "table") then out[#out + 1] = "UI_QuickSetup" end
 	if not (W.modules["UI.Settings.ThemePicker"] and type(W.UI) == "table" and type(W.UI.ThemePicker) == "table") then out[#out + 1] = "UI_Settings_ThemePicker" end
 	-- Stowaways (2.7.0): a /reload after the update keeps the old file list, so the new files are not there yet

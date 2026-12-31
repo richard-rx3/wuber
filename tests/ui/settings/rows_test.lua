@@ -204,7 +204,8 @@ test("ui.settings.rows: BRIEF22 T1 the footer does not call Wuber free", functio
 	T.settle(w)
 	local txt = d.W.Mod("UI.Settings.Rows").aboutText()
 	ok(not txt:lower():find("free", 1, true), "no 'free' in the footer: " .. txt)
-	ok(txt:find("summons on demand", 1, true) and txt:find("wuber.io", 1, true), "still says what it is: " .. txt)
+	ok(txt:find("RX3 Test", 1, true) and txt:find("Help", 1, true), "identifies the test build and setup: " .. txt)
+	ok(not txt:find("wuber.io", 1, true), "no retired service in the footer")
 	T.clean(w)
 end)
 

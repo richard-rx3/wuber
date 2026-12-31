@@ -403,7 +403,7 @@ UI.HELP = {
 	{ icon = "bell", title = "",
 		text = W.L["Nobody there? Click Ping drivers, or Tell me when a driver opens."] },
 	{ icon = "pulse", title = "",
-		text = W.L["You see every open driver on your realm who uses Wuber."] },
+		text = W.L["Wuber finds drivers through in-game messages. The list can take time to fill."] },
 	{ icon = "check", title = "",
 		text = W.L["Whispers are the backup, so a driver may show a few seconds late. A driver's price comes only from that driver's own character."] },
 	{ icon = "pin", title = "",
@@ -411,9 +411,13 @@ UI.HELP = {
 	{ icon = "lock", title = "",
 		text = W.L["You only see drivers on your own server type."] },
 	{ icon = "pin", title = "",
-		text = W.L["World map: best with the free OpenMap addon."] },
+		text = W.RX3Privacy() },
+	{ icon = "lock", title = "",
+		text = W.L["Trips keeps the last 100 records, including driver names, destinations and fares. Lifetime totals stay longer. Keep your saved files private."] },
+	{ icon = "lock", title = "",
+		text = W.L["An existing Helper app can read saved files separately. Wuber does not control what other apps send."] },
 }
-UI.HELP_FOOTER = W.L["Wuber answers riders and thanks your driver for you. Settings can turn both off."]
+UI.HELP_FOOTER = W.L["Review public adverts, replies and thank-you whispers in Settings."]
 end)
 -- the credits: "Thanks to our first riders and drivers", the Pioneers' short names
 -- (W.PioneerNames: the shipped lists only); nil while both lists are empty
@@ -570,7 +574,7 @@ local function starterNotes()
 			and W.Lf("Wuber list: %d names from the Wuber Helper, checked %s. Type /reload to load a newer one.", hl.count, hhmm)
 			or W.Lf("Wuber list: %d names from the Wuber Helper, loaded %s. Type /reload to load a newer one.", hl.count, hhmm)
 	end
-	out.outdated = type(W.HelperOutdated) == "function" and call(W.HelperOutdated) == true and W.L["Your Wuber Helper is out of date: wuber.io/helper"] or nil
+	out.outdated = type(W.HelperOutdated) == "function" and call(W.HelperOutdated) == true and W.L["Your optional Helper data may be out of date. Wuber can find drivers without it."] or nil
 	out.onStarter = Mod.isAdvanced() and Mod.SectionShows("driving")
 	local both = out.onStarter and out.outdated
 	out.starter = out.list and both and (out.list .. "\n" .. both) or out.list or both or nil
@@ -594,14 +598,11 @@ function Mod.Data(arg)
 			note = W.L["To stop the note that says a newer Wuber is out, type /wuber updates off."] } }
 	for i, one in ipairs(UI.HELP) do out.lines[i] = one.text end
 	out.rows = {
+		{ id = "setupRX3", act = "setupRX3", title = W.L["Set up Wuber"], sub = W.L["Size, colours, map and chat."], label = W.L["Set up"],
+			buttonTip = W.L["Reopen the first-time setup and adjust the phone outside combat."] },
 		{ id = "coach", act = "replay", title = W.L["How Wuber works"], sub = W.L["Five short tips: find a driver, pay, sell summons."], label = W.L["Replay"],
 			buttonTip = W.L["Shows the tips beside the window, one after the other."] },
 	}
-	-- (3.0.0) only where the Wuber Helper runs: nothing else ever sends the words
-	if type(rawget(_G, "WuberHelperData")) == "table" then
-		out.rows[2] = { id = "feedback", act = "feedback", title = W.L["Got an idea?"], sub = W.L["Tell us what would make Wuber better."], label = W.L["Send feedback"],
-			buttonTip = W.L["Send an idea or feedback from inside the game. The Wuber Helper delivers it."] }
-	end
 	return out
 end
 
@@ -622,8 +623,13 @@ Mod.Acts = {
 	help = function() return UI.OpenHelp("settings") end,
 	helpBack = function() UI.CloseHelp() return true end,
 	replay = function() UI.ReplayCoach() return true end,
+	setupRX3 = function()
+		if W.InCombat() then return false, "combat" end
+		if UI.RX3Welcome then return UI.RX3Welcome.Open(true) end
+		return false, "unavailable"
+	end,
 	bug = function() Mod.openBug() return true end,
-	feedback = function() Mod.openFeedback() return true end,
+	feedback = function() return false, "unavailable" end,
 }
 
 -- [draw]

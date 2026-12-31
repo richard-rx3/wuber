@@ -1037,7 +1037,7 @@ local function firstOpen(quiet)
 end
 W.On("PLAYER_ENTERING_WORLD", function(isInitialLogin)
 	if W.Plain(isInitialLogin) ~= true then return end
-	if W.freshInstall then W.db.firstOpen = W.myKey end
+	if W.freshInstall or (W.IsTestBuild() and UI.RX3Welcome and UI.RX3Welcome.Due() and not UI.OnlyWhenOpened()) then W.db.firstOpen = W.myKey end
 	if W.db.firstOpen and W.db.firstOpen == W.myKey then firstOpen(0) end
 end)
 

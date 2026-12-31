@@ -223,6 +223,14 @@ return function(T)
 	P.REQUEST = { "Summon me · %s", "Summon me · %s (busy)" }
 	P.REQUEST_FIGHT = "Summon me · %s (in combat: no whisper)"
 
+	function P.confirmPickup(w, r)
+		local f = r.env.WuberRX3Pickup
+		if f and f:IsVisible() then
+			w:advance(1)
+			P.clickWords(r, "Confirm pickup", "WuberRequestButton")
+		end
+	end
+
 	-- the click on the words "Summon me" on that driver's page. first: done just before the click (a change
 	-- of the driver's that has not reached the rider yet)
 	function P.request(w, r, name, first)
@@ -230,19 +238,21 @@ return function(T)
 		w:advance(3)
 		if first then first() end
 		P.clickWords(r, P.REQUEST, "WuberRequestButton")
+		P.confirmPickup(w, r)
 		w:advance(0.3)
 		ok(r.W.ride and r.W.ride.driverKey == key(name), r.player.name .. ": the click asked " .. name)
 		return r.W.ride
 	end
 
-	-- the click on a place's page: whoever drives there, up to three one after another. first: as P.request's
+	-- the click on a place's page: whoever drives there, one named driver with RX3 pickup review. first: as P.request's
 	function P.requestPlace(w, r, place, first)
 		r.W.UI.Show("place", place)
 		w:advance(3)
 		if first then first() end
 		P.clickWords(r, "Summon me · up to %s", "WuberRequestButton")
+		P.confirmPickup(w, r)
 		w:advance(0.3)
-		ok(r.W.Booking.State().active and r.W.ride, r.player.name .. ": the click started a booking for " .. place)
+		ok((r.W.UI.Pickup or r.W.Booking.State().active) and r.W.ride, r.player.name .. ": the click started a booking for " .. place)
 		return r.W.ride
 	end
 

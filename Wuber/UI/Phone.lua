@@ -261,9 +261,7 @@ local function signalTip()
 	local helperTip = (W.ChannelNote and W.ChannelNote()) or SIGNAL_TIP[UI.SignalBars()] or SIGNAL_TIP[0] -- (2.8: off Wuber's channel)
 	local hs = helperStatus()
 	if hs == "none" then
-		helperTip = helperTip .. "\n" .. W.L["Wuber Helper: not installed."]
-		helperTip = helperTip .. "\n" .. W.L["It finds open drivers on every layer in seconds. Free for Windows."]
-		helperTip = helperTip .. "\n" .. W.L["Get it at wuber.io/helper"]
+		helperTip = helperTip .. "\n" .. W.L["No Helper app is required. Click to see how discovery works."]
 		return helperTip
 	elseif hs == "elsewhere" then
 		local why = elsewhereTip()
@@ -275,7 +273,7 @@ local function signalTip()
 		return helperTip
 	elseif hs == "stale" then
 		helperTip = helperTip .. "\n" .. W.L["Wuber Helper: installed, but not updating."]
-		helperTip = helperTip .. "\n" .. W.L["Make sure it is running (look for its icon by your clock), then type /reload."]
+		helperTip = helperTip .. "\n" .. W.L["No Helper app is required. Click to see how discovery works."]
 		return helperTip
 	elseif hs == "ok" then
 		helperTip = helperTip .. "\n" .. W.L["Wuber Helper: working. Drivers on every layer are found in seconds."]

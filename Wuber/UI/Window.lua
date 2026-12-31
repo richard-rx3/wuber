@@ -1401,6 +1401,7 @@ end
 
 -- The window is shut, by its button or by Escape. (r53 A) a driver's confirm page with no request sent is not kept: it reopens on Home.
 local function onShut()
+	if UI.Pickup then UI.Pickup.Close() end
 	if ui.manual == "confirm" then
 		local rv = rideView()
 		if not (rv and not ui.dismissed[rv.id]) then
@@ -1721,6 +1722,8 @@ local function createWindowShell()
 			ui.shutSaid = nil
 		end
 		if ui.coaching then CoachMod.stopCoachForNow() end
+		if UI.Pickup and not win:IsShown() then UI.Pickup.Close() end
+		if UI.RX3Welcome and UI.RX3Welcome.IsShown() and not win:IsShown() then UI.RX3Welcome.Close(true) end
 		if ui.settingsOpen and UI.CloseSettings then W.Safe("settings", UI.CloseSettings, true) end
 		ui.overOptions = nil -- (run 1, a) the next open is on the usual layer
 		local home = rawget(screens, "home")
@@ -2100,6 +2103,7 @@ function UI.Toggle(show, from)
 		UI.RefreshNow()
 		ui.shutSaid = nil
 		if W.FindLog then W.FindLog.Window(true) end
+		if UI.RX3Welcome then UI.RX3Welcome.OnOpen() end
 		W.After(0.5, function() UI.SyncSecure() end)
 	else
 		if not win:IsShown() then return end

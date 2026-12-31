@@ -889,6 +889,7 @@ end
 
 local function overlayTarget(which, sheetUp)
 	if sheetUp == true or (sheetUp == nil and modalSheetUp()) then return nil end
+	if UI.Pickup and UI.Pickup.IsShown() then return UI.Pickup.Target(which) end
 	local said = Slots.said[NAME[which] or which] == true
 	local target
 	if said then target = slotTarget(which) else target = oldTarget(which) end
@@ -1130,32 +1131,13 @@ local function refuse(why, sending, rec)
 	UI.Refresh(true)
 end
 
--- the request itself, for what was shown: the driver by her key, the place with the booking's limit, or a place on the house, that
--- driver first. -> the ride, or nil and why
-local function sendRequest(o, limit)
-	local ride, why
-	if o.others and bookingOn() then
-		ride, why = call(W.Booking.Start, o.others, nil, o.key)
-	elseif o.key then
-		ride, why = call(W.RequestRide, o.key, o.house and 0 or nil)
-	else
-		ride, why = call(W.Booking.Start, o.place, limit, nil, placeMaxCopper(o.place))
-	end
-	if ride then did("request") end
-	return ride, why
-end
-
--- Asks without the whisper: in a fight, and out of one when something lies over the button's edge.
+-- A covered edge or a fight must never send a silent request.
 local function askQuietly(rec)
-	if whisperOnly() then return UI.Toast(inCombat() and BLOCK_TEXT.combat or BLOCK_TEXT.under, "warn") end
-	local ok, why, _, limit = stillTrue(rec)
+	if inCombat() then return UI.Toast("Review the pickup after combat.", "warn") end
+	if not UI.Pickup or UI.Pickup.IsShown() then return end
+	local ok, why, d = stillTrue(rec)
 	if not ok then return refuse(why, false, rec) end
-	local ride
-	ride, why = sendRequest(rec.offer, limit)
-	if not ride then return refuse(why, true, rec) end
-	if inCombat() then UI.Toast(W.L["Request sent. No whisper in combat."], "info") end
-	ui.manual = "home"
-	UI.Refresh(true)
+	UI.Pickup.Review(rec.offer, d)
 end
 
 local function planner(which)
@@ -1536,40 +1518,52 @@ local function buildSecure()
 		return
 	end
 	secure.request = makeSecure("WuberRequestButton", "request", function(self, _, down)
-		self.armed, self.why = nil, nil
+		self.armed, self.why, self.review = nil, nil, nil
 		if down or inCombat() then return end
 		self:SetAttribute("macrotext", "")
 		if held(self.pill and Slots.recs[self.pill]) then
 			self.why = "held"
 			return
 		end
-		local rec, why, d, limit = goAhead(self)
+		local rec, why, d = goAhead(self)
 		if tooSoon("request") then rec, why = nil, "twice" elseif tooFresh(rec) then rec, why = nil, "late" end
 		if not rec then
 			self.why = why
 			return
 		end
 		local o = rec.offer
-		local macro
-		if o.key then
-			macro = requestMacro(d.key, d)
-			if not macro then return end
-		else
-			-- the place's plan, made once in this click: its first driver gets the whisper, the booking the same limit
-			local first = d.drivers[1]
-			macro = requestMacro(first.key, first.driver or first)
+		if not UI.Pickup then self.why = "off" return end
+		if not UI.Pickup.IsShown() then
+			self.review = { offer = o, data = d }
+			return
 		end
-		if macro then
-			self:SetAttribute("type", "macro")
-			self:SetAttribute("macrotext", macro)
-		end
-		self.armed = { name = "request", offer = o, was = rec.was, wasUntil = rec.wasUntil, limit = limit, agreed = rec.agreed, rec = rec }
+		if not o.key or not UI.Pickup.Approved(rec.button, d) then self.why = "late" return end
+		local macro = requestMacro(d.key, d)
+		if not macro then return end
+		self:SetAttribute("type", "macro")
+		self:SetAttribute("macrotext", macro)
+		self.armed = { name = "request", offer = o, was = rec.was, wasUntil = rec.wasUntil, agreed = rec.agreed, rec = rec }
 	end, function(self, armed)
+		if self.review then
+			local review = self.review
+			self.review = nil
+			return UI.Pickup.Review(review.offer, review.data)
+		end
+		if not armed and UI.Pickup and UI.Pickup.Target("request") then
+			if UI.Pickup.TooSoon() then return end
+			UI.Pickup.Close()
+			UI.Toast("Pickup changed or unavailable. Review it again.", "warn")
+			return UI.Refresh(true)
+		end
 		if armed then
-			local ok, why, _, limit = stillTrue(armed)
+			local ok, why = stillTrue(armed)
+			UI.Pickup.Close()
 			if not ok then return refuse(why, false, armed.rec) end
+			-- Never transfer consent to a fallback driver, even for place searches.
+			local o = armed.offer
 			local ride
-			ride, why = sendRequest(armed.offer, limit)
+			ride, why = call(W.RequestRide, o.key, o.house and 0 or o.price)
+			if ride then did("request") end
 			if not ride and why then UI.Toast(BLOCK_TEXT[why] or W.L["Couldn't send the request"], "warn") end
 			ui.manual = "home"
 			UI.Refresh(true)
@@ -1716,23 +1710,46 @@ local function buildSecure()
 	-- the Whisper pill of a heard seller (Heard in chat): "/w <name> WTB summon to <place>[ for <money>]", set only in the click itself
 	-- from W.Heard.Whisper (the sender, Wuber's own place and W.Money: nothing of the seller's text), emptied after; never in combat
 	secure.heard = makeSecure("WuberHeardButton", "heard", function(self, _, down)
-		self.armed, self.why = nil, nil
+		self.armed, self.why, self.review = nil, nil, nil
 		if down or inCombat() then return end
 		self:SetAttribute("macrotext", "")
 		local rec = mayGo(self)
 		if not rec then return end
+		if not UI.Pickup then return end
 		local key
-		if rec == true then key = call(UI.HeardBlock and UI.HeardBlock.Key) else key = rec.offer.key end
-		local line, to = nil, nil
+		if UI.Pickup.IsShown() then
+			key = UI.Pickup.HeardKey(self.pill)
+		elseif rec == true then
+			key = call(UI.HeardBlock and UI.HeardBlock.Key)
+		else
+			key = rec.offer.key
+		end
+		local line, to
 		if key and W.Heard then line, to = W.Heard.Whisper(key) end
 		if not (line and to) then return end
+		if not UI.Pickup.IsShown() then
+			self.review = { key = key, line = line, to = to }
+			return
+		end
 		local macro = checkMacro("/w " .. to .. " " .. line)
 		if not macro then return end
 		self:SetAttribute("type", "macro")
 		self:SetAttribute("macrotext", macro)
 		self.armed = key
 	end, function(self, armed)
+		if self.review then
+			local p = self.review
+			self.review = nil
+			return UI.Pickup.ReviewHeard(p.key, p.line, p.to)
+		end
+		if not armed and UI.Pickup and UI.Pickup.Target("heard") then
+			if UI.Pickup.TooSoon() then return end
+			UI.Pickup.Close()
+			UI.Toast("Seller or offer changed. Review it again.", "warn")
+			return UI.Refresh(true)
+		end
 		if armed then
+			UI.Pickup.Close()
 			if W.Heard then W.Heard.Whispered(armed) end
 		elseif self.why then
 			return refuse(self.why)

@@ -381,22 +381,10 @@ Mod.Acts = {
 		if ok and UI.state.screen == "confirm" then W.Mod("UI.Rider.Cards").ReadFirst("moved") end
 		return ok, why
 	end,
-	-- the same driver once more. The same ride at the fare it had, or less: that asks at once. Dearer now, another place, or a request that
-	-- goes by chat only: their page, as it is now, and Request there asks.
+	-- Even an unchanged fare needs a new, deliberate confirmation.
 	same = function(key)
 		local Cards = W.Mod("UI.Rider.Cards")
-		local d, rv = UI.Driver(key), rideView()
-		if d and rv and rv.driverKey == key and d.state ~= "paused" and not rv.raw.noAddon and not W.net.cantSend and samePlace(d.dest, rv.dest)
-			and (call(W.GuildRideWith, d) == true or (N(d.price) or math.huge) <= (N(rv.raw.fareToCome) or N(rv.price) or 0)) then -- (fareToCome: the most they had read)
-			local ride, why = call(W.RequestRide, key, call(W.GuildRideWith, d) == true and 0 or nil)
-			if ride then
-				ui.manual = "home"
-				UI.Refresh(true)
-				return true
-			end
-			UI.Toast(W.Mod("UI.Secure").BLOCK_TEXT[why or ""] or W.L["Can't request right now"], "warn")
-			return false, why
-		end
+		local d = UI.Driver(key)
 		if not (d and d.state == "paused") then UI.Dismiss(true) end
 		return Cards.Acts.open(d and Cards.Shown(nil, d) or { key = key })
 	end,

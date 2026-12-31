@@ -164,7 +164,7 @@ function UI.TripsHabits(raw)
 	local streak = N(raw.streakDays) or 0
 	out[2] = streak >= 2 and W.Lf("%s-day ride streak · ride tomorrow to keep it", streak) or nil
 	local spent = N(raw.spent) or 0
-	out[3] = spent > 0 and W.Lf("Spent %s on summons in all", money(spent)) or nil
+	out[3] = spent > 0 and W.Lf("Recorded fares total %s. This excludes tips. Check individual trips for payment details.", money(spent)) or nil
 	out[4] = UI.FlightSavedLine(raw)
 	return out
 end
@@ -178,7 +178,7 @@ function UI.TripsChips(raw)
 	local streak = N(raw.streakDays) or 0
 	out[2] = streak >= 2 and W.Lf("%s-day streak", streak) or nil
 	local spent = N(raw.spent) or 0
-	out[3] = spent > 0 and W.Lf("Spent %s", money(spent)) or nil
+	out[3] = spent > 0 and W.Lf("Fares %s", money(spent)) or nil
 	return out
 end
 
@@ -186,7 +186,7 @@ end
 local HABITS = W.LWords(function() return {
 	{ id = "driver", title = W.L["Your go-to driver"], value = function(raw) return W.ShowName(raw.favouriteDriver, "driver") end },
 	{ id = "streak", title = W.L["Ride streak"], value = function(raw) return W.Plural(raw.streakDays, "%s day", "%s days") end },
-	{ id = "spent", title = W.L["Spent on summons"], value = function(raw) return roundMoney(raw.spent) end },
+	{ id = "spent", title = W.L["Recorded fares"], value = function(raw) return roundMoney(raw.spent) end },
 } end)
 local function habitsInto(out, raw)
 	local list, said, tips = Mod.Items(out, "habits"), UI.TripsChips(raw), UI.TripsHabits(raw)
@@ -239,11 +239,40 @@ local function medalsInto(out)
 	shelf.tip = shelfTip
 end
 
+-- The right column remains the agreed fare. Show evidence beneath the destination
+-- and disclose the observed total (including tips) in the row's tooltip.
+local function receiptInto(it, t)
+	local fare, amount = N(t.price), N(t.observedGold)
+	it.price = t.guild and W.L["On the house"] or t.gift and W.L["Gift"] or fare and fare >= 0 and money(fare) or "—"
+	it.receipt, it.observedGold = nil, nil
+	if amount and amount > 0 and (t.receipt == "trade" or t.receipt == "estimate") then
+		it.receipt, it.observedGold = t.receipt, amount
+		local text = t.receipt == "trade" and W.L["Trade seen"] or W.L["Estimated"]
+		if fare and amount < fare then text = W.L["Partial"] .. " · " .. text end
+		it.sub = it.sub .. " · " .. text
+	elseif not t.guild and not t.gift and fare and fare > 0 then
+		it.receipt = t.receipt == "unconfirmed" and "unconfirmed" or "quote"
+		it.sub = it.sub .. " · " .. (it.receipt == "quote" and W.L["Fare only"] or W.L["Unconfirmed"])
+	end
+end
+
 local function tripTip(it)
 	local whoTip, when = it.driver and W.ShowName(it.driver, "driver", "as") or W.L["a driver"], day(it.at)
 	local partsTip = { when and W.Lf("With %s on %s.", whoTip, when) or W.Lf("With %s.", whoTip) }
 	if it.saved then partsTip[2] = W.Lf("Saved about %s of flying.", UI.Duration(it.saved)) end
 	if it.rated then partsTip[#partsTip + 1] = W.Plural(it.rated, "You gave %s star.", "You gave %s stars.") end -- (from before 3.0.0)
+	if it.receipt then
+		partsTip[#partsTip + 1] = "\n" .. W.Lf("Agreed fare %s.", it.price)
+		if it.receipt == "trade" then
+			partsTip[#partsTip + 1] = W.Lf("Observed in trade %s, including any tip.", money(it.observedGold))
+		elseif it.receipt == "estimate" then
+			partsTip[#partsTip + 1] = W.Lf("About %s from balance changes. Check with the driver before paying again.", money(it.observedGold))
+		elseif it.receipt == "unconfirmed" then
+			partsTip[#partsTip + 1] = W.L["Payment unconfirmed. Check with the driver before paying again."]
+		else
+			partsTip[#partsTip + 1] = W.L["No payment details were recorded for this ride."]
+		end
+	end
 	return table.concat(partsTip, " ")
 end
 -- the month a trip was in, as one number to compare, and its name
@@ -278,7 +307,7 @@ local function tripsInto(out, lifetime)
 	for id in pairs(taken) do taken[id] = nil end
 	for i = #rides, 1, -1 do -- the newest first
 		local t = rides[i]
-		if type(t) == "table" and not t.unpaid then -- (an unpaid end is no trip)
+		if type(t) == "table" and (not t.unpaid or t.receipt) then -- show unresolved receipts without counting them as paid rides
 			-- its own name for as long as it is kept: when it was, and which of that moment
 			local id = tostring(t.at) .. "/" .. tostring(t.dest)
 			taken[id] = (taken[id] or 0) + 1
@@ -291,7 +320,7 @@ local function tripsInto(out, lifetime)
 			local sub, when = W.Lf("with %s", it.who or W.L["a driver"]), day(it.at)
 			it.sub = when and sub .. " · " .. when or sub
 			it.month, it.monthName = monthOf(it.at)
-			it.price = t.guild and W.L["On the house"] or t.gift and W.L["Gift"] or money(N(t.price))
+			receiptInto(it, t)
 			it.stars = stars and stars >= 1 and math.floor(stars) or nil
 		end
 	end

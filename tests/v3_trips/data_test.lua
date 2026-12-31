@@ -147,11 +147,11 @@ test("v3 trips data: a habit shows once there is something to say", function()
 	eq(d.habits[2].title, "Ride streak")
 	eq(d.habits[2].tip, "4-day ride streak · ride tomorrow to keep it")
 	eq(d.habits[3].value, "6g 40s")
-	eq(d.habits[3].title, "Spent on summons")
-	eq(d.habits[3].tip, "Spent 6g 40s on summons in all")
+	eq(d.habits[3].title, "Recorded fares")
+	eq(d.habits[3].tip, "Recorded fares total 6g 40s. This excludes tips. Check individual trips for payment details.")
 	stats.spent = 123450
 	eq(Mod.Data(nil, d).habits[3].value, "12g 35s", "a round sum on the page")
-	eq(d.habits[3].tip, "Spent 12g 34s 50c on summons in all", "to the copper in the tooltip")
+	eq(d.habits[3].tip, "Recorded fares total 12g 34s 50c. This excludes tips. Check individual trips for payment details.", "to the copper in the tooltip")
 	stats.streakDays = 0
 	eq(ids(Mod.Data(nil, d).habits), "driver spent")
 	T.clean(w)
@@ -187,18 +187,18 @@ test("v3 trips data: the trips, the newest first; an unpaid end is none; guild r
 	eq(d.empty, nil)
 	local odd, gift, guild, plain = d.trips[1], d.trips[2], d.trips[3], d.trips[4]
 	eq(odd.title, "Somewhere")
-	eq(odd.sub, "with a driver", "no date, no time saved")
+	eq(odd.sub, "with a driver · Fare only", "no date, no time saved")
 	eq(odd.price, "123g 45s 67c", "exact")
 	eq(odd.stars, nil, "not rated: no stars")
 	eq(odd.tipTitle, "To ?")
-	eq(odd.tip(), "With a driver.")
+	eq(odd.tip(), "With a driver. \nAgreed fare 123g 45s 67c. No payment details were recorded for this ride.")
 	eq(gift.price, "Gift")
 	eq(guild.price, "On the house")
 	eq(guild.stars, 1)
 	has(guild.tip(), "You gave 1 star.")
 	ok(not guild.tip():find("Saved about", 1, true), "nothing saved, nothing said")
 	eq(plain.title, "Undercity")
-	eq(plain.sub, "with Mia · 5 Nov", "one short line: what it saved is in the tooltip")
+	eq(plain.sub, "with Mia · 5 Nov · Fare only", "one short line: what it saved is in the tooltip")
 	eq(plain.who, "Mia")
 	eq(odd.who, nil)
 	eq(plain.price, "50s")
@@ -237,7 +237,7 @@ test("v3 trips data: a month's name stands over its trips once they are of more 
 	for _, at in ipairs({ on(9, 30), on(10, 1), on(10, 2), on(11, 3) }) do trip(r, W, 0, { at = at }) end
 	d = Mod.Data(nil, d)
 	local said = {}
-	for i, it in ipairs(d.lines) do said[i] = it.head or it.sub:match("· (.+)$") .. (it.first and "*" or "") end
+	for i, it in ipairs(d.lines) do said[i] = it.head or it.sub:match("· (.+) · Fare only$") .. (it.first and "*" or "") end
 	eq(table.concat(said, ", "), "November, 3 Nov*, October, 2 Oct*, 1 Oct, September, 30 Sep*")
 	eq(#d.trips, 4, "a heading is no trip")
 	T.clean(w)

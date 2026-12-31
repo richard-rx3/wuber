@@ -88,7 +88,11 @@ T.test("RX3 replaced destination disarms an old click",function()
     w:advance(3)
     T.eq(offer().slot.lands,uc[5],"new landing available after refresh")
     click()
-    T.eq(W.ride and W.ride.dest,uc[5],"second click books the new landing")
+    T.eq(W.ride,nil,"no request before confirming the new landing")
+    w:advance(1)
+    r:clickOn(r.env.WuberRX3Pickup.live)
+    w:advance(0.3)
+    T.eq(W.ride and W.ride.dest,uc[5],"confirmation books the new landing")
     T.clean(w)
 end)
 
@@ -96,7 +100,7 @@ end)
 -- payment strip keeps the landing visible even when the header scrolls away.
 for _,p in ipairs({
     {30000,nil,"Exact","Undercity","3g"},
-    {30000,10000,"Exact first · may retry nearby","Undercity","up to 3g"},
+    {30000,10000,"Exact","Undercity","up to 3g"},
     {120000,10000,"Nearby entrance","Ruins of Lordaeron","1g"},
 }) do
     T.test("RX3 pinned landing / "..p[3],function()

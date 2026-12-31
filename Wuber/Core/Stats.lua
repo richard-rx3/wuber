@@ -2,7 +2,7 @@
 -- Purpose: trips, lifetime totals, W.Stats, rider tiers and milestones (data only).
 -- API: W.DayInfo, W.PlaceKey, W.RebuildTotals, W.AddTrip, W.Stats, W.TIERS, W.Tier, W.TierName,
 --   W.TierProgress, W.RiderLabel, W.RANKS, W.RankOf, W.TOP_RANK_RUNG, W.IsTopRank, W.MILESTONES, W.ListMedals, W.MilestoneInfo, W.CheckMilestones,
---   W.PlaceFamily, W.AddClick, W.ClickTotal, W.RodeWith
+--   W.PlaceFamily, W.AddClick, W.ClickTotal, W.RodeWith, W.RX3Privacy
 -- Internals: (none)
 -- Uses: (none)
 -- Later: (none)
@@ -13,6 +13,11 @@
 --
 local _, W = ...
 local Mod = W.Module("Core.Stats", {})
+
+-- Common short disclosure for first launch and Help. No character data or network reads.
+function W.RX3Privacy()
+	return W.L["WoW saves trips and settings locally. Other players can see your requests or listings. No Helper app is required."]
+end
 
 ---------------------------------------------------------------------------
 -- Trips, lifetime totals, stats, rider levels and milestones (data only; UI draws them)

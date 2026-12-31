@@ -137,7 +137,7 @@ test("ui.bug: W.Fire's repeats only count (no new entry)", function()
 	T.clean(w)
 end)
 
-test("ui.bug: /wuber bug opens it, the box holds the report, it says where to paste it, nothing is sent", function()
+test("ui.bug: /wuber bug opens it, the box holds the report, the copy is for private review and nothing is sent", function()
 	local w = T.newWorld()
 	local r = T.rider(w)
 	T.settle(w)
@@ -148,8 +148,8 @@ test("ui.bug: /wuber bug opens it, the box holds the report, it says where to pa
 	w:advance(3) -- the sheet rises before the player can reach its buttons
 	local f = UI.Bug.frame
 	ok(f and H.visible(f), "the window shows")
-	ok(#r:findText("2. Paste it at " .. UI.Bug.PAGE, true, true) > 0, "it says where to paste it")
-	eq(UI.Bug.PAGE, "wuber.io/bug", "the one place")
+	ok(#r:findText("2. Review privately before sharing.", true, true) > 0, "review before sharing")
+	eq(UI.Bug.PAGE, "", "no legacy upload address")
 	ok(#r:findText("iscord", true, true) == 0, "and no other")
 	ok(has(f.copy:Text(), "Wuber " .. W.VERSION), "the copy box holds the report")
 	ok(f.copy.edit:HasFocus(), "the copy box has the focus (Ctrl+C)")
@@ -245,13 +245,13 @@ test("ui.bug: #952 Bug and Improve sheets draw strictly above driver status stri
 	ok(UI.Bug.ImproveShown(), "Improve Wuber is shown")
 	assertAboveAll(UI.Bug.frame, "Improve Wuber")
 
-	ok(UI.Bug.OpenFeedback(), "Send feedback opens on Drive tab")
+	eq(UI.Bug.OpenFeedback(), false, "the retired Helper sheet does not open on Drive tab")
 	w:advance(2)
-	ok(UI.Bug.FeedbackShown(), "Send feedback is shown")
-	assertAboveAll(UI.Bug.feedbackFrame, "Send feedback")
+	ok(not UI.Bug.FeedbackShown(), "the disabled feedback sheet remains closed")
+	assertAboveAll(UI.Bug.frame, "Offline report after disabled feedback")
 
 	-- Guard (other side of the check): when the Drive button is not docked, the sheet drops back to DIALOG (under FULLSCREEN_DIALOG)
-	UI.Bug.CloseFeedback(true)
+	UI.Bug.Close(true)
 	UI.SelectTab("Ride")
 	w:advance(2)
 	ok(not W.Drive.Button.Docked(), "control: Drive button is not docked on Ride tab")

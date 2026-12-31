@@ -109,6 +109,8 @@ UI\Moments.lua
 UI\Gift.lua
 UI\Coach.lua
 UI\QuickSetup.lua
+UI\Welcome.lua
+UI\Pickup.lua
 UI\TipTexts.lua
 UI\Phone.lua
 UI\Fold.lua

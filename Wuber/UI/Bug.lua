@@ -1,8 +1,8 @@
 -- Module: UI.Bug
 -- Purpose: "Bug report", the one way to a report (3.0.0): the first row of Settings, and the typed commands that made one before. One sheet over
---   the window (T.Sheet; the window opens first when it is closed): press Ctrl+C, paste it at Bug.PAGE; the text stands ready and selected (an
---   addon cannot fill the clipboard by itself). Nothing is ever sent from here. And "Send feedback" (Help): a few words the Wuber Helper takes along.
---   And the claim of a Pioneer Driver place (the Drive page): the same sheet with the claim's text (DR.ClaimText) and "Done".
+--   the window (T.Sheet; the window opens first when it is closed): press Ctrl+C for a local copy; the text stands ready and selected (an
+--   addon cannot fill the clipboard by itself). Nothing is ever sent from here. RX3 does not queue feedback for the external Helper.
+--   The retired Pioneer claim and Helper feedback entry points stay closed.
 -- API: UI.Bug, UI.Bug.Open, UI.Bug.Close, UI.Bug.Shown, UI.Bug.Report, UI.Bug.OpenClaim, UI.Bug.CloseClaim, UI.Bug.ClaimShown, UI.Bug.PAGE, UI.Bug.CLAIM_PAGE, UI.Bug.NetReport, UI.Bug.MakeNameScrubber, UI.Bug.ScrubNames, UI.Bug.OpenImprove, UI.Bug.CloseImprove, UI.Bug.ImproveShown, UI.Bug.OpenNetReport, UI.Bug.CloseNetReport, UI.Bug.NetReportShown, UI.Bug.OpenFeedback, UI.Bug.CloseFeedback, UI.Bug.FeedbackShown
 -- Internals: Mod.Data, Mod.Acts
 -- Uses: UI.Kit
@@ -28,9 +28,9 @@ local UI = W.UI
 local Bug = {}
 UI.Bug = Bug
 
--- Where a report goes, each in one place: another address needs no new translation.
-Bug.PAGE = "wuber.io/bug"
-Bug.CLAIM_PAGE = "wuber.io/pioneer"
+-- Legacy API fields remain available. Reports are for local review only.
+Bug.PAGE = ""
+Bug.CLAIM_PAGE = ""
 
 -- Names leave a text by the engine's rule (W.NameScrubber, Core.Words); these two names of it stay for whoever uses them.
 function Bug.MakeNameScrubber(extra, extraSet) return W.NameScrubber(extra, extraSet) end
@@ -48,45 +48,11 @@ function Bug.NetReport()
 end
 
 ---------------------------------------------------------------------------
--- Send feedback (2.6.4, 09a): saved locally to WuberDB.feedback for Wuber Helper
+-- Retain the original retention limit for existing feedback. Never add to this queue.
 ---------------------------------------------------------------------------
 
 local FEEDBACK_MAX = 500
-local FEEDBACK_KEEP = 5
 local FEEDBACK_TTL = 30 * 86400
-
-local function trimUtf8(s, maxChars)
-	if #s <= maxChars then return s end
-	local count, i, n = 0, 1, #s
-	while i <= n do
-		local b = s:byte(i)
-		if b < 128 or b >= 192 then
-			count = count + 1
-			if count > maxChars then return s:sub(1, i - 1) end
-		end
-		i = i + 1
-	end
-	return s
-end
-
-local function trimmed(raw)
-	if type(raw) ~= "string" then return "" end
-	return (raw:gsub("^%s+", ""):gsub("%s+$", ""))
-end
-
-local function saveFeedback(raw)
-	local text = trimmed(raw)
-	if text == "" then return false end
-	text = trimUtf8(text, FEEDBACK_MAX)
-	local now = type(time) == "function" and time() or 0
-	local id = string.format("%d-%06d", now, math.random(100000, 999999))
-	if type(WuberDB) ~= "table" then WuberDB = {} end
-	if type(WuberDB.feedback) ~= "table" then WuberDB.feedback = {} end
-	local list = WuberDB.feedback
-	while #list >= FEEDBACK_KEEP do table.remove(list, 1) end
-	list[#list + 1] = { id = id, at = now, ver = W.VERSION, text = text }
-	return true
-end
 
 local function pruneFeedback()
 	local db = type(WuberDB) == "table" and WuberDB or nil
@@ -142,31 +108,26 @@ local SAY = {}
 function SAY.bug(out, arg)
 	out.title = W.L["Bug report"]
 	out.step1 = onMac() and W.L["1. Press Cmd+C"] or W.L["1. Press Ctrl+C"]
-	out.step2 = W.Lf("2. Paste it at %s", Bug.PAGE)
+	out.step2 = W.L["2. Review privately before sharing."]
 	out.copied, out.report = arg.copied == true, arg.report
 end
 
 function SAY.claim(out, arg)
 	out.title = W.L["Pioneer Driver"]
 	out.step1 = onMac() and W.L["1. Press Cmd+C"] or W.L["1. Press Ctrl+C"]
-	out.step2 = W.Lf("2. Paste it at %s", Bug.CLAIM_PAGE)
+	out.step2 = W.L["2. Keep this copy for yourself."]
 	out.copied, out.report = arg.copied == true, arg.report
 	out.main = out.main or {}
 	out.main.label, out.main.act = W.L["Done"], "claimed"
-	out.main.tip = W.L["Press this once you have pasted it there. The Claim button goes away."]
+	out.main.tip = W.L["Dismiss this old claim. Nothing will be sent."]
 end
 
-function SAY.feedback(out, arg)
-	out.title = W.L["Send feedback"]
-	out.ask, out.askTitle = W.L["What would make Wuber better?"], W.L["Send feedback"]
-	out.askTip = W.L["Send an idea or feedback from inside the game. The Wuber Helper delivers it."]
-	out.under = W.L["The Wuber Helper sends it after you log out or /reload. Only your words and your Wuber version are sent."]
-	out.sent = arg.sent and W.L["Sent next time the Wuber Helper runs."] or nil
-	out.main = out.main or {}
-	out.main.label = W.L["Send"]
-	out.main.tip = W.L["Send an idea or feedback from inside the game. The Wuber Helper delivers it."]
-	out.main.act, out.main.arg = "send", arg.note
-	out.main.off = trimmed(arg.note) == "" and W.L["Type something first."] or nil
+function SAY.feedback(out)
+	out.title = W.L["Feedback"]
+	out.ask, out.askTitle = out.title, out.title
+	out.under = W.L["Feedback delivery is unavailable in RX3."]
+	out.askTip = out.under
+	out.main = { label = W.L["Send"], tip = out.under, act = "send", off = out.under }
 end
 
 -- Mod.Data({ mode =, report =, copied =, note =, sent = }, out) -> out. mode "bug": title, step1, step2 (the lines), copied (a tick at the first),
@@ -185,14 +146,10 @@ end
 
 local function claimText() return W.Drive.ClaimText() end
 local kept = 0 -- how many were kept since login: the sheet that sees another number clears its box
--- send(text): keeps the words for the Wuber Helper; false, "empty" when there are none.
+-- Legacy entry points stay callable but never collect text.
 Mod.Acts = {
-	send = function(text)
-		if not saveFeedback(text) then return false, "empty" end
-		kept = kept + 1
-		return true
-	end,
-	-- the player has pasted the claim: its button on the Drive page goes, and the sheet
+	send = function() return false, "unavailable" end,
+	-- Dismissing an old local claim hides its button.
 	claimed = function()
 		local ok, why = W.Drive.ClaimMade()
 		Bug.CloseClaim()
@@ -587,8 +544,8 @@ function Mod.letGo()
 end
 
 function Bug.Open() return open("bug") end
-function Bug.OpenFeedback() return open("feedback") end
-function Bug.OpenClaim() return open("claim") end
+function Bug.OpenFeedback() return false, "unavailable" end
+function Bug.OpenClaim() return false, "unavailable" end
 
 function Bug.Shown() return isUp(Bug.frame) end
 function Bug.FeedbackShown() return isUp(Bug.feedbackFrame) end

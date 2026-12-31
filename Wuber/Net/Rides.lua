@@ -71,7 +71,7 @@ function W.RideActive()
 	return W.ride ~= nil and not ENDED[W.ride.state]
 end
 
-local SAVED = { "id", "driver", "addr", "driverKey", "service", "dest", "price", "state", "stage",
+local SAVED = { "id", "driver", "addr", "driverKey", "service", "dest", "price", "state", "stage", "receipt",
 	"eta", "rated", "stars", "paid", "from", "reason", "summonAccepted", "inviter",
 	"destWire", "destOk", "saved", "savedHow", "fromZone", "position", "line", "tier", "rides",
 	"origGroup", "mates", "mateGap", "wasGrouped", "waitingOut", "autoAccepted", "payClicked", "noAddon",
@@ -96,6 +96,21 @@ local function fireRide(r)
 	W.Fire("RIDE", r)
 end
 
+-- RX3 4.2.6. The quote stays in price. Never save a balance or a list of trade partners
+-- in the receipt. An accepted ride, driver message or manual ending cannot attest to a payment.
+local function receipt(r, trip)
+	if not trip then return end
+	local amount = num(r.paidSoFar) or 0
+	trip.observedGold = amount > 0 and amount or nil
+	if amount > 0 then
+		trip.receipt = r.receipt == "trade" and "trade" or "estimate"
+	elseif not r.gifted and not r.guildRide and (num(r.price) or 0) > 0 then
+		trip.receipt = "unconfirmed"
+	else
+		trip.receipt = nil
+	end
+end
+
 -- The finished ride into the trip history (W.AddTrip), then the milestones (one
 -- "MILESTONE" event at most).
 local function saveTrip(r)
@@ -109,6 +124,7 @@ local function saveTrip(r)
 		baller = r.ballerPaid and true or nil, -- (2.8.1) BALLER MODE ride (2.8.2: the tip paid, in the fare's trade or a second one)
 		guild = r.guildRide or nil, -- (2.8.2) a guild ride on the house
 		savedHow = r.saved and (r.savedHow == "own" or r.savedHow == "shared") and r.savedHow or nil } -- (2.3.0: none = about)
+	receipt(r, r.trip)
 	W.AddTrip(r.trip)
 	W.Safe("milestones", W.CheckMilestones)
 end
@@ -1127,6 +1143,7 @@ local function heardGift(key, id, note)
 	end
 	if trip then
 		trip.price, trip.gift, trip.guild = 0, true, r.guildRide
+		receipt(r, trip)
 		if W.CountLateTrip(trip) then W.Safe("milestones", W.CheckMilestones) end -- (3.0.0: it was kept as unpaid)
 	end
 	if tradeShown() then
@@ -2686,6 +2703,7 @@ local function handedBack(r, m, fare)
 	r.handed = nil
 	if had <= 0 or ENDED[r.state] or (RANK[r.state] or 0) >= RANK.arrived then return false end
 	r.paidSoFar = math.max(0, had - back)
+	if r.paidSoFar == 0 then r.receipt = nil end
 	if r.paidSoFar >= fare then r.paid = r.paidSoFar else r.paid, r.paidAt = nil, nil end
 	W.Log("mypay.back", r.paid and "the-fare-stays-paid" or "the-fare-is-open-again", r.driverKey, back)
 	goldDone(r, m)
@@ -2721,7 +2739,14 @@ local function countPaid(r)
 	local put = not r.nextTrade and Mod.trade and Mod.trade.r == r and Mod.trade.put or spent
 	W.Fire("RIDE_GOLD", r, math.min(spent, put), Mod.goldTo)
 	Mod.goldTo = nil
+	-- A final amount from this trade must agree with the purse, including any change.
+	-- A previous purse-only instalment cannot be upgraded by a later trade or reload.
+	local t = Mod.trade
+	local observed = t and t.r == r and t.ours and not r.nextTrade and t.mine and t.mine - (t.got or 0) == spent
+	local prior = (r.paidSoFar or 0) == 0 or r.receipt == "trade"
+	r.receipt = observed and prior and "trade" or "estimate"
 	r.paidSoFar = (r.paidSoFar or 0) + spent
+	if r.state == "done" then receipt(r, tripOf(r)) end
 	goldDone(r, m)
 	if r.paidSoFar >= fare then
 		local late = lateFare(r) -- (3.0.0) the ride was over and not paid: now it is, and its trip counts

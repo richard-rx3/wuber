@@ -162,6 +162,8 @@ Top-level app shell, handset frame, fold/unfold layout, toasts, secure rider but
 - `Wuber/UI/Moments.lua` (`UI.Moments`): what the player earned (a milestone, a level, a title), said in one small line at the top of the open window, one at a time (`UI.Celebrate`, `UI.ShowNextPop`), and the rank card (`UI.RankCard`).
 - `Wuber/UI/Gift.lua` (`UI.Gift`): the rider's surprise when the driver gives the ride away (three takes, `Mod.TAKE` picks one; a small one while the window is shut), when it may play, and what the ride saved (`Mod.Saved`). Its pictures: `python tools/make_gift_media.py`.
 - `Wuber/UI/Coach.lua` (`UI.Coach`): first-open coach marks (`UI.COACH`, `UI.CoachStep`, `UI.ReplayCoach`, `UI.EndCoach`).
+- `Wuber/UI/Pickup.lua` (`UI.Pickup`) holds a single unsent pickup for review. A new click confirms the exact driver. Practice stays local.
+- `Wuber/UI/Welcome.lua` (`UI.Welcome`) provides one-time sizing, colours, map pins, driver chat preferences and a guided ride walkthrough.
 - `Wuber/UI/QuickSetup.lua` (`UI.QuickSetup`): "Choose your look" in a few short steps (`UI.QuickSetup`): the look, the theme, a living skin, and how much moves.
 - `Wuber/UI/TipTexts.lua` (`UI.TipTexts`): the tips' texts and their "Show me" screen/target definitions (`TipTextsMod.list`, `Show`, `Target`).
 - `Wuber/UI/Phone.lua` (`UI.Phone`): splash screen, handset bezel, status bar (`UI.SignalBars`, `UI.UpdateStatusBar`), and the top live-ride pill.

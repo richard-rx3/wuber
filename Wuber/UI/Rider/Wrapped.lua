@@ -224,7 +224,7 @@ Mod.Acts = {
 -- The page people take a picture of. All of the glass is the story's (Trips steps out of sight under it): Wuber's name at the top, a
 -- portal with a medal in it, one large number and the words that belong to it, everything in the middle. UI.Weekly's card is made of the
 -- same pieces: Mod.Brand, Mod.Emblem, Mod.Number, Mod.Words and Mod.Facts.
-local SITE = "wuber.io"
+local SITE = "RX3 Test"
 local BRAND = { crest = 26, wordW = 60, wordH = 15, gap = 7, site = 10 }
 -- the portal: its size, from least to most in steps; the medal in it and the crest, as parts of that size; the medal's glyph
 local RING = { least = 72, most = 220, step = 4, medal = 0.44, crest = 0.56, glyph = 0.5 }

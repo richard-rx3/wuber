@@ -308,17 +308,17 @@ function Views.driver(arg, out)
 		label = why == "purse" and needWords(W.DriverList.Lacks(d) or price) or BLOCK_TEXT[why] or W.L["Can't request"]
 		if why == "group" then out.stop = grouped() end
 	elseif inCombat() then
-		label = W.Lf("Summon me · %s (in combat: no whisper)", fare)
+		label = "Review after combat"
 	elseif d.state == "busy" then
 		label = W.Lf("Summon me · %s (busy)", fare)
 	end
 	local ask = why == "purse" and needTip() or UI.HelpingTip(key)
 	if not ask and inCombat() then
-		ask = W.L["Sends your request now. The chat whisper can't be sent in combat; the driver still gets it."]
+		ask = "Wait until combat ends to review this pickup."
 	elseif not ask then
 		local _, whisper = requestMacro(d.key, d)
-		ask = W.L["Whispers the driver and sends your request. You pay after you arrive."]
-			.. (whisper and "\n\n" .. W.Lf("Whispers: \"%s\"", whisper) or "")
+		ask = "Check the driver, landing and price first. Only Confirm pickup asks for a summon."
+			.. (whisper and "\n\n" .. W.Lf("After confirmation: \"%s\"", whisper) or "")
 	end
 	out.ask = askButton(label, why and label, ask)
 	if blocked then out.ask = allOffer() end
@@ -388,27 +388,22 @@ end
 local function houseTo(hi) return W.Lf("Free, or up to %s", money(hi)) end
 local function houseSlot(d, place) return { key = d.key, price = d.price, place = d.dest, house = true, others = place } end
 
--- RX3 4.2.3: only the first stop is promised at click time. Name possible
--- entrance retries without changing the booking, sort order or fare cap.
--- Short phrases fit beside the existing fare strip, including on Home.
+-- A pickup now confirms only the driver and landing reviewed by the rider.
 local LANDING = {
-	enUS = { "Exact", "Nearby entrance", "Exact first · may retry nearby" },
-	deDE = { "Direktes Ziel", "Eingang in der Nähe", "Erst am Ziel · ggf. in der Nähe" },
-	frFR = { "Lieu exact", "Entrée proche", "Lieu exact puis à proximité si besoin" },
-	esES = { "Destino exacto", "Entrada cercana", "Primero aquí · si falla, cerca" },
-	ptBR = { "Local exato", "Entrada próxima", "Local exato · se falhar, por perto" },
-	ruRU = { "Точно в цель", "Вход поблизости", "Сначала здесь · запасной вариант рядом" },
-	koKR = { "정확한 목적지", "근처 입구", "목적지 우선 · 실패 시 근처로 재시도" },
-	zhCN = { "指定地点", "附近入口", "优先指定地点，失败时可改选附近入口" },
-	zhTW = { "指定地點", "附近入口", "優先指定地點，失敗時可改選附近入口" },
+	enUS = { "Exact", "Nearby entrance" },
+	deDE = { "Direktes Ziel", "Eingang in der Nähe" },
+	frFR = { "Lieu exact", "Entrée proche" },
+	esES = { "Destino exacto", "Entrada cercana" },
+	ptBR = { "Local exato", "Entrada próxima" },
+	ruRU = { "Точно в цель", "Вход поблизости" },
+	koKR = { "정확한 목적지", "근처 입구" },
+	zhCN = { "指定地点", "附近入口" },
+	zhTW = { "指定地點", "附近入口" },
 }
 local function landingHint(plan, place, lands)
 	local code = W.Locale.Code()
 	local words = LANDING[code == "esMX" and "esES" or code] or LANDING.enUS
 	if W.AtEntrance(lands, place) then return words[2] end
-	for i, e in ipairs(plan and plan.drivers or {}) do
-		if i > 1 and e.driver and W.AtEntrance(e.driver.dest, place) then return words[3] end
-	end
 	return words[1]
 end
 
@@ -477,8 +472,8 @@ function Views.place(arg, out)
 			out.pay.text = out.goes .. "\n" .. landingHint(plan, place, lands)
 		end
 	end
-	out.ask = none and watchOffer(place) or askButton(words, why and words, why == "purse" and needTip() or inCombat() and W.L["Sends your request now. The chat whisper can't be sent in combat; the driver still gets it."]
-		or W.L["Whispers the driver and sends your request. You pay after you arrive."])
+	out.ask = none and watchOffer(place) or askButton(words, why and words, why == "purse" and needTip() or inCombat() and "Wait until combat ends to review this pickup."
+		or "Check the driver, landing and price first. Only Confirm pickup asks for a summon.")
 end
 
 -- where the ride goes that is being asked for (the side pane beside Finding); nil: the player is there
@@ -690,7 +685,7 @@ function Views.where(arg, out)
 	out.pay = { not why and landingHint(plan, place, lands) or W.L["Wuber picks the best open driver."],
 		free and W.L["On the house (guild): nothing to pay, no trade."] or W.Lf("Pay %s when you land", price) }
 	out.ask = { label = W.L["Summon me"], foot = W.Lf("to %s · %s", W.PlaceLabel(lands), both and houseTo(hi) or price), tipTitle = W.L["Summon me"],
-		tip = W.L["Whispers the driver and sends your request. You pay after you arrive."] }
+		tip = "Check the driver, landing and price first. Only Confirm pickup asks for a summon." }
 	if why then
 		out.why, out.ask.off = why, BLOCK_TEXT[why] or W.L["Can't request"]
 		if why == "group" then -- (3.0.0) the big button is the one that helps
@@ -919,7 +914,8 @@ local function raidCancel()
 	UI.Refresh(true)
 	return true
 end
-local function raidAsk()
+local approved = {}
+local function raidAsk(token)
 	local info, on = raidQueued()
 	if on then
 		-- (Home's "Cancel request" runs this act too, until it offers raidCancel. It is that button only when the page has said for a
@@ -928,6 +924,10 @@ local function raidAsk()
 		return false, "early"
 	end
 	if raid.askedAt and now() - raid.askedAt < AGAIN then return false, "early" end
+	if info and token ~= approved then
+		if not UI.Pickup then return false, "off" end
+		return UI.Pickup.ReviewRaid(info, function() return raidAsk(approved) end)
+	end
 	local ok, why
 	if info then ok, why = call(W.Drive.RaidAsk) end
 	if not ok then

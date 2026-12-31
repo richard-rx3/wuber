@@ -29,7 +29,7 @@ local function finish(w)
 end
 
 for _, class in ipairs({ "WARRIOR", "MAGE", "WARLOCK" }) do
-	test("first open: a new account, " .. class .. ": Ride home a few seconds after the login, nothing on top, Escape closes it; never again", function()
+	test("first open: a new account, " .. class .. ": Ride home a few seconds after the login, size card, Escape closes it; never again", function()
 		local done = up.begin()
 		local w = T.newWorld()
 		local c = login(w, nil, nil, class)
@@ -45,7 +45,7 @@ for _, class in ipairs({ "WARRIOR", "MAGE", "WARLOCK" }) do
 		ok(not UI.QuickSetup.IsShown(), "no look to choose")
 		eq(UI.OtherCardUp(), nil, "no card")
 		seen.advance(w, 30)
-		eq(seen.new(), "WuberFrame", "the window and nothing else")
+		eq(seen.new(), "WuberFrame, WuberRX3Welcome", "phone and only the first-run sizing card")
 		c:pressEscape()
 		w:advance(1)
 		eq(UI.IsShown(), false, "Escape closes it")

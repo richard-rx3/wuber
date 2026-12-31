@@ -364,7 +364,7 @@ end
 local function windowReady()
 	local win = ui.win
 	if not (win and win:IsShown()) then return false end
-	return not (ui.splashing or ui.coaching or ui.settingsOpen)
+	return not (ui.splashing or ui.coaching or ui.welcoming or ui.settingsOpen)
 end
 
 -- where the card can show: the window open on Home in the Ride tab, nothing on top
