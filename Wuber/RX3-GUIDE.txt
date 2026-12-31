@@ -1,4 +1,4 @@
-WUBER RX3    /    4.5.3 PRIVATE TEST    /    WoW Forever 16001
+WUBER RX3    /    4.6.0 PRIVATE TEST    /    WoW Forever 16001
 Independent community fork by RX3 Labs. Original addon by Anita Lift.
 31 December 2026. Policy feedback requested. No Blizzard endorsement.
 Start with US Normal (PvE) testers only. Keep public distribution on hold.
@@ -17,10 +17,48 @@ FIRST RUN
 /wuber opens the 4.2.6-style phone. Select a destination, then tap the
 gold Summon me button for an eight-second local simulation with Ember.
 No messages, invites or gold. Use Somewhere else to search 139 places.
-See all drivers lets you try Mist (decline), Cinder (timeout) and Ash
+Simulated list lets you try Mist (decline), Cinder (timeout) and Ash
 (busy). Test together gives you a plan you can copy manually to Discord.
 Use the fold button for a route preview and the gear for Theme Studio.
 Reset look restores Classic. The RX3 neon look is still available.
+
+LIVE DRIVER SEARCH   /   US NORMAL (PVE)
+
+Use willing testers in the same faction and realm. Start without a party.
+Live discovery uses Wuber RX3 4.6.0 on both sides. No code or Discord needed.
+For a quick test, choose Ratchet or replace it with your actual pickup.
+
+1. Warlock opens Drive > Drive live, or types /wuber duty Ratchet.
+   Rider opens Find live drivers, or types /wuber network Ratchet.
+2. Both select Join. If necessary use /join WuberRX3PvE yourself. Wait for
+   the shared channel to show as joined. Others can see your membership.
+   Anyone in the channel can read the searcher's name and destination.
+   Joining alone never starts a search. The channel has no access controls.
+3. Driver sets riders ahead (0 to 9) and minutes per summon (1 to 10).
+   Check your pickup, Ritual and two willing helpers in position. Only
+   confirm when ready, then press Go online. Keep the inbox open. The
+   phone checks your class, life, combat, area and Soul Shards. It checks
+   the spellbook and AFK state where available. It never scans helpers.
+4. Rider chooses Find drivers. Ready drivers for this exact destination
+   reply with add-on data including queue and pace. Allow 10 seconds.
+   Two riders ahead at three minutes each means roughly nine minutes
+   including you. Results are snapshots. They expire 45 seconds after
+   the search. Search again after 12 seconds for updated estimates.
+5. Verify the character. Tap Request once or use Draft mode. The driver
+   can click Accept, press Escape to discard, then Accept and Enter to
+   send. Check both chat windows. Replied requires a matching outgoing
+   whisper. The driver controls invites and summons manually.
+6. Driver uses Edit wait to adjust the queue for future searches. Saving
+   keeps the inbox. There is no automatic queue or reservation. Busy,
+   Away or DND pauses new responses and clears the inbox. A failed check,
+   loss of channel, area change or a 15-minute timeout ends the shift.
+7. Choose Stop or Stop live. Type /leave WuberRX3PvE to leave the channel.
+   Closing Wuber stops all discovery. Channel membership is separate.
+
+The test channel can be restricted by WoW. A missing response can mean
+no driver, a mismatched route or version, or a blocked message. Do not
+repeatedly request or post to public chat. Use the separate direct whisper
+test below if needed. Practice can be used solo with no messages.
 
 WATCH A BOOKING
 
@@ -49,7 +87,7 @@ and Back in Practice. The portal transition is skipped with motion off.
 Restart returns to the landing choices. Leave practice returns home.
 Escape, a real summon or combat closes Practice.
 
-PRIVATE TEST WITH TWO PLAYERS
+SEPARATE TWO-PLAYER WHISPER TEST
 
 Use two consenting players who can whisper each other. No party, booking
 codes, gold or Discord account is needed. No public chat is required.
@@ -76,7 +114,7 @@ real whispers. They do not place a reservation or confirm a summon.
    needed. An actual Warlock ritual still uses normal game group rules.
 
 If the driver has no Wuber installation, a normal whisper still works.
-There is no synchronized status or automatic matching. The inbox only
+Whisper mode does not synchronize driver readiness. The inbox only
 recognizes the exact English request shown in the driver's window.
 Private mode filters incoming whisper offers from anyone who can message
 you. Verify your partner yourself. It does not authenticate an individual.
@@ -92,7 +130,7 @@ ends an active Live session. All choices below reset on a UI reload.
   inbox. DND does not block normal WoW whispers, change /dnd or auto-reply.
 - In the live inbox, Available listens if DND is off. Busy and Away clear
   the inbox and pause it. Offline stops Live. Off duty / Offers returns
-  to the chosen offer source. Your status is local and never broadcast.
+  to the chosen offer source in the separate private and Services modes.
 - Ignore on a live offer hides the player in Wuber for this login, up to
   50 players. Use Unignore in Quiet tools to see future matches again.
   Normal chat and the game's own ignore list stay unchanged.
@@ -108,7 +146,7 @@ SERVICES DISCOVERY
 
 /wuber live SM opens a separate preview for the built-in English Services
 channel. Enable it explicitly. Join the correct game channel yourself if
-needed. Wuber never joins or posts. Only future matching posts are visible.
+needed. Wuber never joins or posts in Services. Only new matches appear.
 Use private whispers while policy feedback is outstanding. Do not solicit
 public test traffic or contact strangers to test the addon.
 
@@ -142,8 +180,8 @@ Use normal in-game controls after a mutual agreement.
 
 PRIVACY
 
-Live starts off. The active source is Services, private
-offers or the driver inbox, depending on your choice. Switching to the
+Live starts off. Select a network search, Services, private offers
+or the driver inbox. Switching to the
 inbox clears offers. Stop live, another tab, closing, combat, a real summon
 prompt, leaving the world or starting Practice ends the session. Later
 area changes also stop it. No offline backfill. Protected button cleanup
@@ -159,7 +197,14 @@ The separate optional filter keeps at most 96 numeric summaries for 45s.
 It does not store bodies or feed driver discovery. Names can remain in
 memory for cooldowns up to 30s or until unignored or reloaded for Ignore.
 
-Up to 20 matches stay in memory. Posts expire 90 seconds after their latest
+Discovery holds up to 18 driver answers per search. The test channel gets
+a query number and destination ID. Driver replies are direct add-on data.
+Driver clients remember who received a response for up to 60 seconds to
+match the next request. No coordinates, shards or helper details are sent.
+Drivers can answer up to eight riders in ten seconds, once per rider in
+that interval. The channel is shared. Verify each identity independently.
+
+Up to 20 regular chat matches stay in memory. Posts expire 90 seconds after their latest
 match. Inbox requests expire 90 seconds after first receipt. Live names,
 raw messages, requests and simulation results are never written to the
 journal or saved variables by this build. Existing WoW chat, screenshots,
@@ -168,6 +213,8 @@ other addons and Discord operate independently. Nothing is sent to RX3.
 MORE COMMANDS
 
 /wuber or /ride          Toggle Wuber. Select ? for help.
+/wuber network Ratchet   Open live driver search.
+/wuber duty Ratchet      Check readiness before going online.
 /wuber drivers Ratchet   Simulate a pickup at another destination.
 /wuber discover SM       Simulated drivers for Scarlet Monastery.
 /wuber find DM           Choose among destination search results.

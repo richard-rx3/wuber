@@ -245,7 +245,7 @@ local function make()
     f:SetScript("OnDragStop",function(self)
         self:StopMovingOrSizing()
         self.moving=nil
-        if U.tab=="Live" and U.Visible() then U.Draw() end
+        if (U.tab=="Live" or U.tab=="Board") and U.Visible() then U.Draw() end
     end)
     f:SetScript("OnHide",function(self)
         if self.moving then self:StopMovingOrSizing() self.moving=nil end
@@ -274,6 +274,7 @@ local function nav()
     local offset=(f:GetWidth()-WIDTH)/2
     U.Line(24,578,f:GetWidth()-48,1,"line")
     local selection=U.tab=="Record" and "Trips" or (U.tab=="Live" or U.tab=="Quiet") and "Drive" or U.tab
+    if U.tab=="Board" and W.Board.IsDriver() then selection="Drive" end
     if selection~="Drive" and selection~="Eats" and selection~="Trips" then selection="Ride" end
     for i,tab in ipairs(tabs) do
         local active=selection==tab
@@ -304,7 +305,7 @@ function U.Draw(msg)
     local scale=math.min(W.Scale(), (UIParent:GetWidth()-16)/f:GetWidth(),(UIParent:GetHeight()-16)/HEIGHT)
     f:SetScale(math.max(.35,scale))
     local live=U.tab=="Live"
-    local stage=live and (W.Services.Route() and "LIVE" or "OFF")
+    local stage=(live or U.tab=="Board") and (W.Services.Route() and "LIVE" or "OFF")
         or ((U.tab=="Drivers" or U.tab=="Together" or U.tab=="Home") and "SIM" or "LOCAL")
     if U.tab=="Drivers" and W.Discovery.Active() then stage="FLIGHT" end
     P.Paint(U.phone,stage)

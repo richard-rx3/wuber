@@ -1,4 +1,4 @@
-Wuber RX3 4.5.3 Private
+Wuber RX3 4.6.0 Private
 Original Wuber copyright (c) 2026 Anita Lift.
 Modified by RX3 Labs on 31 December 2026 for an independent community fork.
 Changes include local simulation, opt-in Services discovery, manual whisper
@@ -6,9 +6,11 @@ requests, driver inbox, travel tools, pickup practice and privacy settings.
 4.5.3 adapts the 4.2.6 phone, destination grid and navigation and adds
 session-only quiet controls. Icons, fold, Eats sign, glyph and corner
 textures come from Anita Lift's 4.2.6 release under the terms below.
+4.6.0 adds opt-in live driver queries, readiness checks, estimated wait
+times, an in-place queue editor and shared request cooldowns.
 Code is licensed under GPL-3.0-only. See LICENSE. No warranty is offered.
-Source and modification record are available on the release/4.5.3 branch at
-https://github.com/richard-rx3/wuber/tree/release/4.5.3
+Source and modification record are available on the release/4.6.0 branch at
+https://github.com/richard-rx3/wuber/tree/release/4.6.0
 
 Inter fonts copyright (c) 2016 The Inter Project Authors.
 SIL Open Font License 1.1. See Media/fonts/OFL.txt.

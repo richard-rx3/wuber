@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Wuber RX3 |cffadff38Private Test|r
-## Notes: Classic Wuber handset with local simulations, pickup practice and optional quiet whisper requests.
+## Notes: Classic phone with optional live driver search, readiness checks, wait estimates and offline practice.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
-## Version: 4.5.3
+## Version: 4.6.0
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## Category: Transportation
@@ -29,6 +29,10 @@ RX3\Interface.lua
 RX3\Pages.lua
 RX3\Request.lua
 RX3\Live.lua
+RX3\Readiness.lua
+RX3\Wire.lua
+RX3\Network.lua
+RX3\Board.lua
 RX3\Launch.lua
 # BEGIN FEATURES (written by lua5.1 tools/features.lua --write, never by hand)
 # END FEATURES

@@ -13,13 +13,14 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'Wuber'
-VERSION = '4.5.3'
+VERSION = '4.6.0'
 MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
            'RX3/Discovery RX3/Local RX3/Services RX3/PickupData RX3/PickupScene RX3/Phone RX3/Practice RX3/Interface RX3/Pages '
-           'RX3/Request RX3/Live RX3/Launch').split()
+           'RX3/Request RX3/Live RX3/Readiness RX3/Wire RX3/Network RX3/Board RX3/Launch').split()
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
-CASES = ['discovery', 'services', 'simulation_world', 'live_world', 'practice', 'screens', 'travel', 'upgrade']
+CASES = ['discovery', 'services', 'simulation_world', 'live_world', 'practice', 'screens', 'travel', 'upgrade',
+         'readiness', 'wire', 'network', 'board']
 STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
           'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
           'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',
@@ -32,7 +33,7 @@ EXPECTED = STATIC | {name + '.lua' for name in MODULES}
 # Defence in depth. The exact list, module tests and simulator are separate controls.
 DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGList|ChatFrameUtil|'
                   r'Send(?:Chat|Addon)Message\w*|RegisterAddonMessagePrefix|'
-                  r'Join\w*Channel\w*|LeaveChannelByName|SetChannelPassword|CHAT_MSG_\w+|'
+                  r'GetChannelName|Join\w*Channel\w*|LeaveChannelByName|SetChannelPassword|CHAT_MSG_\w+|'
                   r'UnitGUID|UnitName|UnitFullName|IsInGroup|IsInRaid|GetNumGroupMembers|GetNumSubgroupMembers|'
                   r'GROUP_ROSTER_UPDATE|GetRaidRosterInfo|GetPlayerInfoByGUID|'
                   r'ChatFrame_\w+|InviteUnit|AcceptGroup|DeclineGroup|LeaveParty|'
@@ -47,9 +48,11 @@ DENY = re.compile(r'\b(?:C_ChatInfo|C_PartyInfo|C_TradeInfo|C_Club|C_Mail|C_LFGL
                   r'PRICE_SETTLE|MIN_PRICE|WuberNet|WUBERT|autoInvite|autoTrade|'
                   r'autoReply|autoPublic|autoAccept|autoLeave|groupShare|watchPublic)\b')
 
-# The reviewed changes to 4.4.1's deny list are confined to two modules.
+# Only Wire may use an addon data transport. Live and Request own the remaining chat controls.
 # Pin exact occurrences. In particular, no file may call SendChatMessage.
 ALLOWED = {
+    'RX3/Wire.lua': {'C_ChatInfo': 1, 'SendAddonMessage': 2, 'RegisterAddonMessagePrefix': 2, 'CHAT_MSG_ADDON': 1,
+                     'GetChannelName': 2, 'JoinTemporaryChannel': 2},
     'RX3/Live.lua': {'CHAT_MSG_CHANNEL': 1, 'CHAT_MSG_WHISPER': 1, 'CHAT_MSG_WHISPER_INFORM': 1, 'UnitName': 1,
                      'ChatFrame_AddMessageEventFilter': 1, 'ChatFrame_RemoveMessageEventFilter': 1, 'ChatFrameUtil': 1},
     'RX3/Request.lua': {'ChatFrame_OpenChat': 1, 'ChatFrameUtil': 2,
@@ -92,6 +95,11 @@ def check():
                         'Review the private request template')
                 require('b:SetAttribute("macrotext1",msg)' in body and
                         'b:RegisterForClicks("LeftButtonUp")' in body, 'Review action bindings')
+            if path=='RX3/Wire.lua':
+                require('pcall(JoinTemporaryChannel,ROOM)' in body and 'ROOM,PREFIX,EVENT="WuberRX3PvE","RX3PV460","CHAT_MSG_ADDON"' in body,
+                        'Review channel change')
+                require('send(query,"CHANNEL",slot)' in body and 'send(payload,"WHISPER",sender)' in body,
+                        'Review discovery transport')
             if path=='RX3/Live.lua':
                 require('UnitName("player")' in body, 'Only self identification allowed')
             require('\0' not in body and not body.startswith('\x1bLua'), 'Binary code in '+path)

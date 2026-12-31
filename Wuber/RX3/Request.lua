@@ -15,7 +15,7 @@ local function valid(name,place,reply)
     if #msg<=240 and not msg:find("[%c|]") then return msg end
 end
 function R.Draft(name,place,reply)
-    if InCombatLockdown() or U.tab~="Live" or not U.Visible() then return false end
+    if InCombatLockdown() or (U.tab~="Live" and (U.tab~="Board" or reply)) or not U.Visible() then return false end
     local msg=valid(name,place,reply)
     if not msg then return false end
     local open=ChatFrame_OpenChat or (ChatFrameUtil and ChatFrameUtil.OpenChat)
@@ -84,11 +84,11 @@ function R.Init()
     ready=true
 end
 function R.Available() return ready end
-function R.Bind(i,x,y,w,h,row,check,action)
+function R.Bind(i,x,y,w,h,row,check,action,native)
     if not ready or InCombatLockdown() then return end
     local b,f=pool[i],U.frame
     local msg=valid(row.name,row.place)
-    x,y,w,h=U.Box(x,y,w,h)
+    if not native then x,y,w,h=U.Box(x,y,w,h) end
     local left,top=f:GetLeft(),f:GetTop()
     if not b or not msg or not left or not top or f.moving then return end
     b:SetFrameLevel(f:GetFrameLevel()+5)

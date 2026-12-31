@@ -1,6 +1,7 @@
 # Globals Wuber's files read and write (tools/check.lua check 3). Made with
 # `lua5.1 tools/check.lua --write-globals`; adding a name is a reviewed change.
 read Baganator
+read C_ChatInfo
 read C_Item
 read C_Map
 read C_Timer
@@ -11,6 +12,7 @@ read ChatFrame_RemoveMessageEventFilter
 read CreateColor
 read CreateFrame
 read CreateVector2D
+read GetChannelName
 read GetGameTime
 read GetInstanceInfo
 read GetItemCount
@@ -22,13 +24,20 @@ read GetTime
 read GetZoneText
 read InCombatLockdown
 read IsInInstance
+read IsPlayerSpell
+read IsSpellKnown
+read JoinTemporaryChannel
 read Minimap
 read RegisterStateDriver
 read STANDARD_TEXT_FONT
 read SlashCmdList
 read UIParent
 read UISpecialFrames
+read UnitAffectingCombat
+read UnitClass
 read UnitFactionGroup
+read UnitIsAFK
+read UnitIsDeadOrGhost
 read UnitName
 read UnregisterStateDriver
 read WuberDB
@@ -37,6 +46,7 @@ read error
 read ipairs
 read issecretvalue
 read math
+read next
 read pairs
 read pcall
 read rawget

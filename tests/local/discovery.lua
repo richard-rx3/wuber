@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- From repo root: lua5.1 tests/local/discovery.lua
 local function client()
-    local W = {VERSION="4.5.3"}
+    local W = {VERSION="4.6.0"}
     assert(loadfile("Wuber/Core/Registry.lua"))("Wuber", W)
     local pure = {ipairs=ipairs, table=table, math=math, type=type}
     for _, name in ipairs({"Places", "Discovery"}) do
@@ -31,7 +31,7 @@ for i, p in ipairs(places) do
     assert(ride.place == p and ride.state == "requested" and ride.started == 0)
     assert(D.Tick(20) and not D.Active())
     local recap = D.Recap()
-    assert(recap == "Wuber RX3 4.5.3 / Simulation / " .. p.name .. " / Ember / complete")
+    assert(recap == "Wuber RX3 4.6.0 / Simulation / " .. p.name .. " / Ember / complete")
     assert(#recap <= 96 and not recap:find("[%c|]"))
     D.Reset()
 end

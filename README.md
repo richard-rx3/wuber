@@ -1,15 +1,44 @@
-# Wuber RX3 · 4.5.3 private test
+# Wuber RX3 · 4.6.0 private test
 
 An independent RX3 Labs fork of Wuber by Anita Lift for WoW Forever, Interface
 16001. The first private round is for **US Normal (PvE)** testers.
 The source is public. Distribution to addon hosts is on hold while Blizzard
 feedback is pending. No approval or official affiliation is implied.
 
+## Test live discovery
+
+Start with consenting players on the same US Normal realm and faction. No party,
+codes, Discord account or payment are needed for discovery. Install just the
+**Wuber** folder. The phone's **Find live drivers** button opens rider setup.
+**Drive → Drive live** opens the Warlock's readiness check.
+
+1. Pick a real pickup spot together. For example, the driver opens
+   `/wuber duty Ratchet` and the rider opens `/wuber network Ratchet`.
+2. Both players choose **Join** on the phone. WoW can also join the shared
+   test channel with `/join WuberRX3PvE`. Anyone in it may see the searcher's
+   name and destination. It is not access-controlled.
+3. The driver enters the queue and minutes per summon, confirms the Ritual,
+   location and two helpers, and taps **Go online**. The inbox must stay open.
+4. The rider chooses **Find drivers**. Each ready driver at that destination
+   can return a direct add-on response. Two people ahead at three minutes per
+   summon gives an estimated nine minutes including the new rider.
+5. Verify the driver, then choose **Request** to attempt one real whisper.
+   **Accept** drafts a reply. The driver presses Enter to send. No automatic
+   invitation follows. Stop both views and use `/leave WuberRX3PvE` to leave.
+
+The [15-minute test plan and milestone notes](docs/RX3-4.6.0.md) cover the
+4.5.4–4.6.0 changes, traffic limits and what still needs live verification.
+Driver reports are estimates. Results expire after 45 seconds. Search again
+for a fresh snapshot after 12 seconds. An online shift lasts up to 15 minutes.
+**Edit wait** updates future searches while retaining current requests.
+
 ## Pick a mode
 
 | WoW command | What you see | Who receives a message |
 | --- | --- | --- |
 | `/wuber` | Classic phone with Ride, Trips, Drive and Eats | Nobody |
+| `/wuber network SM` | Live search setup for Scarlet Monastery | The shared channel on Find, then one driver on Request |
+| `/wuber duty SM` | Readiness, queue and driver check-in | Matching searchers via direct add-on data while available |
 | `/wuber quiet` | Local notices, Do Not Disturb, repeat filter and ignore list | Nobody |
 | `/wuber practice` | Six-step pickup lesson, starting at Choose a landing | Nobody |
 | `/wuber pickup` | Choose Kharanos or Ironforge and rehearse a pickup | Nobody |
@@ -17,22 +46,22 @@ feedback is pending. No approval or official affiliation is implied.
 | `/wuber private SM` | Optional matching of new offers whispered to you for Scarlet Monastery | Only the selected sender if you request a pickup |
 | `/wuber live SM` | Optional matching of recent posts in built-in English Services | Only the selected sender if you request a pickup |
 
-Both real modes start **off**. You must enable the view each time. Live
+All real modes start **off**. You must enable the view each time. Live
 sessions expire when closed or when you switch tabs. No background chat
-posting, channel joining, addon relay, party check or exchanged codes.
+posting, automatic channel joining, party check or exchanged codes.
 A recent post does not confirm availability. One click attempts a whisper.
 The driver decides whether to accept. Actual invitations, summons, trades and
 payments use the player's own game controls.
 
-## What's new in 4.5.3
+## The classic handset and quiet controls
 
 The [4.2.6 handset](https://github.com/richard-rx3/wuber/tree/57d02453a82a6d6af1638c4162bf5f656d989512/Wuber)
 returns with the original icon sheets, status strip, four destination tiles,
 gold **Summon me** button and bottom navigation. Choose a destination and
-tap **Summon me** for an eight-second local ride. **See all drivers** adds
+tap **Summon me** for an eight-second local ride. **Simulated list** adds
 decline, timeout and busy scenarios. The fold button opens a local preview.
 Live testing still requires explicit opt-in. No paid ranking, automatic
-invites, public advertising or automatic replies.
+invites, public advertising or automatic chat replies.
 
 Both the short ride and the longer lesson show the drake, helpers and portal
 inside the handset. Ironforge and Kharanos each have their own flight.
@@ -54,7 +83,7 @@ In the opt-in driver inbox, **Accept** opens an editable reply. Escape leaves
 the request open. **Replied** means the client reported the expected outgoing
 whisper for that request. It establishes neither delivery nor a booking.
 
-## Try a private request
+## Test direct whispers separately
 
 1. Exit the game. Back up the previous addon and saved variables. Move the
    old Wuber folder outside AddOns. Install only [Wuber](Wuber). Verify
@@ -71,7 +100,7 @@ whisper for that request. It establishes neither delivery nor a booking.
    Verify both chat windows and the driver's **Replied** label. Both players
    click **Stop live**. Skip all invites and trades for this test.
 
-See the [player guide](Wuber/RX3-GUIDE.txt) and [private test plan](docs/RX3-4.5.3.md).
+See the [player guide](Wuber/RX3-GUIDE.txt) and [private test plan](docs/RX3-4.6.0.md).
 The simulator and its copyable plans and recaps remain available independently.
 
 ## Discord community bot
@@ -88,7 +117,7 @@ Use Python 3 and Lua 5.1 for the addon and Python 3 and Node.js 24 for the bot.
 Run at the repository root with unused output names. Omit `--zip` for tests only.
 
 ```sh
-python3 tools/rx3_local.py --zip Wuber-RX3-4.5.3-Private.zip
+python3 tools/rx3_local.py --zip Wuber-RX3-4.6.0-Private.zip
 python3 tools/rx3_bot.py --zip RX3-Labs-Discord-Bot-4.5.0.zip
 ```
 

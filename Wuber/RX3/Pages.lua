@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Local search, simulated discovery, read-only stock, journal and appearance.
+-- Local search, practice rides, live setup entry points, journal and appearance.
 local _, W = ...
 local U, T, D, S = W.UI, W.Travel, W.Discovery, W.Studio
 local A={query="",page=1,kind="summon",stacks=1,role="Ride",amount="0",slot=1,log=1}
@@ -84,19 +84,28 @@ function pages.Ride()
     info(399,detail)
     info(421,estimate)
     button("map",22,454,78,34,"Map",showMap,false,"Toggle a small, private map preview.")
-    button("star",106,454,111,34,A.place and W.db.favourites[A.place.name] and "Remove" or "Save",function()
+    local saved=A.place and W.db.favourites[A.place.name]
+    local star=button("star",106,454,62,34,"",function()
         if not selection() then return end
         local list=W.db.favourites
         list[name()]=not list[name()] or nil
         draw(list[name()] and "Saved to favourites." or "Removed from favourites.")
-    end,false,"Toggle favourite destination")
-    button("here",223,454,121,34,"My location",located)
-    button("use",350,454,138,34,"Drivers",function()
+    end,false,saved and "Remove from favourites" or "Save to favourites")
+    U.Glyph(star,saved and "star" or "star_outline",10,10,23,23,saved and "gold" or "text")
+    local here=button("here",174,454,62,34,"",located,false,"Use my location")
+    U.Glyph(here,"pin",1,1,41,41,"text")
+    button("use",242,454,113,34,"Sim list",function()
         if A.query~=shownQuery then
             if A.query:find("%S") then W.Discover(A.query) else W.Search("") end
         elseif selection() then W.Discover(A.place.name) end
-    end,true,"Show simulated drivers for this destination.")
-    tell("Choose a place, then select Drivers for a simulated summon.")
+    end,false,"Show simulated drivers for this destination.")
+    button("network",361,454,127,34,"Find live",function()
+        if A.query~=shownQuery then
+            if not T.Find(A.query) then W.Search(A.query) return end
+            W.Board.Open(A.query,false)
+        elseif selection() then W.Board.Open(A.place.name,false) end
+    end,true,"Review the live search for this destination. No messages yet.")
+    tell("Pick a place, then open Sim list to practice or Find live to review the test channel.")
 end
 
 local tasks={"summon","food","water"}
@@ -116,9 +125,11 @@ end
 local function count(kind) return tostring(W.Stock(kind) or "?") end
 function pages.Drive()
     heading("Drive")
-    U.Pill("driverTest",26,93,158,36,"Private inbox",function() W.Live.Open(nil,true) end,"pick",
+    U.Pill("runDuty",26,93,101,36,"Drive live",function() W.Board.Open(A.place and A.place.name,true) end,"accent",
+        "Check your summon point and queue. You decide when to go online.")
+    U.Pill("driverTest",135,93,106,36,"Private inbox",function() W.Live.Open(nil,true) end,"pick",
         "Review the private test. Enable listening, then choose On duty.")
-    U.Pill("quiet",192,93,158,36,"Quiet tools",function() W.Show("Quiet") end,"card","Quiet mode, Do not disturb and ignored drivers.")
+    U.Pill("quiet",249,93,101,36,"Quiet tools",function() W.Show("Quiet") end,"card","Quiet mode, Do not disturb and ignored drivers.")
     selector(190)
     text(22,232,466,24,name(),15,"text",true)
     button("choose",22,266,151,31,"Ride",function() W.Show("Ride") end,false,"Search for the meeting point.")
@@ -136,10 +147,10 @@ function pages.Drive()
     end
     button("refresh",22,454,146,34,"Refresh bags",function() draw() end)
     button("add",174,454,141,34,"Add trip",function() A.role="Drive" W.Show("Record") end)
-    button("plan",321,454,167,34,"Drivers",function()
+    button("plan",321,454,167,34,"Simulated list",function()
         if selection() then W.Discover(A.place.name) end
-    end,true,"See simulated Warlocks for the selected route.")
-    tell("Read-only checklist. No public ads, automated actions or payment requests.")
+    end,false,"See simulated Warlocks for the selected route.")
+    tell("Drive live opens Warlock checks. Private inbox only listens for requests when you enable it.")
 end
 
 function pages.Eats()
@@ -180,7 +191,7 @@ function W.Discover(raw)
     if raw and raw~="" then
         lookup(raw)
         if not A.place then
-            W.Show("Ride","Choose a destination from the results, then select Drivers.")
+            W.Show("Ride","Choose a destination from the results, then select Sim list.")
             return
         end
         D.Reset()
@@ -229,12 +240,13 @@ function pages.Home()
         "to "..(active and D.Current().place.name or A.place.name).."  ·  Simulation",nil,"ink","ink",true)
     U.Label(26,376,324,20,"Practice ride with a simulated driver",13,"text",false,"CENTER")
     U.Label(26,398,324,20,"No whispers, invites or gold",12,"muted",false,"CENTER")
-    local list=U.Pill("Drivers",78,427,220,33,"See all drivers",function() W.Discover(A.place.name) end)
-    list.caption:SetTextColor(unpack(W.palette.accent))
-    list.fill:Hide()
+    U.Pill("Drivers",26,427,158,39,"Simulated list",function() W.Discover(A.place.name) end,
+        "card","Try a pickup, decline or timeout without contacting anyone.")
+    U.Pill("network",192,427,158,39,"Find live drivers",function() W.Board.Open(A.place.name,false) end,
+        "accent","Review the live search before sending anything.")
     U.Line(26,476,324,1,"line")
     U.Pill("practice",26,492,101,39,"Practice",W.Lesson)
-    U.Pill("goLive",135,492,106,39,"Live test",function() W.Live.Open(A.place.name,true) end)
+    U.Pill("goLive",135,492,106,39,"Whispers",function() W.Live.Open(A.place.name,true) end)
     U.Pill("quiet",249,492,101,39,"Quiet tools",function() W.Show("Quiet") end)
     U.last="Wuber RX3  "..W.VERSION.."    ·    Private test"
     U.status=U.Label(26,540,324,24,U.last,12,"muted",false,"CENTER")
@@ -429,10 +441,10 @@ function pages.Drivers()
             end,"gold","Start one simulated pickup with "..driver.name.." at "..route.name..".")
         end
     end
-    U.Pill("goLive",26,467,158,44,"Live test",function()
+    U.Pill("network",26,467,158,44,"Find live drivers",function()
         if U.controls.destination:GetText()~=route.name then find() return end
-        W.Live.Open(route.name,true)
-    end,"pick","Review private whispers. Listening starts only after you enable it.")
+        W.Board.Open(route.name,false)
+    end,"pick","Review the live search before sending anything.")
     U.Pill("together",192,467,158,44,"Test together",function()
         if U.controls.destination:GetText()~=route.name then find() return end
         A.scenario=1
@@ -584,13 +596,13 @@ function pages.Studio()
 end
 function pages.Help()
     heading("Welcome to Wuber RX3")
-    strip(171,"01   /   BOOK A SIMULATED RIDE")
-    hint(193,"Tap Summon me on Ride for an eight-second test. See all drivers lets you try a decline or timeout.")
-    strip(249,"02   /   EXPLORE")
-    hint(271,"Live test opens private setup. Quiet tools controls notices, repeat filtering and ignored players.")
-    strip(327,"03   /   COMPARE TEST RESULTS")
-    hint(349,"Select the recap after a run, then copy it to share privately. Each tester runs a separate simulation. No real driver is contacted.")
-    info(410,"/wuber private SM     ·     /wuber quiet")
+    strip(171,"01   /   PRACTICE")
+    hint(193,"Summon me runs an eight-second simulation. Tap Simulated list to try a decline or timeout.")
+    strip(249,"02   /   FIND A LIVE DRIVER")
+    hint(271,"Pick a destination on Ride and tap Find live drivers. Review the test channel before searching. Request sends one real whisper.")
+    strip(327,"03   /   DRIVE LIVE")
+    hint(349,"Open Drive, then Drive live. Check your location, helpers and queue before going online. Leaving the inbox takes you offline.")
+    info(410,"Whispers opens private offers. Quiet tools manages spam.")
     button("skip",22,454,142,34,"Drivers",function() W.Show("Drivers") end,true)
     button("privacy",170,454,150,34,"Privacy",function() W.Show("Privacy") end)
     button("try",326,454,162,34,"Practice",W.Lesson)
@@ -600,7 +612,7 @@ end
 function pages.Privacy()
     heading("Privacy and local data")
     strip(166,"CURRENT VERSION")
-    hint(189,"Closing Live clears lists. Cooldowns can retain names for 30s. Ignore lasts until undone or reloaded.")
+    hint(189,"Searches share your character and destination with the test channel. Leaving clears results. Ignore lasts until undone or reloaded.")
     local rows={"Date,Role,Task,Place,Copper"}
     for _,r in ipairs(W.journal) do
         rows[#rows+1]=date("%Y-%m-%d %H:%M",r.at)..","..r.role..","..r.kind..',"'..r.place..'",'..r.copper
