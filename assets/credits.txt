@@ -2,6 +2,7 @@ Wuber RX3 player wiki and video credits
 
 Original Wuber interface by Anita Lift and contributors. Guide and
 offline test renders by RX3 Labs. Player names are fictional.
+The Mage, order screens and animated tabs are from the RX3 phone designs.
 The short guides reuse the instrumental track from the RX3 launch kit.
 See font-licenses.txt for the Inter and Barlow Condensed licenses.
 World of Warcraft and Blizzard are trademarks of Blizzard Entertainment, Inc.

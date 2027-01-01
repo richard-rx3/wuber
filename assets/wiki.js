@@ -4,12 +4,12 @@ const names={'quick-setup':'Quick setup',videos:'Video guides',commands:'Command
 const steps={
 setup:[
  ['Back up the old folder','Exit WoW completely and pause automatic Wuber updates. Move the entire old <code>Wuber</code> folder outside <code>AddOns</code>. Keep your saved variables and a backup for rollback.'],
- ['Install the private build','Use the Live Screens LS2 ZIP from your test host. Extract its single <code>Wuber</code> folder into the active Forever installation. Check that the file below is one folder deep. The GitHub base branch predates these screens.','_forever_\\Interface\\AddOns\\Wuber\\Wuber.toc'],
- ['Check the gold button','Restart WoW. At character selection, enable <strong>Wuber RX3 Live Screens LS2 (Private Test)</strong>. Log in and run the command below outside combat. Look for <strong>Where to?</strong> and <strong>Find a live driver</strong> above the Practice row.','/wuber home'],
+ ['Install the private build','Use the Live Screens LS3 ZIP from your test host. Extract its single <code>Wuber</code> folder into the active Forever installation. Check that the file below is one folder deep. The GitHub base branch predates these screens.','_forever_\\Interface\\AddOns\\Wuber\\Wuber.toc'],
+ ['Check the gold button','Restart WoW. At character selection, enable <strong>Wuber RX3 Live Screens LS3 (Private Test)</strong>. Log in and run the command below outside combat. Look for <strong>Where to?</strong> and <strong>Find a live driver</strong> above the Practice row.','/wuber home'],
  ['Choose a role','<a href="#quick-setup/rider">Riders</a> pick Ratchet and tap <strong>Find a live driver</strong>. <a href="#quick-setup/driver">Warlocks</a> open <strong>Drive → Drive live</strong>. Wait for your test partner before you join the shared channel. For a solo run, tap <strong>Quick ride</strong>. <button id="practiceStep" class="labText" aria-haspopup="dialog">Try the lesson here</button>']
 ],
 beta:[
- ['Agree on a pickup','Use Ratchet for this example. Both players check for <strong>Live Screens LS2</strong> on Ride. Agree on names and a time. Anyone in the shared channel can see its members. Joining alone starts no search.'],
+ ['Agree on a pickup','Use Ratchet for this example. Both players check for <strong>Live Screens LS3</strong> on Ride. Agree on names and a time. Anyone in the shared channel can see its members. Joining alone starts no search.'],
  ['Driver · Check in','Open Drive live and tap <strong>Join</strong>. Set two riders ahead and three minutes per summon. Check your Soul Shards and combat state. Verify the spot, Ritual and both helpers before confirming readiness. Tap <strong>Go online</strong>. Keep the driver inbox open.','/wuber duty Ratchet'],
  ['Rider · Find the driver','Open Live drivers and tap <strong>Join</strong>. Once joined, tap <strong>Find drivers</strong>. This shares your character and destination with the test channel. Check for your partner within ten seconds and an estimate of about nine minutes, including your own summon.','/wuber network Ratchet'],
  ['Both · Compare chat windows','Choose <strong>Request</strong> once to attempt one real whisper, or switch to <strong>Draft</strong> and press Enter in WoW chat. Check both windows. The driver taps <strong>Accept</strong>, tests Escape, taps Accept again and sends the unchanged draft with Enter. Look for <strong>Replied</strong>.'],
@@ -17,7 +17,7 @@ beta:[
  ['Both · Finish the test','The rider taps <strong>Stop</strong>. On Ride, use <strong>Your request → Done</strong> to clear the receipt. The driver taps <strong>Stop live</strong> and checks the shift totals. Both players can leave the channel with the command below.','/leave WuberRX3PvE']
 ]}
 const commands=[
-['/wuber home','Open Ride directly, including from the solo lesson. Check for Live Screens LS2.',['/wuber ride']],
+['/wuber home','Open Ride directly, including from the solo lesson. Check for Live Screens LS3.',['/wuber ride']],
 ['/wuber network Ratchet','Open live driver search. Join and Find drivers are separate steps.'],
 ['/wuber duty Ratchet','Open the Warlock readiness and queue controls. Confirm before going online.'],
 ['/leave WuberRX3PvE','Leave the shared test channel using WoW chat. Closing Wuber alone keeps your membership.'],
@@ -31,7 +31,7 @@ const commands=[
 ['/wuber quiet','Adjust notices, DND, repeat filtering and ignored players. Opening Quiet tools ends live activity.'],
 ['/wuber find DM','Resolve an ambiguous destination or browse places.'],
 ['/wuber map Ratchet','Preview a personal map pin when available.'],
-['/wuber eats','Plan food and water quantities and check your bags locally.'],
+['/wuber eats','Practice a Mage order or check food and water in your bags.'],
 ['/wuber trips','Enter a personal trip note or amount manually.',['/wuber history']],
 ['/wuber studio','Change size, motion, colors and the minimap launcher.',['/wuber theme','/wuber settings']],
 ['/wuber privacy','Copy a journal export or review older saved data.'],
@@ -39,8 +39,8 @@ const commands=[
 ['/wuber reset','Center the window and open Ride.'],
 ['/wuber close','Close the phone and end live activity. An enabled repeat filter stays on.']]
 const faq=[
-['Why do I still see “Summon me”?','The solo lesson still uses that button. Run <code>/wuber home</code> out of combat and look for <strong>Live Screens LS2</strong>. If that label is missing, check that you installed the private ZIP in the active Forever folder. A version number of 4.6.0 alone cannot identify this update. <a href="#quick-setup">Check the installation</a>.'],
-['Where do I get the private build?','Ask your test host for the Live Screens LS2 build. This public guide contains videos and simulations. The public 4.6.0 base source predates the new screens. Live delivery and Blizzard approval remain unconfirmed.'],
+['Why do I still see “Summon me”?','The solo lesson still uses that button. Run <code>/wuber home</code> out of combat and look for <strong>Live Screens LS3</strong>. If that label is missing, check that you installed the private ZIP in the active Forever folder. A version number of 4.6.0 alone cannot identify this update. <a href="#quick-setup">Check the installation</a>.'],
+['Where do I get the private build?','Ask your test host for the Live Screens LS3 build. This public guide contains videos and simulations. The public 4.6.0 base source predates the new screens. Live delivery and Blizzard approval remain unconfirmed.'],
 ['When does Wuber send a message?','Opening the phone sends nothing. <strong>Join</strong> makes your channel membership visible. <strong>Find drivers</strong> shares your name and destination with members. Ready drivers return queue and pace directly. <strong>Request</strong> attempts one real whisper. <strong>Draft</strong> opens it in WoW chat for you to send or discard.'],
 ['What does the tick on Your request mean?','Wuber saw your next outgoing whisper match the driver and request text. Delivery, a reply and a booking are still unconfirmed. Read chat before trying again. <strong>Done</strong> clears your local receipt. It cannot recall a message.'],
 ['Why is Go online unavailable?','Join the channel, check the summon point and make sure your Warlock is alive, out of combat and has a Soul Shard. Confirm your Ritual, location and two willing helpers yourself. The add-on cannot check the helpers for you.'],
@@ -53,7 +53,8 @@ const faq=[
 ['Do I need a party, a code or Discord?','Discovery works without a pre-existing party, booking code or Discord account. Arrange the actual group, Ritual and helpers in WoW. You can also <a href="https://discord.gg/tBtGrssFT2" target="_blank" rel="noopener noreferrer">ask RX3 Labs for help</a>.'],
 ['Does the wiki contact other players?','The phone guide and practice ride use fictional players. Only checklist progress is saved in this browser. The report form copies text locally. Review it before sharing.'],
 ['How do I leave the test channel?','Stop discovery or your shift, then type <code>/leave WuberRX3PvE</code>. Membership is separate from the phone. Ignore affects Wuber for the session. Normal WoW chat and the game’s ignore list stay unchanged.'],
-['How do fares and Wuber Eats work?','The solo lesson uses sample fares. Arrange any real trade yourself in WoW. <strong>Eats</strong> helps you plan food and water locally. It never sends an order or starts a trade.'],
+['How do fares and Wuber Eats work?','The solo lesson uses sample fares. Arrange any real trade yourself in WoW. Tap <strong>Eats</strong> or type <code>/wuber eats</code>. Choose Miarosalind, tap <strong>Order</strong> and add food or water. Each stack costs 15 simulated silver. Done clears the example. Nothing is sent, spent or shared. <strong>Bag checklist</strong> shows your own items. <a href="#quick-setup/eats/1">Try the phone</a> or <a href="#videos/eats">watch the video</a>.'],
+['How do I see the tab animations?','In the gear menu, choose <strong>Classic</strong> and turn <strong>Motion on</strong>. Tap Ride, Trips, Drive or Eats. Look for the Warlock hood, travel scroll, Soul Shard and swinging sign. Other themes use still icons. If you still see the old tabs, check for Live Screens LS3 above them and restart WoW after replacing the folder.'],
 ['Can I roll back or keep both builds?','Use a single <code>AddOns\\Wuber\\Wuber.toc</code> in the active client. To roll back, exit WoW, move the current folder out of AddOns and restore the previous one from your backup. Preserve your saved variables.']]
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const copyBtn=v=>'<button class="copy" title="Copy '+esc(v)+'" aria-label="Copy '+esc(v)+'" data-copy="'+esc(v)+'">'+icon('dup')+'</button>'
@@ -223,7 +224,7 @@ $('#report').onsubmit=async e=>{
  e.preventDefault()
  const data=Object.fromEntries(new FormData(e.target))
  if(!data.expected.trim()||!data.actual.trim()){$('#reportStatus').textContent='Enter both expected and actual results.';return}
- const lines=['Wuber RX3 4.6.0 Live Screens LS2 private test • WoW Forever 1.60.1','US Normal (PvE) • '+data.role+' • '+data.result,'Step — '+data.step,'Expected — '+data.expected.trim(),'Actual — '+data.actual.trim()]
+ const lines=['Wuber RX3 4.6.0 Live Screens LS3 private test • WoW Forever 1.60.1','US Normal (PvE) • '+data.role+' • '+data.result,'Step — '+data.step,'Expected — '+data.expected.trim(),'Actual — '+data.actual.trim()]
  const ok=await copyText(lines.join('\n'),'Report copied')
  $('#reportStatus').textContent=ok?'Copied locally. Review before sharing with your group.':'Copy the report manually. Nothing has been sent.'
 }

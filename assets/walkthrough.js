@@ -279,6 +279,74 @@ const walkthrough = {
           46
         ]
       ]
+    ],
+    "eats": [
+      [
+        "eats",
+        "Choose the practice Mage",
+        "Tap Order beside Miarosalind. In WoW, open this page from the Eats tab or type /wuber eats.",
+        [
+          267,
+          352,
+          74,
+          37
+        ]
+      ],
+      [
+        "eats-order",
+        "Add a stack of food",
+        "Water starts at one stack. Tap plus beside Conjured Cinnamon Roll to add a second stack.",
+        [
+          309,
+          241,
+          32,
+          34
+        ]
+      ],
+      [
+        "eats-both",
+        "Check the practice total",
+        "Two stacks at 15 silver each add up to 30 silver. Tap Order for the recap. Your position stays private.",
+        [
+          26,
+          466,
+          324,
+          46
+        ]
+      ],
+      [
+        "eats-receipt",
+        "Clear the order",
+        "Done clears the cart. No messages, trades, gold or Trip history entries are involved.",
+        [
+          149,
+          466,
+          201,
+          46
+        ]
+      ],
+      [
+        "eats",
+        "Check your own bags",
+        "Open Bag checklist to count your own food and water. You can pick a meeting point here.",
+        [
+          26,
+          466,
+          324,
+          46
+        ]
+      ],
+      [
+        "eats-bags",
+        "Return to Eats",
+        "The back arrow returns to the Mage list. You arrange any real handoff yourself in WoW.",
+        [
+          26,
+          46,
+          32,
+          32
+        ]
+      ]
     ]
   },
   "brief": [
@@ -407,6 +475,36 @@ const walkthrough = {
     [
       75.0,
       "To leave the channel, each player types /leave WuberRX3PvE."
+    ]
+  ],
+  "eats": [
+    [
+      0,
+      "Classic, Motion on. Tap Trips, Drive and Ride."
+    ],
+    [
+      3.5,
+      "Tap the Eats sign or type /wuber eats."
+    ],
+    [
+      7.0,
+      "Tap Order beside the practice Mage, Miarosalind."
+    ],
+    [
+      10.0,
+      "Water is selected. Tap plus for a cinnamon roll."
+    ],
+    [
+      13.0,
+      "Two stacks at 15 silver each. Order shows a practice recap."
+    ],
+    [
+      16.5,
+      "Done clears the example. No gold or messages were sent."
+    ],
+    [
+      19.5,
+      "Bag checklist shows your own items. Arrange any real trade in WoW yourself."
     ]
   ]
 }
