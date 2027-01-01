@@ -4,6 +4,7 @@
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0]=path
 local room="WuberRX3PvE"
 local function prepare(env)
@@ -44,6 +45,12 @@ local function searching()
     return w,r,reply
 end
 local function request(r) return r.W.UI.controls.request1 end
+-- Your request opens after a click. The drivers are still behind it.
+local function back(r)
+    assert(r.W.view.asked and not request(r),"Request stayed up behind Your request")
+    click(r,"askBack")
+    assert(not r.W.view.asked and r.W.UI.tab=="Board")
+end
 local function target(r) local b=request(r) return b and b:GetAttribute("macrotext1") end
 local function place(b) local q=H.rect(b) return ("%.3f %.3f %.3f %.3f"):format(q.l,q.b,q.w,q.h) end
 local line="Hi, still summoning to Ratchet?"
@@ -88,6 +95,7 @@ do
     click(r,"request1")
     assert(#w.macros==1 and #w.whispers==1 and w.whispers[1].to=="Mira Dusk" and w.whispers[1].text==line)
     assert(not request(r) and not b:GetAttribute("macrotext1") and not b:IsVisible())
+    back(r)
     -- 5s for anyone, 30s for the same driver. The button comes back in place.
     w:advance(4)
     assert(not request(r))

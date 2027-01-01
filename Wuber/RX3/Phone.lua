@@ -64,8 +64,22 @@ local corner={
     [62]={794,672}, [63]={727,672}, [64]={659,672},
 }
 
+-- Pictures outside the two old sheets: file, left, right, top, bottom.
+local function cell(file,i,cols,rows) return {file,i%cols/cols,(i%cols+1)/cols,math.floor(i/cols)/rows,(math.floor(i/cols)+1)/rows} end
+P.sheets={tab_ride=cell("rx3_tabs",0,4,1),tab_trips=cell("rx3_tabs",1,4,1),tab_drive=cell("rx3_tabs",2,4,1),
+    water=cell("RX3Next\\parts",0,4,4),food=cell("RX3Next\\parts",1,4,4),silver=cell("RX3Next\\parts",2,4,4),
+    person=cell("RX3Next\\parts",4,4,4),glow=cell("RX3Next\\parts",6,4,4),spark=cell("RX3Next\\parts",7,4,4),
+    to_phone=cell("RX3Next\\parts",8,4,4),to_window=cell("RX3Next\\parts",9,4,4),
+    gnome={"eats_gnome",0,1,0,1},swirl={"portal_still",0,1,0,1},
+    look_phone={"RX3Next\\look_phone",0,147/256,0,1},look_window={"RX3Next\\look_window",0,229/256,0,1}}
 function P.Icon(t,name,share)
     local key=name:lower()
+    if P.sheets[key] then
+        local d=P.sheets[key]
+        t:SetTexture(media..d[1])
+        t:SetTexCoord(d[2],d[3],d[4],d[5])
+        return
+    end
     key=aliases[key] or key
     if key=="eats" then
         t:SetTexture(media.."eats_sign")
@@ -133,6 +147,17 @@ local function hide(o)
     for i=1,7 do o[i]:Hide() end
 end
 local function setShown(o,on) if on then show(o) else hide(o) end end
+-- Move or stretch the same shape. Used for the sliding marks under tabs.
+local function move(o,x,y,w,h)
+    if o.x~=x or o.y~=y then o.w=nil end
+    o.x,o.y,o.width,o.height=x,y,w,h
+    layout(o)
+end
+local function level(o,layer,sub)
+    if o.layer==layer and o.sub==sub then return end
+    o.layer,o.sub=layer,sub
+    for i=1,7 do o[i]:SetDrawLayer(layer,sub) end
+end
 local function radius(o,r) o.radius=math.max(0,r) layout(o) end
 local function fill(o,r,g,b,a)
     layout(o)
@@ -141,7 +166,8 @@ end
 
 function P.Round(frame,layer,sublevel,r,x,y,w,h)
     local o={frame=frame,radius=r or 12,x=x or 0,y=y or 0,width=w,height=h,used={},top={},bottom={},
-        SetColorTexture=fill,SetRadius=radius,Show=show,Hide=hide,SetShown=setShown}
+        layer=layer,sub=sublevel or 0,SetColorTexture=fill,SetRadius=radius,Show=show,Hide=hide,SetShown=setShown,
+        Move=move,SetDrawLayer=level}
     for i=1,7 do
         local t=frame:CreateTexture(nil,layer,nil,sublevel)
         t:SetTexture(media.."v3\\corner")
@@ -158,17 +184,19 @@ end
 local function blend(a,b,t)
     return a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t
 end
-local function ramp(o,top,bottom)
+local function ramp(o,top,bottom,alpha)
     layout(o)
-    if not (CreateColor and o[1].SetGradient) then fill(o,unpack(bottom)) return end
+    alpha=alpha or 1
+    if not (CreateColor and o[1].SetGradient) then fill(o,bottom[1],bottom[2],bottom[3],alpha) return end
     local function at(k)
         local r,g,b=blend(top,bottom,k)
-        return CreateColor(r,g,b,1)
+        return CreateColor(r,g,b,alpha)
     end
     for i=1,7 do
         if o.used[i] then o[i]:SetGradient("VERTICAL",at(o.bottom[i]),at(o.top[i])) end
     end
 end
+P.Ramp=ramp
 
 local function clock(p)
     local h,m=GetGameTime()
@@ -260,6 +288,7 @@ function P.Paint(p,stage)
         fill(p.homeBar,unpack(c.text))
     end
     clock(p)
+    if type(stage)=="table" then return P.Stage(p,stage) end
     stage=stage or "LOCAL"
     local flight=stage=="FLIGHT"
     local iw=flight and 152 or 92
@@ -271,4 +300,24 @@ function P.Paint(p,stage)
     p.signal:SetVertexColor(unpack(c.text))
     p.signal:SetAlpha(stage=="LIVE" and 1 or .46)
     p.portal:SetAlpha(stage=="OFF" and .48 or 1)
+end
+-- The island in the RX3 Next pages. stage: words, width, on (something is running), paused.
+function P.Stage(p,stage)
+    local c,w,M=W.palette,p.frame:GetWidth(),W.Motion
+    p.mode:SetText(stage[1])
+    if stage.paused then p.mode:SetTextColor(.976,.773,.243) else p.mode:SetTextColor(.95,.93,1) end
+    M.Bind("island",stage[2],"pop",function(iw)
+        place(p.island,p.status,(w-iw)/2,9,iw,25)
+        p.pill.width,p.pill.height=iw,25
+        fill(p.pill,.012,.008,.031,1)
+        place(p.mode,p.island,26,0,iw-34,25)
+    end,.05)
+    place(p.portal,p.island,5,1.5,22,22)
+    M.Run("island",.8,0,function(k) p.portal:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0) end)
+    p.portal:SetDesaturated(false)
+    p.portal:SetVertexColor(1,1,1,1)
+    W.Kit.Hue(p.portal)
+    p.portal:SetAlpha(stage.on and 1 or .5)
+    p.signal:SetVertexColor(unpack(c.text))
+    p.signal:SetAlpha(stage.on and 1 or .42)
 end

@@ -4,6 +4,7 @@
 local path = arg[0]
 arg[0] = "tests/run.lua"
 local H = dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0] = path
 local TL = dofile("tools/preview/textlayout.lua")
 local E = assert(loadfile("tests/layout/engine.lua"))(H)

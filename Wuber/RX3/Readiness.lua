@@ -74,6 +74,21 @@ local function inspect(place, state)
     return nil, here
 end
 
+-- The three things the Drive page shows side by side, each on its own.
+function R.Parts()
+    local _, class = read(UnitClass,"player")
+    local shards = W.Stock("shard")
+    local combat = read(UnitAffectingCombat,"player")
+    local dead = read(UnitIsDeadOrGhost,"player")
+    local away = read(UnitIsAFK,"player")
+    return {
+        {title="Class",ok=class=="WARLOCK",text=class=="WARLOCK" and "Warlock" or class and "Wrong class" or "Unknown"},
+        {title="Soul Shards",ok=(shards or 0)>0,text=not shards and "Unknown" or shards<1 and "None left" or shards.." in bags"},
+        {title="Combat",ok=combat==false and dead==false and not away,
+            text=dead and "You’re dead" or combat and "In combat" or away and "You’re AFK" or combat==false and "Clear" or "Unknown"},
+    }
+end
+
 local stamp = {}
 
 -- Call only on an explicit confirmation click. The returned token lives

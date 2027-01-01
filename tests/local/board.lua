@@ -3,6 +3,7 @@
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0]=path
 local TL=dofile("tools/preview/textlayout.lua")
 local E=assert(loadfile("tests/layout/engine.lua"))(H)
@@ -22,28 +23,38 @@ local function check(c)
     -- Protected Request controls intentionally overlay the main window. Verify
     -- the exact sender, coordinates, visible hit area and only that overlap.
     local overlays={}
-    if ui.tab=="Board" then
+    if ui.tab=="Board" and not ui.sheet and not c.W.view.asked then
         local state=c.W.Board.State()
+        local square=ui.Square()
         for _,row in ipairs(state.rows) do
             local b=assert(ui.controls["row"..row.slot])
             assert(c:topAt(b)==b and b:IsVisible() and not b:IsProtected())
         end
-        for i=2,4 do assert(not ui.controls["request"..i],"Only one Request belongs on this page") end
-        local row,b=state.pick,ui.controls.request1
+        if not square then
+            for i=2,6 do assert(not ui.controls["request"..i],"Only one Request belongs on this page") end
+        end
+        -- The phone has one Request for the pick. The window has one for each row.
+        local asked={}
+        if square then for _,row in ipairs(state.rows) do asked[row.slot]=row end else asked[1]=state.pick end
+        for i=1,6 do
+        local row,b=asked[i],ui.controls["request"..i]
         if b then
             assert(row and c:topAt(b)==b and b:IsVisible())
-            assert(b.sub:GetText():find(", about "..row.eta.." min",1,true),"Request must keep the wait")
+            if not square then assert(b.sub:GetText():find(", about "..row.eta.." min",1,true),"Request must keep the wait") end
             if state.draft then assert(not b:IsProtected())
             else
                 assert(b:GetParent()==c.env.UIParent and b:IsProtected())
                 assert(b:GetAttribute("macrotext1")=="/w "..row.name.." "..c.W.Services.Line(row.place))
                 local r,root,scale=H.rect(b),H.rect(ui.frame),ui.frame:GetScale()
-                assert(math.abs(r.l-root.l-112*scale)<.01)
-                assert(math.abs(root.b+root.h-r.b-r.h-466*scale)<.01)
-                assert(math.abs(r.w-238*scale)<.01 and math.abs(r.h-48*scale)<.01)
+                local x,y,bw,bh=112,466,238,48
+                if square then x,y,bw,bh=424,266+(i-1)*30,64,25 end
+                assert(math.abs(r.l-root.l-x*scale)<.01)
+                assert(math.abs(root.b+root.h-r.b-r.h-y*scale)<.01)
+                assert(math.abs(r.w-bw*scale)<.01 and math.abs(r.h-bh*scale)<.01)
                 local detail=E.nameOf(b)..(" over the window WuberLocal (boxes meet, %.0f x %.0f)"):format(r.w,r.h)
                 overlays[detail]=(overlays[detail] or 0)+1
             end
+        end
         end
     end
     for _,item in ipairs(issues) do
@@ -55,13 +66,14 @@ local function check(c)
 end
 
 local function click(c,id)
-    local b=assert(c.W.UI.controls[id],c.W.UI.tab.." missing "..id)
+    local b=assert(c.W.UI.controls[id],(c.W.UI.sheet or c.W.UI.tab).." missing "..id)
     assert(c:clickOn(b)==b,id)
     c:moveMouse(32,32)
+    c.world:advance(.5) -- pages slide and numbers roll for less than this
     check(c)
 end
 local function set(c,text)
-    c:type(c.W.UI.controls.boardPlace,text,true)
+    c:type(c.W.UI.controls.place,text,true)
     check(c)
 end
 local function visibility(env)
@@ -72,12 +84,15 @@ local function visibility(env)
     env.UnregisterStateDriver=function(_,key) assert(key=="visibility") end
 end
 
-local function run(locale,width,height)
+local function run(locale,width,height,layout)
     local w=H.NewWorld({frameStep=.1})
     local function add(name,role)
-        return w:addClient(name,{class=role,spot="Ratchet",faction="Horde",shards=10,
+        local c=w:addClient(name,{class=role,spot="Ratchet",faction="Horde",shards=10,
             locale=locale,screenW=width,screenH=height,prepare=visibility})
+        c.W.db.layout=layout
+        return c
     end
+    local square=layout=="window"
     local r=add("Emil Rider","ROGUE")
     local drivers={}
     for _,name in ipairs({"Mira Water","Shadowfang Spellbound","Ash Ember","Aurora Dawn","Ember Vale"}) do
@@ -87,8 +102,7 @@ local function run(locale,width,height)
     w:advance(4)
     r:slash("/wuber")
     click(r,"tile3")
-    click(r,"network")
-    assert(not B.State().connected and not B.State().searched)
+    assert(B.State().place.name=="Ratchet" and not B.State().connected and not B.State().searched)
     assert(r.W.UI.controls.joinBoard)
     click(r,"findLive")
     assert(not B.State().searched and not next(r.prefixes) and #w.addonLog==0)
@@ -97,21 +111,17 @@ local function run(locale,width,height)
     w:advance(1)
     check(r)
     assert(B.State().connected and not r.W.UI.controls.joinBoard and not B.State().searched)
-    click(r,"boardStop")
-    r:slash("/wuber find Ratchet")
-    r:type(r.W.UI.controls.query,"DM",false)
-    click(r,"network")
-    assert(r.W.UI.tab=="Ride" and not r.W.view.place)
-    r:type(r.W.UI.controls.query,"Ratchet",false)
-    click(r,"network")
+    -- Words that fit several places search nothing. Words that fit one are used.
+    r:type(r.W.UI.controls.place,"DM",false)
+    click(r,"findLive")
+    assert(r.W.UI.tab=="Home" and not B.State().searched and #w.addonLog==0)
+    set(r,"Ratchet")
     assert(B.State().place.name=="Ratchet" and #w.addonLog==0)
-    click(r,"boardStop")
     click(r,"Drive")
-    click(r,"runDuty")
-    assert(not B.State().ready.eligible)
+    assert(not B.Setup().ready.eligible)
     click(r,"confirmReady")
-    assert(not B.State().confirmed)
-    click(r,"boardStop")
+    click(r,"online")
+    assert(not B.Setup().ready.confirmed and not B.OnDuty())
     for _,c in ipairs(drivers) do c.env.JoinChannelByName("WuberRX3PvE") end
     w:advance(1)
     for i,c in ipairs(drivers) do
@@ -119,30 +129,31 @@ local function run(locale,width,height)
         c:slash("/wuber")
         click(c,"tile3")
         click(c,"Drive")
-        click(c,"runDuty")
-        assert(D.State().connected and D.State().ready.eligible)
+        assert(D.Setup().connected and D.Setup().ready.eligible)
         if i==1 then
             click(c,"confirmReady")
-            assert(D.State().confirmed)
+            assert(D.Setup().ready.confirmed)
             set(c,"Barrow Deeps: Winterspring")
-            assert(not D.State().confirmed)
+            assert(not D.Setup().ready.confirmed,"A new place kept the old confirmation")
             set(c,"Ratchet")
+            click(c,"confirmReady")
+            click(c,"Trips")
+            click(c,"Drive")
+            assert(not D.Setup().ready.confirmed,"Leaving Drive kept the confirmation")
             click(c,"queueMore")
             click(c,"paceMore")
             click(c,"queueLess")
             click(c,"paceLess")
         end
         click(c,"queueMore")
-        assert(D.State().queue==1)
+        assert(D.Setup().queue==1)
         click(c,"confirmReady")
-        assert(D.State().confirmed)
+        assert(D.Setup().ready.confirmed)
         click(c,"online")
         assert(c.W.UI.tab=="Live" and c.W.Services.Listening())
         if i==1 then
-            click(c,"editShift")
             click(c,"paceMore")
-            click(c,"saveWait")
-            assert(c.W.Board.OnDuty() and c.W.Board.State().minutes==3)
+            assert(D.OnDuty() and D.Setup().minutes==3)
         end
     end
     assert(#w.addonLog==0)
@@ -153,23 +164,39 @@ local function run(locale,width,height)
     click(r,"findLive")
     w:advance(1.6)
     check(r)
-    assert(#B.State().rows==4 and B.State().pages==2 and B.State().found==5 and #w.addonLog==6)
+    assert(B.State().found==5 and #w.addonLog==6)
+    assert(#B.State().rows==(square and 5 or 4) and B.State().pages==(square and 1 or 2))
     local first=B.State().pick
     assert(first and first.index==1 and r.W.UI.controls.request1)
     click(r,"mode")
     assert(B.State().draft)
-    click(r,"more")
-    assert(#B.State().rows==1 and B.State().pick==first)
-    click(r,"more")
+    if not square then
+        click(r,"more")
+        assert(#B.State().rows==1 and B.State().pick==first)
+        click(r,"more")
+    end
     click(r,"mode")
     click(r,"row3")
     assert(B.State().pick.index==3)
-    click(r,"ignore")
-    assert(B.State().pick.index==1 and B.State().found==4 and not r.W.UI.controls.request1)
+    click(r,square and "ignore3" or "ignore")
+    assert(B.State().pick.index==1 and B.State().found==4)
     w:advance(1)
     check(r)
-    assert(r.W.UI.controls.request1)
-    click(r,"changeBoard")
+    assert(r.W.UI.controls.request1 and not (square and r.W.UI.controls.request3))
+    -- All of it is still here in the other layout, with the same search.
+    local sent,kept=B.State().sent,B.State().pick
+    click(r,"layout")
+    assert(B.State().sent==sent and B.State().pick==kept and B.State().found==4 and #w.addonLog==6)
+    click(r,"layout")
+    if square then
+        set(r,"SM")
+        click(r,"tile3")
+    else
+        click(r,"change")
+        set(r,"SM")
+    end
+    click(r,"Trips")
+    click(r,"Ride")
     assert(not B.State().searched and not r.W.UI.controls.request1)
     set(r,"SM")
     assert(B.State().place.name=="Scarlet Monastery")
@@ -177,14 +204,16 @@ local function run(locale,width,height)
     click(r,"findLive")
     w:advance(11)
     check(r)
-    assert(#B.State().rows==0 and #w.addonLog==7)
+    assert(#B.State().rows==0 and #w.addonLog==7 and #r:findText("No one answered")==1)
     click(r,"boardStop")
     assert(not r.W.Services.Route() and r.W.UI.tab=="Home")
-    print("Checked live handset and overlays",locale,width,height)
+    print("Checked live "..layout.." and overlays",locale,width,height)
 end
-run("enUS",1280,720)
-run("enUS",390,412)
-run("deDE",1024,768)
+for _,layout in ipairs({"phone","window"}) do
+    run("enUS",1280,720,layout)
+    run("enUS",390,412,layout)
+    run("deDE",1024,768,layout)
+end
 
 -- The pick identifies even two drivers with the same shortened first name.
 -- A page emptied by Ignore must still fit its heading below the pager.

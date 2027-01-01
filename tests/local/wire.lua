@@ -3,6 +3,7 @@
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0]=path
 local room,prefix,event="WuberRX3PvE","RX3PV460","CHAT_MSG_ADDON"
 local rider,driver="Emil Rider","Ash Ember"

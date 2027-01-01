@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Wuber RX3 |cffadff38Private Test|r
-## Notes: Classic phone with optional live driver search, readiness checks, wait estimates and offline practice.
+## Notes: A phone or a classic window. Optional live driver search, wait estimates, readiness checks and offline practice.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
 ## Version: 4.7.0
@@ -18,21 +18,27 @@ RX3\Labels.lua
 RX3\Places.lua
 RX3\Travel.lua
 RX3\Studio.lua
+RX3\Motion.lua
 RX3\Discovery.lua
 RX3\Local.lua
 RX3\Services.lua
 RX3\PickupData.lua
 RX3\PickupScene.lua
 RX3\Phone.lua
+RX3\Window.lua
 RX3\Practice.lua
 RX3\Interface.lua
+RX3\Art.lua
 RX3\Pages.lua
 RX3\Request.lua
 RX3\Live.lua
 RX3\Readiness.lua
 RX3\Wire.lua
 RX3\Network.lua
-RX3\Board.lua
+RX3\Ride.lua
+RX3\Drive.lua
+RX3\Extras.lua
+RX3\Looks.lua
 RX3\Launch.lua
 # BEGIN FEATURES (written by lua5.1 tools/features.lua --write, never by hand)
 # END FEATURES

@@ -3,6 +3,7 @@
 local path = arg[0]
 arg[0] = "tests/run.lua"
 local H = dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0] = path
 H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] =
     "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Places.lua\nRX3\\Travel.lua\n"

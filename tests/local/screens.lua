@@ -3,12 +3,14 @@
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0]=path
 local TL=dofile("tools/preview/textlayout.lua")
 local E=assert(loadfile("tests/layout/engine.lua"))(H)
 local tag=E.tag({Wuber=H.ADDONS.Wuber})
 local failures={}
-local function run(locale,width,height)
+local function run(locale,width,height,layout)
+    local square=layout=="window"
     H.textMetrics=TL
     H.localeFonts=TL.LF
     local w=H.NewWorld()
@@ -18,8 +20,10 @@ local function run(locale,width,height)
         mentioned={["Other Player"]=1},drive=true,price=10000,adChannels="general",
         rx3Local={schema=1,active=true,theme={accent="|c",base="broken"},history={{name="Name"}},keep=false}}
     local function add(name,role)
-        return w:addClient(name,{class=role,spot="Ratchet",faction="Horde",locale=locale,
+        local c=w:addClient(name,{class=role,spot="Ratchet",faction="Horde",locale=locale,
             savedAfterFiles=true,saved={Wuber=name==a and legacy or nil},screenW=width,screenH=height})
+        c.W.db.layout=layout
+        return c
     end
     local driver,rider=add(a,"WARLOCK"),add(b,"ROGUE")
     local W=driver.W
@@ -39,7 +43,7 @@ local function run(locale,width,height)
         for _,row in ipairs(scan.texts) do if row.text~="" then count=count+1 end end
         assert(count>5,"UI was not measured")
         for _,item in ipairs(issues) do
-            local key=locale.." "..client.W.UI.tab.." "..item.kind.." "..item.what.." "..item.detail
+            local key=locale.." "..layout.." "..(client.W.UI.sheet or client.W.UI.tab).." "..item.kind.." "..item.what.." "..item.detail
             failures[key]=true
         end
     end
@@ -47,69 +51,90 @@ local function run(locale,width,height)
         x=x or driver
         local target=assert(x.W.UI.controls[id],id.." on "..tostring(x.W.UI.tab))
         assert(x:clickOn(target)==target,id)
+        x:moveMouse(4,4)
+        w:advance(.5) -- pages slide for less than this
         check(x)
     end
     local function edit(id,str,enter,x)
         x=x or driver
         x:type(assert(x.W.UI.controls[id],id),str,enter)
+        w:advance(.5)
         check(x)
     end
     clean()
     assert(not W.UI.Visible() and not W.db.active and not W.Discovery.Current())
     assert(W.db.theme.accent=="A974F5" and #W.journal==0 and legacy.drive)
     driver:slash("/wuber")
+    w:advance(.5) -- new words are measured again once WoW has the font
     check(driver)
-    assert(W.UI.tab=="Home" and W.UI.frame:GetWidth()==376 and W.UI.frame:GetHeight()==657)
-    for i=1,4 do assert(W.UI.controls["tile"..i]) end
+    assert(W.UI.tab=="Home" and W.UI.frame:GetWidth()==(square and 510 or 376) and W.UI.frame:GetHeight()==(square and 570 or 657))
+    for i=1,3 do assert(W.UI.controls["tile"..i]) end
     click("tile2")
     assert(W.view.place.name=="Scarlet Monastery")
+    click("Drivers") click("fold")
+    assert(W.UI.frame:GetWidth()==(square and 870 or 736) and W.UI.foldScene.map:IsVisible())
     click("fold")
-    assert(W.UI.frame:GetWidth()==736 and W.UI.foldScene.map:IsVisible())
-    click("tile3") click("fold")
-    assert(W.UI.frame:GetWidth()==376 and not W.UI.foldScene.map:IsVisible())
-    click("tile1") click("summon")
+    assert(W.UI.frame:GetWidth()==(square and 510 or 376) and not W.UI.foldScene.map:IsVisible())
+    click("goBack") click("tile1") click(square and "quickRide" or "summon")
     assert(W.Discovery.Current().place.name=="Ironforge")
     click("cancel") click("again")
-    click("Ride") click("quiet") click("quietMode") click("dnd") click("dnd")
-    click("Eats") click("kind2") click("kind3") click("more") click("less") click("refresh")
-    click("Ride") click("tile4") click("Ride") click("Drivers")
+    assert(W.UI.tab=="Home" and not W.Discovery.Current())
+    click("quiet") click("quietMode") click("quietMode") click("dnd") click("dnd") click("imp") click("imp") click("goBack")
+    assert(W.UI.tab=="Home" and not W.UI.sheet and not W.db.quiet and not W.db.dnd and W.db.imp)
+    click("Eats") click("mage") click("waterMore") click("foodMore") click("foodLess") click("clear") click("foodMore") click("order")
+    click("editOrder") click("order") click("finish")
+    click("bagopen") click("bagFood") click("bagWater") click("wantMore") click("wantLess") click("refresh")
+    click("choose")
+    assert(W.UI.tab=="Ride")
+    click("goBack")
+    assert(W.UI.tab=="Eats" and W.view.eats.page=="bag")
+    click("Ride") click("Drivers")
     assert(W.UI.tab=="Drivers" and W.UI.controls.book1 and not W.UI.controls.book4)
     click("change")
     assert(W.UI.tab=="Ride")
     click("next") click("prev")
     edit("query","Ratchet",true)
-    assert(W.view.place.name=="Ratchet")
-    click("star") click("saved") click("route1")
-    assert(W.view.place.name=="Ratchet")
-    click("use")
-    assert(W.UI.tab=="Drivers")
+    assert(W.view.place.name=="Ratchet" and W.UI.tab=="Drivers")
+    click("change") click("star") click("saved") click("route1")
+    assert(W.view.place.name=="Ratchet" and W.db.favourites.Ratchet)
+    click("change") click("star") click("here")
+    assert(not W.db.favourites.Ratchet and W.UI.tab=="Drivers")
+    edit("destination","Ratchet",true)
     click("book1")
     assert(W.Discovery.Current().place.name=="Ratchet")
-    click("cancel") click("copyRecap") click("again")
-    click("Drive") click("kind2") click("more") click("refresh") click("less") click("kind1")
-    click("add")
+    click("cancel") click("copyRecap") click("rideAgain") click("cancel") click("again")
+    click("Drive") click("queueMore") click("paceMore") click("queueLess") click("paceLess") click("checklist")
+    click("add") click("role2") click("kind2") click("kind1")
     edit("amount","2.125",false) click("record")
     assert(#W.journal==1 and W.journal[1].copper==21250 and #W.db.history==0)
     click("retain")
     assert(W.db.keep and #W.db.history==1)
     click("clear") click("clear")
     assert(#W.db.history==0)
+    click("privacy") click("goBack")
     click("Studio")
-    for i=1,11 do click("next") end
-    click("minus") click("plus")
+    for i=1,11 do click("theme"..i) end
+    click("cancel")
+    assert(W.db.theme.accent=="A974F5")
+    click("theme2") click("tryOn") click("apply")
+    assert(W.db.theme.accent=="A6FF00" and W.db.layout==(square and "window" or "phone"))
+    click("tab-looks") click("scaleLess") click("scaleMore") click("motion") click("motion") click("icon") click("icon") click("imp") click("imp")
+    click("tab-colours") click("accent7") click("base2")
     edit("accent","75E1EB",false)
     click("apply")
     assert(W.db.theme.accent=="75E1EB")
-    click("store") click("next") click("load")
+    click("tab-slots") click("slot3") click("store") click("tab-themes") click("theme1") click("apply")
+    click("tab-slots") click("store") click("load") click("load") click("apply")
     assert(W.db.theme.accent=="75E1EB")
-    click("export") click("next") click("import")
+    click("tab-colours") click("export") click("import")
     assert(W.db.theme.accent=="75E1EB")
-    click("motion") click("icon") click("icon") click("reset")
-    click("Ride")
+    click("reset")
+    assert(W.db.theme.accent=="A974F5" and W.db.layout==(square and "window" or "phone"))
+    if square then click("Ride") else click("goBack") end
     -- Exercise the widest destination, every simulated outcome and the recap field.
     driver:slash("/wuber drivers Barrow Deeps: Winterspring")
     check(driver)
-    click("Ride") click("Drivers")
+    click("goBack") click("Drive") click("Ride") click("Drivers")
     click("together")
     for i=1,3 do
         click("scenario"..i)
@@ -137,7 +162,7 @@ local function run(locale,width,height)
     assert(W.Discovery.Current().state=="expired")
     click("copyRecap",rider) click("close",rider)
     click("again") click("book1")
-    click("practice")
+    driver:slash("/wuber practice")
     assert(W.Practice.IsShown() and not W.Discovery.Current())
     w:addBot("Other Player",{spot="Ratchet"})
     w:advance(60)
@@ -150,16 +175,18 @@ local function run(locale,width,height)
     assert(not W.view.place)
     click("route1")
     click("help") click("close")
-    for _,cmd in ipairs({"ad","driver","trade","auto","vig","crew","join","bounty","settings","eats","ride","map Ratchet","close"}) do
+    for _,cmd in ipairs({"ad","driver","trade","auto","vig","crew","join","bounty","settings","eats","bags","layout","layout","ride","map Ratchet","close"}) do
         driver:slash("/wuber "..cmd)
         clean()
     end
     assert(not W.UI.Visible())
-    print("Checked UI, journal, discovery, appearance, practice isolation and command handling",locale,width,height)
+    print("Checked UI, journal, discovery, appearance, practice isolation and command handling",locale,width,height,layout)
 end
 for _,case in ipairs({{"enUS",1280,720},{"enUS",390,412},{"deDE",1024,768},{"frFR",1024,768},
         {"esMX",1024,768},{"esES",1024,768},{"ptBR",1024,768},{"ruRU",1024,768},{"zhCN",1024,768},
-        {"zhTW",1024,768},{"koKR",1024,768}}) do run(unpack(case)) end
+        {"zhTW",1024,768},{"koKR",1024,768}}) do
+    for _,layout in ipairs({"phone","window"}) do run(case[1],case[2],case[3],layout) end
+end
 local n=0
 for key in pairs(failures) do n=n+1 print(key) end
 assert(n==0,n.." distinct layout problems")

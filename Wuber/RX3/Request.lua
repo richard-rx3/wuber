@@ -34,7 +34,7 @@ local function erase(b)
     b:Hide()
     b:SetAttribute("type1",nil)
     b:SetAttribute("macrotext1",nil)
-    b.action,b.check,b.hint=nil,nil,nil
+    b.action,b.check,b.hint,b.arm=nil,nil,nil,nil
     b.msg,b.box,b.pending=nil,nil,nil
 end
 function R.Clear()
@@ -57,7 +57,8 @@ function R.Sweep()
 end
 local function before(b)
     if InCombatLockdown() then return end
-    if not b.check or not b.check() then erase(b) end
+    if not b.check or not b.check() then erase(b)
+    elseif b.arm then b.arm() end
 end
 local function after(b,mouse,down)
     if down or mouse~="LeftButton" or InCombatLockdown() then return end
@@ -71,7 +72,8 @@ local function make()
     b:SetFrameStrata("DIALOG")
     b:RegisterForClicks("LeftButtonUp")
     b:SetAttribute("useOnKeyDown",false)
-    b.fill=W.Phone.Round(b,"BACKGROUND",0,20)
+    b.lip=W.Phone.Round(b,"BACKGROUND",0,20,0,2,1,1)
+    b.fill=W.Phone.Round(b,"BACKGROUND",1,20,0,0,1,1)
     b.caption=b:CreateFontString(nil,"OVERLAY")
     b.caption:SetPoint("CENTER")
     b.caption:SetJustifyH("CENTER")
@@ -84,23 +86,18 @@ local function make()
     W.Theme.Font(b.sub,false,12)
     b:SetScript("PreClick",before)
     b:SetScript("PostClick",after)
-    b:SetScript("OnEnter",function(self)
-        if not self.hint or not U.status then return end
-        U.status:SetText(self.hint)
-        -- Keep the request instructions instead of showing a partial command.
-        if U.tab=="Board" and U.status:GetStringWidth()>U.status:GetWidth() then
-            U.status:SetText(U.last or "")
-        end
-    end)
-    b:SetScript("OnLeave",function()
-        if U.status then U.status:SetText(U.last or "") end
-    end)
+    -- Hover and press change colour only. This button never moves, scales or fades.
+    b:SetScript("OnEnter",function(self) self.shade(.13) U.Hover(self) end)
+    b:SetScript("OnLeave",function(self) self.shade(0) U.Hover(nil,self) end)
+    b:SetScript("OnMouseDown",function(self) self.shade(-.16) end)
+    b:SetScript("OnMouseUp",function(self) self.shade(0) end)
+    b.shade=function() end
     return b
 end
 function R.Init()
     if ready or InCombatLockdown() or type(RegisterStateDriver)~="function"
         or type(UnregisterStateDriver)~="function" then return end
-    for i=1,4 do
+    for i=1,6 do
         local ok,b=pcall(make)
         if not ok then return end
         pool[i]=b
@@ -108,11 +105,24 @@ function R.Init()
     ready=true
 end
 function R.Available() return ready end
--- look is optional: {title=,sub=,fill=,ink=}. Without it the button reads Request.
+local WHITE,BLACK={1,1,1},{0,0,0}
+-- look is optional: {title=,sub=,fill=,ink=,r=,arm=}. Without it the button reads Request.
 local function paint(b,w,h,look)
     local title,sub=look and look.title or "Request",look and look.sub
-    b.fill:SetColorTexture(unpack(W.palette[look and look.fill or "accent"]))
-    b.fill:SetRadius(math.min(h/2,20))
+    local mix,c=W.Kit.Mix,W.palette[look and look.fill or "accent"]
+    local r=math.min(h/2,look and look.r or U.Square() and 3 or 17)
+    local drop=h<30 and 0 or U.Square() and 2 or 3
+    b.fill.radius,b.lip.radius,b.fill.w,b.lip.w=r,r,nil,nil
+    b.fill:Move(0,0,w,h-drop)
+    b.fill:Show()
+    b.lip:Move(0,2,w,h-2)
+    b.lip:SetShown(drop>0)
+    b.lip:SetColorTexture(unpack(mix(c,BLACK,.42)))
+    b.shade=function(k)
+        local now=mix(c,k<0 and BLACK or WHITE,math.abs(k))
+        W.Phone.Ramp(b.fill,mix(now,WHITE,.12),now)
+    end
+    b.shade(b:IsMouseOver() and .13 or 0)
     b.caption:ClearAllPoints()
     b.sub:ClearAllPoints()
     W.Theme.Font(b.caption,true,sub and 15 or 12)
@@ -121,9 +131,9 @@ local function paint(b,w,h,look)
     b.caption:SetWidth(w-8)
     b.sub:SetWidth(w-8)
     if sub then
-        b.caption:SetPoint("CENTER",b,"CENTER",0,10)
-        b.sub:SetPoint("CENTER",b,"CENTER",0,-11)
-    else b.caption:SetPoint("CENTER") end
+        b.caption:SetPoint("CENTER",b,"CENTER",0,11)
+        b.sub:SetPoint("CENTER",b,"CENTER",0,-8)
+    else b.caption:SetPoint("CENTER",b,"CENTER",0,drop/2) end
     local ink=W.palette[look and look.ink or "label"]
     b.caption:SetTextColor(unpack(ink))
     b.sub:SetTextColor(unpack(ink))
@@ -138,7 +148,7 @@ function R.Bind(i,x,y,w,h,row,check,action,native,look)
     -- Move it only if the page moved. Otherwise only the whisper and the words change.
     local box=("%.3f:%.3f:%.3f:%.3f:%.3f"):format(left+x,top-y,w,h,f:GetScale())
     if b.box~=box then
-        b:SetFrameLevel(f:GetFrameLevel()+5)
+        b:SetFrameLevel(f:GetFrameLevel()+14)
         b:SetScale(f:GetScale())
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",left+x,top-y)
@@ -146,7 +156,7 @@ function R.Bind(i,x,y,w,h,row,check,action,native,look)
         b.box=box
     end
     paint(b,w,h,look)
-    b.action,b.hint=action,msg
+    b.action,b.hint,b.arm=action,msg,look and look.arm
     if b.msg~=msg then
         b.msg=nil
         b:SetAttribute("macrotext1",msg)

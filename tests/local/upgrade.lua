@@ -3,6 +3,7 @@
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0]=path
 local w=H.NewWorld()
 local theme={accent="AC79F5",base="0B0B16",variant="full",art="local",dim=65,motion="low",corner=14,glass=15,glow=55}

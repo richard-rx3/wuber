@@ -3,6 +3,7 @@
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0]=path
 local TL=dofile("tools/preview/textlayout.lua")
 local E=assert(loadfile("tests/layout/engine.lua"))(H)
@@ -64,7 +65,7 @@ local function clean(w)
     end
 end
 local function click(c,id)
-    local t=assert(c.W.UI.controls[id],"No "..id.." on "..tostring(c.W.UI.tab))
+    local t=assert(c.W.UI.controls[id],"No "..id.." on "..tostring(c.W.UI.sheet or c.W.UI.tab))
     assert(c:clickOn(t)==t,id)
     clean(c.world)
     return t
@@ -434,7 +435,7 @@ local function consent()
     assert(r.W.UI.controls.livePlace:GetText()=="Ratchet")
     click(r,"enableLive")
     assert(r.W.Services.Route()==r.W.Travel.Find("Ratchet"))
-    click(r,"Drivers")
+    click(r,"goBack")
     click(r,"book1")
     r:slash("/wuber live SM")
     assert(r.W.Discovery.Active() and r.W.UI.tab=="Drivers")
@@ -526,8 +527,8 @@ local function interruption()
     local r=login(w,false,true)
     w:addBot(driverName,{spot="Ratchet",faction="Horde"})
     local changes={
-        function() click(r,"Drivers") end,
-        function() click(r,"practice") end,
+        function() click(r,"goBack") end,
+        function() r:slash("/wuber practice") end,
         function() assert(r:pressEscape()) end,
         function() click(r,"close") end,
         function() r:slash("/wuber close") end,
@@ -669,12 +670,16 @@ local function layout(locale,width,height)
     end
     r.W.UI.Draw()
     check("ignore list")
-    click(r,"newer")
+    for _,name in ipairs({"Osric Vane"}) do assert(r.W.Services.Ignore(name)) end
+    r.W.UI.Draw()
+    click(r,"more")
     check("last ignored")
     click(r,"unignore1")
     check("ignore list after removal")
-    assert(not r.W.Services.IsIgnored("River Run") and #r.W.Services.Ignored()==2)
-    click(r,"backLive")
+    assert(#r.W.Services.Ignored()==3)
+    click(r,"goBack")
+    assert(not r.W.UI.sheet and r.W.UI.tab=="Live")
+    w:advance(.5) -- the page has finished sliding
     check("private preview")
     noOutput(w)
 end
@@ -704,6 +709,10 @@ local function quietControls()
     end
     d:slash("/wuber private SM")
     assert(L.Duty()=="Offline")
+    click(d,"quietTools")
+    click(d,"quietMode")
+    assert(d.W.db.quiet and d.W.Motion.Still())
+    click(d,"goBack")
     enable(d)
     click(d,"inboxToggle")
     on()
@@ -732,13 +741,17 @@ local function quietControls()
     on()
     click(d,"inboxToggle")
     assert(L.Duty()=="Offline" and not S.Listening())
-    click(d,"quietTools")
-    idle(d)
-    assert(U.tab=="Quiet")
-    click(d,"quietMode")
-    click(d,"backLive")
-    enable(d)
     click(d,"inboxToggle")
+    on()
+    -- The sheet opens on top. The inbox under it keeps its rider and its listener.
+    click(d,"quietTools")
+    assert(U.sheet=="Quiet" and U.tab=="Live" and S.Listening() and #S.Inbox(w.time)==1)
+    click(d,"quietMode")
+    click(d,"goBack")
+    assert(not U.sheet and S.Listening() and #S.Inbox(w.time)==1 and U.controls.accept1)
+    click(d,"inboxToggle")
+    click(d,"inboxToggle")
+    w:advance(91)
     on()
     assert(U.last:find("New request",1,true),"Optional notices could not be re-enabled")
     click(d,"duty4")

@@ -4,6 +4,7 @@
 local path = arg[0]
 arg[0] = "tests/run.lua"
 local H = dofile("tests/harness.lua")
+dofile("tests/local/helpers.lua")(H)
 arg[0] = path
 local w = H.NewWorld({frameStep=0.25})
 local attempted = {}
@@ -67,7 +68,7 @@ local A, B = W.Discovery, V.Discovery
 local render,frames,last=W.PickupScene.Booking,0
 W.PickupScene.Booking=function(scene,place,driver,t,height,calm)
     assert(W.UI.Visible() and W.UI.tab=="Drivers" and A.Active())
-    assert(scene.map:IsVisible() and scene.map:GetParent()==W.UI.frame)
+    assert(scene.map:IsVisible() and scene.map:GetParent()==W.UI.page.f)
     assert(place==A.Current().place.name and driver=="Ember" and t>=0 and t<=24)
     frames,last=frames+1,t
     render(scene,place,driver,t,height,calm)
@@ -158,8 +159,8 @@ for i, name in ipairs({"Ember","Mist","Cinder"}) do
 end
 click(first,"returnDrivers")
 click(first,"change")
-first:type(W.UI.controls.query,"Ratchet",false)
-click(first,"use")
+first:type(W.UI.controls.query,"Ratchet",true)
+clean()
 assert(W.UI.tab=="Drivers" and W.view.place.name=="Ratchet")
 drivers(first,"/wuber drivers SM")
 -- Both windows have the same destination but no booking is shared.
@@ -210,11 +211,14 @@ assert(not A.Current() and not W.UI.controls.recap and W.UI.controls.book1)
 for _, route in ipairs({"DM", "Unlisted Harbor"}) do
     first:slash("/wuber discover " .. route)
     assert(W.UI.tab == "Ride" and not W.view.place and not W.UI.controls.book1)
-    click(first, "use")
-    assert(W.UI.tab == "Ride" and not A.Current())
+    first:type(W.UI.controls.query, route, true)
+    clean()
+    assert(W.UI.tab == "Ride" and not W.view.place and not A.Current())
 end
 first:slash("/wuber find Ratchet")
-click(first, "use")
+click(first, "route1")
+assert(W.UI.tab == "Home" and W.view.place.name == "Ratchet")
+click(first, "Drivers")
 assert(W.UI.tab == "Drivers" and W.view.place.name == "Ratchet")
 -- A click on the old list after editing a destination must refresh, never book.
 first:type(W.UI.controls.destination, "SM", false)
@@ -305,7 +309,7 @@ assert(map:IsVisible() and W.UI.bookingScene.dest.label:GetText()=="Kharanos")
 click(first, "cancel")
 drivers(first, "/wuber drivers Ratchet")
 click(first, "book3")
-click(first, "practice")
+first:slash("/wuber practice")
 assert(W.Practice.IsShown() and not A.Current())
 w:advance(14)
 drivers(first, "/wuber discover SM")

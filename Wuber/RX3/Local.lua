@@ -45,6 +45,9 @@ function W.InitLocal()
     local db = {
         schema=1, scale=(old.scale==.8 or old.scale==.9 or old.scale==1.1 or old.scale==1.2) and old.scale or 1,
         icon=old.icon==true, keep=old.keep==true, intro=old.intro==true,
+        -- Phone or Window. Nothing here means the first use, which asks once.
+        layout=(old.layout=="phone" or old.layout=="window") and old.layout or nil,
+        dnd=old.dnd==true, quiet=old.quiet==true, imp=old.imp~=false,
         theme=S.Normalize(old.theme) or S.Preset(1), slots=copySlots(old.slots), favourites={}, history={},
     }
     -- Switch only the untouched 4.5.2 default to Classic, once. The RX3

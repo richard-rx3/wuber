@@ -13,6 +13,7 @@ read CreateColor
 read CreateFrame
 read CreateVector2D
 read GetChannelName
+read GetCursorPosition
 read GetGameTime
 read GetInstanceInfo
 read GetItemCount

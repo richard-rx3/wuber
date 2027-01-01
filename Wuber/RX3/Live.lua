@@ -12,11 +12,13 @@ local channel,whisper="CHAT_MSG_CHANNEL","CHAT_MSG_WHISPER"
 local outgoing,pendingReply="CHAT_MSG_WHISPER_INFORM",nil
 -- Only inspect the next outgoing whisper after an explicit inbox action.
 -- The memo is the request's row (recipient, route and receipt time), never chat.
--- Online shifts share the inbox controls. Only Network may answer a matching query.
-local quiet,dnd,duty=true,false,"Offline"
+-- Online shifts share the inbox. Only Network may answer a matching query.
+-- Do not disturb and Quiet mode are the player's settings and stay on next time.
+local duty="Offline"
 local function inInbox() return duty~="Offline" end
+function L.Dnd() return W.db.dnd==true end
 function L.Duty()
-    if dnd then return "Do not disturb" end
+    if W.db.dnd then return "Do not disturb" end
     return duty
 end
 
@@ -54,7 +56,8 @@ local function playerName()
     if type(first)=="string" and type(last)=="string" then return S.Name(first.." "..last) end
 end
 L.PlayerName=playerName
-local function toggleFilter()
+function L.Filtering() return filterOff~=nil end
+function L.ToggleFilter()
     if filterOff then
         local ok,result=pcall(filterOff,channel,repeats)
         if not ok or result==false then
@@ -80,10 +83,23 @@ local function toggleFilter()
     else draw("Could not enable the repeat filter.") end
 end
 
+-- A rider's own request, watched for up to a minute after the click. Only the
+-- exact line to that driver ticks it. It means sent, never delivered or read.
+local watch
+local function listen()
+    if pendingReply or watch then return pcall(events.RegisterEvent,events,outgoing) end
+    events:UnregisterEvent(outgoing)
+    return true
+end
+function L.Watch(ask)
+    watch=ask
+    if ask then ask.untilTime=GetTime()+60 end
+    return listen()
+end
 local function clearReply()
     if pendingReply then
-        events:UnregisterEvent(outgoing)
         pendingReply=nil
+        listen()
     end
 end
 local function subscribe(event)
@@ -94,6 +110,8 @@ local function subscribe(event)
 end
 local choice,me,draft,dirty,notice,untilTime
 local page,seen,clocks=1,{},{}
+-- Shift only: when a place on the list came free, who is in the line, and the last row taken off.
+local gaps,lined,leftRow={},{},nil
 -- Do not reset cooldowns by switching destinations or reopening Live.
 local blocked,dismissed,cleanLimits={},{},false
 local function expireLimits(now)
@@ -124,8 +142,8 @@ local function info(y,msg)
 end
 local function title(label)
     text(22,128,466,27,label,17,"text",true)
-    button("quietTools",352,157,136,28,"Quiet tools",function() W.Show("Quiet") end,false,
-        "Open local spam controls. Leaving this view stops Live.")
+    button("quietTools",352,157,136,28,"Quiet tools",function() U.Sheet("Quiet") end,false,
+        "Do not disturb, quiet mode and ignored players. Opens on top.")
 end
 local function status(msg)
     notice,untilTime=msg,GetTime()+6
@@ -136,7 +154,9 @@ local function stop()
     if S.Route() then subscribe(nil) end
     S.Stop()
     R.Clear()
+    L.Watch(nil)
     page,seen,clocks,duty=1,{},{},"Offline"
+    gaps,lined,leftRow={},{},nil
     me,dirty,draft,notice,untilTime=nil,nil,nil,nil,nil
 end
 function L.Stop()
@@ -148,9 +168,11 @@ local function current()
 end
 local function resetList()
     page,seen,clocks=1,{},{}
+    gaps,lined,leftRow={},{},nil
     notice,untilTime=nil,nil
 end
 function L.Open(query,whispersOnly)
+    if W.Board.OnDuty() then W.Show("Drive","End your shift first.") return end
     if W.Discovery.Active() then
         W.Show("Drivers","Finish or cancel your simulation before starting a live test.")
         return
@@ -190,15 +212,15 @@ end
 -- Enter the same private request inbox after an explicit driver check-in.
 -- No channel parser or public offers are active during a shift.
 function L.StartShift(place)
-    if dnd then return false,"Turn off Do not disturb in Quiet tools first." end
     me=playerName()
     if not me or not S.Start(place) then
         return false,"Check your full name and destination."
     end
     private,choice,A.place,duty=true,place,place,"Available"
     resetList()
-    S.InboxOn(true)
-    subscribe(whisper)
+    local listening=not W.db.dnd
+    S.InboxOn(listening)
+    subscribe(listening and whisper or nil)
     return true
 end
 local function setDuty(value)
@@ -206,7 +228,7 @@ local function setDuty(value)
     if value==duty then return end
     duty=value
     S.Start(choice)
-    local listening=inInbox() and duty=="Available" and not dnd
+    local listening=inInbox() and duty=="Available" and not W.db.dnd
     S.InboxOn(listening)
     if inInbox() then subscribe(listening and whisper or nil)
     else subscribe(private and whisper or channel) end
@@ -216,26 +238,48 @@ end
 local function inbox()
     setDuty(inInbox() and "Offline" or "Available")
 end
-local function toggleDnd()
-    dnd=not dnd
+function L.ToggleDnd()
+    W.db.dnd=not W.db.dnd
     if current() and inInbox() then
-        local listening=duty=="Available" and not dnd
+        local listening=duty=="Available" and not W.db.dnd
         S.InboxOn(listening)
         subscribe(listening and whisper or nil)
         resetList()
     end
     draw()
 end
+-- The four parts of the shift switch. DND is the player's setting, the rest are this shift's.
+L.DUTIES={"Available","Busy","Away","DND"}
+function L.ShiftDuty() return W.db.dnd and 4 or duty=="Busy" and 2 or duty=="Away" and 3 or 1 end
+function L.SetShift(i)
+    if not current() or not inInbox() or i==L.ShiftDuty() then return end
+    if i==4 then L.ToggleDnd() return end
+    W.db.dnd=false
+    duty="" -- always a change, so the list and the whisper listener start clean
+    setDuty(L.DUTIES[i])
+end
+-- On a shift the row itself is the notice.
 local function notify(msg)
-    if not quiet then status(msg) end
+    if not W.db.quiet and not W.Board.OnDuty() then status(msg) end
 end
 events:SetScript("OnEvent",function(_,event,...)
+    if event==outgoing and watch and not pendingReply then
+        local ask,body,target=watch,...
+        if W.Plain(body)==S.Line(ask.place) and S.Name(target)==ask.name then
+            ask.seen=true
+            L.Watch(nil)
+            W.Art.Hop("imp",130)
+            if U.Visible() and W.view.asked then draw() end
+        end
+        return
+    end
     if not current() or not S.Route() or not me then return end
     if event==outgoing then
         local row=pendingReply
         clearReply()
         if row and S.NoteReply(row,GetTime(),...) then
             dirty=true
+            W.Board.Note("answered",row.name)
             status("Reply sent. Check chat before inviting manually.")
         elseif row then
             status("No exact match. Check your whispers before replying again.")
@@ -254,6 +298,8 @@ events:SetScript("OnEvent",function(_,event,...)
     elseif event==whisper and S.Listening() then
         if now>=(dismissed[sender:lower()] or 0) and S.Incoming(now,false,...) then
             dirty=true
+            W.Board.Note("asked",sender)
+            W.Art.Hop("imp",190)
             notify("New request. Accept prepares a private reply. You control all invitations.")
         end
     elseif private and not inInbox() and event==whisper and S.PrivateOffer(now,...) then
@@ -299,17 +345,19 @@ local function ready(row,now)
     return current() and S.Route()==row.place and not inInbox() and not S.IsIgnored(row.name)
         and L.Cooling(row.name,now)==0 and find(row.name,now)~=nil
 end
-local function asked(row,isDraft)
+-- 5 s before the next request to anyone, 30 s before the same driver.
+function L.Cool(name)
     local now=GetTime()
     nextClick=now+5
     cleanLimits=true
-    blocked[row.name:lower()]=now+30
+    blocked[name:lower()]=now+30
+end
+local function asked(row,isDraft)
+    L.Cool(row.name)
     status(isDraft and "Draft opened. Check the name and press Enter to send, or Escape to discard."
         or "Whisper attempted. Check chat. If it failed, choose Draft after the 30s cooldown.")
     draw(notice)
-    return notice
 end
-L.Asked=asked
 local function offer(i,row,y,now)
     text(22,y+3,174,40,(row.name:gsub("-","\n")),12,"text",true)
     local clock=text(198,y+3,61,40,"",11,"muted",false,"CENTER")
@@ -333,38 +381,47 @@ local function offer(i,row,y,now)
         else tell("Chat is unavailable. Whisper the sender manually.") end
     end,true,"Prepare a whisper to "..row.name..". Press Enter to send.")
 end
+-- Accept only drafts. Enter in WoW chat sends it, Escape throws it away.
+function L.Accept(row)
+    if not S.CanReply(row,GetTime()) then
+        draw("Request expired or already answered.")
+        return
+    end
+    clearReply()
+    if R.Draft(row.name,row.place,true) then
+        pendingReply=row
+        local ok,res=listen()
+        if ok and res~=false then
+            status("Reply draft only. Enter sends it. Escape leaves the request open.")
+        else
+            pendingReply=nil
+            status("Press Enter to send. This client cannot verify replies. Check chat.")
+        end
+    else
+        status("Could not open chat. Retry or reply manually. No reply confirmed.")
+    end
+    draw()
+end
+function L.Dismiss(row)
+    if pendingReply and pendingReply.name==row.name then clearReply() end
+    if S.Dismiss(row,GetTime()) then limitDismiss(row.name,GetTime()) end
+    W.Board.Note("dismissed",row.name)
+    for i,name in ipairs(seen) do
+        if name==row.name then leftRow={slot=i,label=(row.name:gsub("-"," ")),at=GetTime()} end
+    end
+    if not W.Board.OnDuty() then status("Removed locally. Repeat requests from this rider pause for 30s.") end
+    draw()
+end
 local function incoming(i,row,y)
     text(22,y+2,205,40,(row.name:gsub("-","\n")),12,"text",true)
     clocks[row.name]=text(228,y+2,52,40,"",11,"muted",false,"CENTER")
     if row.replied then
         text(281,y+4,103,35,"Replied",11,"accent",true,"CENTER")
     else
-        button("accept"..i,281,y+5,103,34,"Accept",function()
-            if not S.CanReply(row,GetTime()) then
-                draw("Request expired or already answered.")
-                return
-            end
-            clearReply()
-            if R.Draft(row.name,row.place,true) then
-                local ok,res=pcall(events.RegisterEvent,events,outgoing)
-                if ok and res~=false then
-                    pendingReply=row
-                    status("Reply draft only. Enter sends it. Escape leaves the request open.")
-                else
-                    status("Press Enter to send. This client cannot verify replies. Check chat.")
-                end
-            else
-                status("Could not open chat. Retry or reply manually. No reply confirmed.")
-            end
-            draw()
-        end,true,"Draft a reply. Only an exact outgoing reply marks this row Replied.")
+        button("accept"..i,281,y+5,103,34,"Accept",function() L.Accept(row) end,true,
+            "Draft a reply. Only an exact outgoing reply marks this row Replied.")
     end
-    button("dismiss"..i,390,y+5,98,34,row.replied and "Done" or "Dismiss",function()
-        if pendingReply and pendingReply.name==row.name then clearReply() end
-        if S.Dismiss(row,GetTime()) then limitDismiss(row.name,GetTime()) end
-        status("Removed locally. Repeat requests from this rider pause for 30s.")
-        draw()
-    end)
+    button("dismiss"..i,390,y+5,98,34,row.replied and "Done" or "Dismiss",function() L.Dismiss(row) end)
 end
 local function tickClocks(now,rows)
     for _,r in ipairs(rows) do
@@ -374,31 +431,76 @@ local function tickClocks(now,rows)
 end
 -- Keep each sender in its own slot. A disappearing offer cannot move a
 -- different person's Request button under the pointer. Refresh compacts.
+local function perPage()
+    if not W.Board.OnDuty() then return 4 end
+    return U.Square() and 5 or 3
+end
 local function compact(rows)
-    seen={}
+    seen,gaps={},{}
     for i,r in ipairs(rows) do seen[i]=r.name end
-    page=math.min(page,math.max(1,math.ceil(#seen/4)))
+    page=math.min(page,math.max(1,math.ceil(#seen/perPage())))
 end
 local function sync(rows)
-    if #rows==0 then page,seen=1,{} end
+    if #rows==0 then page,seen,gaps=1,{},{} end
+    local now,per,shift=GetTime(),perPage(),W.Board.OnDuty()
     local present={}
     for _,row in ipairs(rows) do present[row.name]=row end
     local used={}
     for i,name in ipairs(seen) do
-        if present[name] then used[name]=true else seen[i]=false end
+        if present[name] then used[name]=true
+        elseif name then seen[i],gaps[i]=false,now end
     end
     for _,r in ipairs(rows) do
         if not used[r.name] then
             local slot=#seen+1
-            -- At most 20 active posts and four reserved screen positions.
-            -- Reuse gaps only on a page the player cannot currently click.
+            -- At most 20 active posts. Reuse a gap on a page the player cannot
+            -- click now. On a shift a gap a second old is safe to fill as well.
             for i,v in ipairs(seen) do
-                if not v and math.ceil(i/4)~=page then slot=i break end
+                if not v and (math.ceil(i/per)~=page or shift and now-(gaps[i] or now)>=1) then slot=i break end
             end
-            seen[slot]=r.name
+            seen[slot],gaps[slot]=r.name,nil
         end
     end
+    page=math.min(page,math.max(1,math.ceil(#seen/per)))
     return present
+end
+---------------------------------------------------------------------------
+-- What the shift page draws
+---------------------------------------------------------------------------
+function L.Waiting()
+    local n=0
+    if inInbox() then
+        for _,row in ipairs(S.Inbox(GetTime())) do if not row.replied then n=n+1 end end
+    end
+    return n
+end
+function L.Riders()
+    local now=GetTime()
+    local rows=S.Inbox(now)
+    local present=sync(rows)
+    local per=perPage()
+    local out={rows={},count=#rows,page=page,pages=math.max(1,math.ceil(#seen/per)),listening=S.Listening(),gap=false}
+    for i,name in ipairs(seen) do
+        local row=name and present[name]
+        if not row then out.gap=true
+        elseif math.ceil(i/per)==page then
+            out.rows[(i-1)%per+1]={row=row,label=(name:gsub("-"," ")),at=row.at,replied=row.replied,
+                lined=lined[name],drafted=pendingReply~=nil and pendingReply.name==name}
+        end
+    end
+    if leftRow and now-leftRow.at<.2 and math.ceil(leftRow.slot/per)==page then
+        out.left={slot=(leftRow.slot-1)%per+1,label=leftRow.label,at=leftRow.at}
+    end
+    return out
+end
+function L.AddToLine(row)
+    if not lined[row.name] and W.Board.Adjust(1,0) then lined[row.name]=true draw() end
+end
+function L.CloseGaps() compact(S.Inbox(GetTime())) draw() end
+function L.TurnPage(d)
+    local last=math.max(1,math.ceil(#seen/perPage()))
+    page=(page-1+d)%last+1
+    draw()
 end
 local function live()
     local now=GetTime()
@@ -406,17 +508,12 @@ local function live()
     local present=sync(rows)
     local isInbox=inInbox()
     local last=math.max(1,math.ceil(#seen/4))
-    local shift=W.Board.OnDuty()
     title(isInbox and "Driver inbox" or private and "Private offers" or "Services offers")
     text(22,159,322,26,choice.name,15,"accent",true)
-    if shift then
-        button("editShift",22,190,182,31,"Edit wait",W.Board.Edit,false,"Adjust your queue and estimate without clearing the inbox.")
-    else
-        button("inboxToggle",22,190,182,31,isInbox and "Off duty / Offers" or "On duty / Inbox",inbox,false,
+    button("inboxToggle",22,190,182,31,isInbox and "Off duty / Offers" or "On duty / Inbox",inbox,false,
         isInbox and "Clear requests and return to offers." or "Clear offers and open your local inbox. No status is broadcast.")
-    end
     if isInbox then
-        button("dnd",210,190,140,31,dnd and "DND on" or "DND off",toggleDnd,dnd,
+        button("dnd",210,190,140,31,W.db.dnd and "DND on" or "DND off",L.ToggleDnd,W.db.dnd,
             "Do not disturb pauses new requests and clears the inbox. It does not block WoW chat.")
     else
         button("mode",210,190,140,31,draft and "Draft mode" or "One-click mode",function()
@@ -425,10 +522,7 @@ local function live()
             draw()
         end,false,"Switch between a direct whisper and a draft you send with Enter.")
     end
-    button("stopLive",356,190,132,31,"Stop live",function()
-        if shift then W.Show("Drive","Discovery stopped. Inbox cleared.")
-        else stop() draw("Listening stopped. Live data cleared.") end
-    end)
+    button("stopLive",356,190,132,31,"Stop live",function() stop() draw("Listening stopped. Live data cleared.") end)
     clocks={}
     local any=false
     for i=1,4 do
@@ -464,76 +558,36 @@ local function live()
     if isInbox then
         for i,label in ipairs({"Available","Busy","Away","Offline"}) do
             button("duty"..i,22+(i-1)*118,454,112,34,label,function()
-                if label=="Offline" and shift then W.Show("Drive","Off duty. Discovery stopped.")
-                elseif label=="Offline" then stop() draw("Off duty. Live is off.")
-                else setDuty(label) end
-            end,duty==label and not dnd,"Busy, Away and DND pause discovery and clear requests. Offline stops Live.")
+                if label=="Offline" then stop() draw("Off duty. Live is off.") else setDuty(label) end
+            end,duty==label and not W.db.dnd,"Busy, Away and DND pause discovery and clear requests. Offline stops Live.")
         end
     else
         text(22,452,466,39,draft and "Draft opens an editable whisper. Press Enter to send."
             or "Request attempts one whisper. Check chat before joining.",12,"muted")
     end
-    tell(notice or (shift and S.Listening() and W.Board.ShiftInfo()) or (isInbox and (S.Listening() and "Accept drafts a reply. Replied requires a matching sent whisper."
+    U.Tick(function(t) tickClocks(t,nowRows(t)) end)
+    tell(notice or (isInbox and (S.Listening() and "Accept drafts a reply. Replied requires a matching sent whisper."
         or "Inbox paused. WoW chat is unchanged.")
         or "Only recent offers. Ignore hides a driver in Wuber for this login."))
 end
 function W.Pages.Live()
-    if W.Board.Editing() then
-        clocks={}
-        W.Pages.EditWait()
-    elseif S.Route() then live() else preview() end
-end
--- Session controls are intentionally separate from the chat subscription.
--- Opening this page stops Live using the same path as any tab change.
-local ignoredPage=1
-function W.Pages.Quiet()
-    text(22,128,466,27,"Quiet tools",18,"text",true)
-    button("quietMode",22,165,226,32,quiet and "Quiet mode on" or "Quiet mode off",function()
-        quiet=not quiet
-        draw()
-    end,quiet,"Hide new offer and request notices. Results still appear in the list.")
-    button("dnd",256,165,232,32,dnd and "Do not disturb on" or "Do not disturb off",toggleDnd,dnd,
-        "Do not disturb pauses local rider requests. Normal WoW whispers still appear.")
-    text(22,201,466,43,"Quiet mode mutes notices. Do not disturb pauses the inbox. Wuber posts no public ads or automatic chat replies.",12,"muted")
-    button("filterRepeats",22,250,466,33,filterOff and "Filter repeats on" or "Filter repeats off",toggleFilter,filterOff~=nil,
-        "Applies to matching English summon ads in Trade, Services and LookingForGroup until disabled or reloaded.")
-    text(22,286,466,45,"Hide repeat summon ads from the same seller in public chat for 45s. Stays active when closed. No whisper filtering.",12,"muted")
-    local list=S.Ignored()
-    local n=math.max(1,math.ceil(#list/2))
-    ignoredPage=math.min(ignoredPage,n)
-    text(22,331,320,22,"IGNORED IN WUBER   /   "..#list,11,"accent",true)
-    text(350,331,138,22,ignoredPage.." / "..n,12,"muted",false,"RIGHT")
-    if #list==0 then
-        text(22,360,466,64,"No ignored drivers. Use Ignore on a live offer to hide that driver in Wuber until you undo it or reload.",13,"muted")
-    end
-    for i=1,2 do
-        local name=list[(ignoredPage-1)*2+i]
-        if name then
-            local y=354+(i-1)*45
-            text(22,y,321,41,(name:gsub("-","\n")),12,"text",true)
-            button("unignore"..i,354,y+3,134,34,"Unignore",function()
-                S.Unignore(name)
-                draw("Unignored. Only new offers or requests can appear.")
-            end,false,"Show future offers and requests from "..name..".")
-        end
-    end
-    if n>1 then
-        button("older",22,450,136,34,"Previous",function() ignoredPage=math.max(1,ignoredPage-1) draw() end)
-        button("newer",164,450,130,34,"Next",function() ignoredPage=math.min(n,ignoredPage+1) draw() end)
-    end
-    button("backLive",n>1 and 300 or 22,450,n>1 and 188 or 466,34,"Private test",function() L.Open(nil,true) end,true,
-        "Open the private preview. Listening remains off until enabled.")
-    tell("These choices reset on reload. Leaving discovery stops data replies.")
+    if W.Board.OnDuty() then W.Pages.Shift() return end
+    U.back=function() W.Show("Drivers") end
+    if S.Route() then live() else preview() end
 end
 
 local elapsed=0
 events:SetScript("OnUpdate",function(_,dt)
-    if not S.Route() and not cleanLimits and #recent==0 then return end
+    if not S.Route() and not cleanLimits and #recent==0 and not watch then return end
     elapsed=elapsed+dt
     if elapsed<.2 then return end
     elapsed=0
     local now=GetTime()
     if #recent>0 then expireAds(now) end
+    if watch and now>=watch.untilTime then
+        L.Watch(nil)
+        if U.Visible() and W.view.asked then draw() end
+    end
     if expireLimits(now) then dirty=true end
     if not S.Route() or not current() or U.frame.moving then return end
     if pendingReply and not S.CanReply(pendingReply,now) then clearReply() end
@@ -548,5 +602,5 @@ events:SetScript("OnUpdate",function(_,dt)
     if dirty then
         dirty=nil
         draw()
-    else tickClocks(now,rows) end
+    end
 end)

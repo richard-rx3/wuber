@@ -119,7 +119,7 @@ function S.Identify(d)
         if d.accent == t[2] and d.base == t[3] then return i end
     end
 end
-function S.Palette(d)
+local function palette(d)
     local base = rgb(d.base)
     local light = contrast(base, BLACK) > contrast(base, WHITE)
     local ink, paper = light and BLACK or WHITE, light and WHITE or BLACK
@@ -145,6 +145,17 @@ function S.Palette(d)
         alpha=quiet and 0 or (1-d.dim/100)*.78, name=S.Identify(d) and skin[1] or "Custom",
     }
 end
+-- Three more tones for the wait clock, the queue line and the contrast note:
+-- you (the gold block that means the player), warn (running out) and worst.
+function S.Palette(d)
+    local p = palette(d)
+    local light = brightness(p.bg) > .18
+    p.light = light
+    p.you = rgb(light and "C2821A" or "F9C53E")
+    p.warn = readable(rgb("F9C53E"), p.card, light and BLACK or WHITE, 4.7)
+    p.worst = math.min(contrast(p.text,p.card), contrast(p.muted,p.card), contrast(p.accent,p.card), contrast(p.ink,p.gold))
+    return p
+end
 function W.Colors()
     local c = W.palette and W.palette.accent or {.65,1,.05}
     -- The lesson has its own dark background even with a light Studio preset.
@@ -152,6 +163,6 @@ function W.Colors()
 end
 function W.ReduceMotion()
     local d = W.db and W.db.theme
-    return not d or d.motion == "off" or d.variant == "quiet"
+    return not d or d.motion == "off" or d.variant == "quiet" or W.db.quiet == true
 end
 function W.Scale() return W.db and W.db.scale or 1 end

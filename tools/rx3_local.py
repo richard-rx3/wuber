@@ -14,13 +14,14 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'Wuber'
 VERSION = '4.7.0'
-MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio '
-           'RX3/Discovery RX3/Local RX3/Services RX3/PickupData RX3/PickupScene RX3/Phone RX3/Practice RX3/Interface RX3/Pages '
-           'RX3/Request RX3/Live RX3/Readiness RX3/Wire RX3/Network RX3/Board RX3/Launch').split()
+MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Studio RX3/Motion '
+           'RX3/Discovery RX3/Local RX3/Services RX3/PickupData RX3/PickupScene RX3/Phone RX3/Window RX3/Practice '
+           'RX3/Interface RX3/Art RX3/Pages RX3/Request RX3/Live RX3/Readiness RX3/Wire RX3/Network '
+           'RX3/Ride RX3/Drive RX3/Extras RX3/Looks RX3/Launch').split()
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
 CASES = ['discovery', 'services', 'simulation_world', 'live_world', 'practice', 'screens', 'travel', 'upgrade',
-         'readiness', 'wire', 'network', 'board', 'request']
+         'readiness', 'wire', 'network', 'board', 'request', 'motion', 'layouts', 'drive', 'looks']
 STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
           'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
           'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',
@@ -28,6 +29,11 @@ STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
 STATIC.update('Media/skins/layer_' + s + '_1.tga' for s in SKINS)
 PICKUP = {"Media/Pickup/" + name + ".tga" for name in ("map", "sheet1", "sheet2", "sheet3", "sheet4", "sheet5")}
 STATIC.update(PICKUP)
+# 4.7.0: the two layouts, the imp, the seal and clock, the tray, tab pictures and headings.
+NEXT = 'arc_gap arc_thick arc_thin hand hand_light imp_acts imp_point look_phone look_window parts runes seal star tray'.split()
+STATIC.update('Media/RX3Next/' + name + '.tga' for name in NEXT)
+STATIC.update({'Media/RX3Next/Texturina-Bold.ttf','Media/RX3Next/Texturina-OFL.txt',
+               'Media/rx3_tabs.tga','Media/rx3_tabs_anim.tga','Media/eats_gnome.tga'})
 STATIC.update({'Media/fold.tga','Media/icons.tga','Media/eats_sign.tga','Media/v3/glyph.tga','Media/v3/corner.tga'})
 EXPECTED = STATIC | {name + '.lua' for name in MODULES}
 # Defence in depth. The exact list, module tests and simulator are separate controls.
