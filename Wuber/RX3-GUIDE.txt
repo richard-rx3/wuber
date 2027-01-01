@@ -14,13 +14,20 @@ out of the game directory.
 
 FIRST RUN
 
-/wuber opens the 4.2.6-style phone. Select a destination, then tap the
-gold Summon me button for an eight-second local simulation with Ember.
-No messages, invites or gold. Use Somewhere else to search 139 places.
-Simulated list lets you try Mist (decline), Cinder (timeout) and Ash
-(busy). Test together gives you a plan you can copy manually to Discord.
-Use the fold button for a route preview and the gear for Theme Studio.
-Reset look restores Classic. The RX3 neon look is still available.
+/wuber asks once how you want it. Phone is big, animated and one-handed.
+Window is a classic add-on window with a Request on every row. Switch any
+time with the button in the title bar, in Theme Studio > Layout, or with
+/wuber layout. Switching never sends a message, starts a search, resets a
+timer or ends a shift. Your theme stays the same.
+
+Ride is the "Where to?" page. Pick a tile, type a place or browse all 139.
+Quick ride is an eight-second local simulation with Ember. Driver list
+lets you try Mist (decline), Cinder (timeout) and Ash (busy). Its fold
+button shows a route preview. Lesson is the six-step pickup practice. None
+of these contact a player. The gear opens Theme Studio.
+
+Theme Studio, Help, Quiet tools and Privacy open on top of the page you
+are on. They don't end a search or a shift. Close them to go back.
 
 LIVE DRIVER SEARCH   /   US NORMAL (PVE)
 
@@ -28,32 +35,43 @@ Use willing testers in the same faction and realm. Start without a party.
 Test live discovery with Wuber RX3 4.7.0. No code or Discord needed.
 For a quick test, choose Ratchet or replace it with your actual pickup.
 
-1. Warlock opens Drive > Drive live, or types /wuber duty Ratchet.
-   Rider opens Find live drivers, or types /wuber network Ratchet.
+1. Warlock opens Drive, or types /wuber duty Ratchet. Rider picks Ratchet
+   on "Where to?", or types /wuber network Ratchet.
 2. Both select Join. If necessary use /join WuberRX3PvE yourself. Wait for
    the shared channel to show as joined. Others can see your membership.
    Anyone in the channel can read the searcher's name and destination.
    Joining alone never starts a search. The channel has no access controls.
-3. Driver sets riders ahead (0 to 9) and minutes per summon (1 to 10).
-   Check your pickup, Ritual and two willing helpers in position. Only
-   confirm when ready, then press Go online. Keep the inbox open. The
-   phone checks your class, life, combat, area and Soul Shards. It checks
-   the spellbook and AFK state where available. It never scans helpers.
+3. Driver sets riders ahead (0 to 9) and minutes each (1 to 10). Check
+   your pickup, Ritual and two willing helpers in position. Only tick
+   "I'm ready to summon" when that is true, then press Go online. Keep
+   Wuber open. It checks your class, life, combat, area and Soul Shards.
+   It checks the spellbook and AFK state where available. It never scans
+   helpers.
 4. Rider chooses Find drivers. Ready drivers for this exact destination
    reply with add-on data including queue and pace. Allow 10 seconds.
    Two riders ahead at three minutes each means roughly nine minutes
    including you. Results are snapshots. They expire 45 seconds after
    the search. Search again after 12 seconds for updated estimates.
-5. Verify the character. Tap Request once or use Draft mode. The driver
-   can click Accept, press Escape to discard, then Accept and Enter to
-   send. Check both chat windows. Replied requires a matching outgoing
-   whisper. The driver controls invites and summons manually.
-6. Driver uses Edit wait to adjust the queue for future searches. Saving
-   keeps the inbox. There is no automatic queue or reservation. Busy,
-   Away or DND pauses new responses and clears the inbox. A failed check,
-   loss of channel, area change or a 15-minute timeout ends the shift.
-7. Choose Stop or Stop live. Type /leave WuberRX3PvE to leave the channel.
-   Closing Wuber stops all discovery. Channel membership is separate.
+5. Pick a driver and check the name on Request. It wakes a moment after
+   the name changes, so you can't hit the wrong driver. Click it once, or
+   use Draft. "Your request" then opens and keeps the time. For up to 60
+   seconds it checks your own next whisper, so it can say the whisper is
+   in your chat. It can't see an answer. The driver can click Accept,
+   press Escape to discard, then Accept and Enter to send. Check both chat
+   windows. The driver controls invites and summons manually.
+6. Driver uses plus and minus during the shift, or One rider done. New
+   searches see the new wait at once. Riders who already asked stay. After
+   an answered request, Add to line adds one. Nothing is added for you,
+   and it is no reservation. Busy, Away or DND pauses new responses and
+   clears the list. A failed check, loss of channel, area change or a
+   15-minute timeout ends the shift. Shift ended then says why.
+7. Leaving a shift by another tab takes a second tap. Closing Wuber,
+   combat or a real summon ends it at once. Type /leave WuberRX3PvE to
+   leave the channel. Channel membership is separate.
+
+On the wait clock a driver sits at their wait in minutes. It says nothing
+about where they are. In the window each block is a rider ahead of you and
+the gold block is your own summon.
 
 The test channel can be restricted by WoW. A missing response can mean
 no driver, a mismatched route or version, or a blocked message. Do not
@@ -121,20 +139,24 @@ you. Verify your partner yourself. It does not authenticate an individual.
 
 QUIET TOOLS
 
-Use /wuber quiet or Quiet tools on the home screen. Opening these settings
-ends an active Live session. All choices below reset on a UI reload.
+Use /wuber quiet or Quiet tools. The page opens on top and ends nothing.
+Quiet mode, Do not disturb and Familiar are kept on this device. Ignored
+players and the repeat filter reset on a UI reload.
 
-- Quiet mode starts on. It mutes Wuber notices for new offers and requests.
-  You can still read the rows. Wuber never advertises in public chat.
+- Quiet mode starts off. It stops light, sparks and movement and mutes
+  Wuber notices for new offers and requests. You can still read the rows.
+  Wuber never advertises in public chat.
 - Do not disturb (DND) starts off. It clears and pauses the Wuber driver
-  inbox. DND does not block normal WoW whispers, change /dnd or auto-reply.
+  inbox, and stays on next time. DND does not block normal WoW whispers,
+  change /dnd or auto-reply.
+- Familiar is the imp on the clock. Off shows a plain clock hand.
 - In the live inbox, Available listens if DND is off. Busy and Away clear
-  the inbox and pause it. Offline stops Live. Off duty / Offers returns
+  the inbox and pause it. End shift goes offline. Off duty / Offers returns
   to the chosen offer source in the separate private and Services modes.
 - Ignore on a live offer hides the player in Wuber for this login, up to
   50 players. Use Unignore in Quiet tools to see future matches again.
   Normal chat and the game's own ignore list stay unchanged.
-- Filter repeats starts off. If enabled, Wuber tries to hide copies of
+- Hide repeat ads starts off. If enabled, Wuber tries to hide copies of
   the same English summon ad by the same sender in the same supported
   Trade, Services or LookingForGroup channel for 45 seconds. It keeps
   the first message visible. The filter stays on while Wuber is closed
@@ -152,9 +174,9 @@ public test traffic or contact strangers to test the addon.
 
 Choose a single destination or unambiguous alias. Use Ride to resolve
 ambiguous terms like DM. With Quiet mode off, new matches show a short
-notice inside the open window. Repeated offers refresh their age. The time shown
-is the age of the message. Availability, location, class and price are
-unverified. Refresh rearranges existing rows. It never queries a server.
+notice inside the open window. Repeated offers refresh their age. The time
+shown is the age of the message. Availability, location, class and price
+are unverified. Refresh rearranges existing rows. It never queries a server.
 
 The filter accepts a narrow set of English Warlock summon offers. It may
 miss links, decorated text, multi-destination posts, unrecognized channel
@@ -180,10 +202,10 @@ Use normal in-game controls after a mutual agreement.
 
 PRIVACY
 
-Live starts off. Select a network search, Services, private offers
-or the driver inbox. Switching to the
-inbox clears offers. Stop live, another tab, closing, combat, a real summon
-prompt, leaving the world or starting Practice ends the session. Later
+Live starts off. Select a network search, Services, private offers or the
+driver inbox. Switching to the inbox clears offers. Stop, closing, combat,
+a real summon prompt, leaving the world or starting Practice ends the
+session. So does another tab, after a second tap if you are on a shift. Later
 area changes also stop it. No offline backfill. Protected button cleanup
 may wait for combat to end. A chat draft already opened in WoW remains
 under your control. Press Escape to discard it.
@@ -197,15 +219,17 @@ The separate optional filter keeps at most 96 numeric summaries for 45s.
 It does not store bodies or feed driver discovery. Names can remain in
 memory for cooldowns up to 30s or until unignored or reloaded for Ignore.
 
-Discovery holds up to 18 driver answers per search. The test channel gets
-a query number and destination ID. Driver replies are direct add-on data.
+Your request and the Shift ended page are kept in memory until you close
+them or reload. Discovery holds up to 18 driver answers per search. The
+test channel gets a query number and destination ID. Driver replies are
+direct add-on data.
 Driver clients remember who received a response for up to 60 seconds to
 match the next request. No coordinates, shards or helper details are sent.
 Drivers can answer up to eight riders in ten seconds, once per rider in
 that interval. The channel is shared. Verify each identity independently.
 
-Up to 20 regular chat matches stay in memory. Posts expire 90 seconds after their latest
-match. Inbox requests expire 90 seconds after first receipt. Live names,
+Up to 20 regular chat matches stay in memory. Posts expire 90 seconds after
+their latest match. Inbox requests expire 90 seconds after first receipt. Live names,
 raw messages, requests and simulation results are never written to the
 journal or saved variables by this build. Existing WoW chat, screenshots,
 other addons and Discord operate independently. Nothing is sent to RX3.
@@ -222,11 +246,13 @@ MORE COMMANDS
 /wuber practice          Start at the original landing choices.
 /wuber pickup            Start with landing selection.
 /wuber flight            Watch the Ironforge flight.
-/wuber drive             Check Warlock shards and Mage supplies.
-/wuber eats              Plan water and food. Counts individual items.
+/wuber layout            Switch between Phone and Window.
+/wuber drive             Set up a shift as a Warlock.
+/wuber eats              Build a practice Mage order. Nothing is sent.
+/wuber bags              Count the food and water in your own bags.
 /wuber trips             Enter personal trip notes and amounts manually.
 /wuber privacy           Copy a journal export or manage older saved data.
-/wuber studio            Change size, motion, colours and minimap launcher.
+/wuber studio            Themes, colours, slots, layout, size and motion.
 /wuber reset             Centre the window.
 /wuber quiet             Adjust notices, DND, repeat filtering and Ignore.
 /wuber close             End Live and close. Optional repeat filter stays on.

@@ -7,14 +7,20 @@ requests, driver inbox, travel tools, pickup practice and privacy settings.
 session-only quiet controls. Icons, fold, Eats sign, glyph and corner
 textures come from Anita Lift's 4.2.6 release under the terms below.
 4.7.0 includes opt-in live driver queries, readiness checks, estimated wait
-times, an in-place queue editor and shared request cooldowns. The Live
-drivers screen now has one Request button that names the selected driver.
+times, an in-place queue editor and shared request cooldowns. It adds the
+Phone and Window layouts, the wait clock, queue lines, spring motion, the
+practice order and the Theme Studio pages.
 Code is licensed under GPL-3.0-only. See LICENSE. No warranty is offered.
 Source and modification record are available on the release/4.7.0 branch at
 https://github.com/richard-rx3/wuber/tree/release/4.7.0
 
 Inter fonts copyright (c) 2016 The Inter Project Authors.
 SIL Open Font License 1.1. See Media/fonts/OFL.txt.
+Texturina copyright (c) 2020 The Texturina Project Authors.
+SIL Open Font License 1.1. See Media/RX3Next/Texturina-OFL.txt.
+The font here is cut down to western European letters.
+The pictures in Media/RX3Next and the two rx3_tabs sheets, including the
+imp, are original RX3 Labs art. eats_gnome comes from Anita Lift's release.
 Upstream textures retain the MIT terms below. The new Media/Pickup
 sheets and terrain were exported from the RX3 Labs pickup prototype.
 World of Warcraft and Blizzard are trademarks of Blizzard Entertainment, Inc.
