@@ -90,60 +90,71 @@ local function driver(state)
     tell("For up to 15 minutes, Wuber replies to matching searches with your queue and pace. Leaving the inbox stops replies.")
 end
 
-local function offer(row)
+-- One tap picks a driver. Only the Request button below can whisper.
+local function offer(row,picked)
     local n=row.slot
-    local y=181+(n-1)*76
-    U.Line(26,y,324,1,"line")
-    label(26,y+4,164,39,(row.name:gsub("-"," ")),14,"text",true,"LEFT",true)
-    label(26,y+43,164,21,R.Describe(row.queue,row.minutes),12,"accent",true)
-    pill("ignore"..n,195,y+14,62,42,"Ignore",function() B.Ignore(row) end,"card",
-        "Hide "..row.name.." in Wuber until you undo it in Quiet tools or reload.")
-    B.Bind(row,263,y+14,87,42)
+    local name=row.name:gsub("-"," ")
+    local b=pill("row"..n,26,324+(n-1)*34,324,32,"",function() B.Pick(row) end,picked and "pick" or "card",
+        name..": "..row.queue.." ahead, "..row.minutes.." min each")
+    U.Row(b,"~"..row.eta.." min",name,row.queue.." ahead",picked)
+end
+-- The wait clock goes here in step 4. Until then the pick is spelled out.
+local function readout(row)
+    label(26,140,324,24,"YOUR PICK",12,"accent",true,"CENTER")
+    label(26,166,324,54,"~"..row.eta.." min",40,"text",true,"CENTER")
+    label(26,222,324,28,(row.name:gsub("-"," ")),18,"text",true,"CENTER")
+    label(26,250,324,22,row.queue.." ahead, "..row.minutes.." min each",13,"muted",false,"CENTER")
+end
+local function empty(state)
+    local waiting=state.age<10
+    if not state.pick then U.Pic(164,190,48,48,"summon","accent") end
+    local title,body
+    if waiting then
+        title="Asking drivers"
+        body="Ready Warlocks have 10 seconds to answer. Nobody is booked."
+    elseif state.found>0 then
+        title="This page is empty"
+        body="Every driver here is hidden. See the next page."
+    elseif state.age>=45 then
+        title="Results expired"
+        body="Search again to see who is still ready."
+    else
+        title="No one answered"
+        body="Nobody is ready here right now. Try again in a moment, or pick a busier place."
+    end
+    label(26,312,324,32,title,20,"text",true,"CENTER")
+    label(46,346,284,46,body,13,"muted",false,"CENTER",true)
 end
 local function results(state)
     local place=state.place.name
-    label(26,89,226,38,place,16,"accent",true,"LEFT",true)
-    pill("changeBoard",260,89,90,38,"Change",function() B.Open(place,false) end,"card","End this search and choose another destination.")
-    local waiting=state.age<10
-    local summary=waiting and "Checking availability" or "Search complete"
-    if #state.rows>0 then summary="Ready   ·   Searched "..state.age.."s ago" end
-    label(26,136,192,35,summary,13,"text",true)
-    pill("mode",222,136,128,35,state.draft and "Draft mode" or "One-click mode",B.Mode,
-        "pick","Toggle between drafting and sending one whisper when you click a driver’s request button.")
-    if #state.rows>0 then
-        for _,row in ipairs(state.rows) do offer(row) end
-    else
-        U.Pic(170,220,36,36,"summon","accent")
-        local title,body
-        if waiting then
-            title="Waiting for drivers"
-            body="Ready Warlocks have 10 seconds to respond. No one has been booked."
-        elseif state.pages>1 then
-            title="This page is empty"
-            body="Try another page or search again for fresh estimates."
-        elseif state.age>=45 then
-            title="Results expired"
-            body="Search again to see who is still ready."
+    label(26,88,126,36,place,15,"accent",true,"LEFT",true)
+    pill("changeBoard",158,88,78,36,"Change",function() B.Open(place,false) end,"card","Pick another place. This ends the search.")
+    pill("mode",244,88,106,36,state.draft and "Draft" or "One click",B.Mode,
+        state.draft and "pick" or "card",state.draft and "Draft: you press Enter to send." or "One click sends one whisper.")
+    if state.pick then readout(state.pick) end
+    if state.found>0 then
+        label(30,300,170,20,state.found==1 and "1 driver answered" or state.found.." drivers answered",13,"text",true)
+        if state.pages>1 then
+            pill("more",262,298,88,24,state.page<state.pages and "More" or "First page",function() B.Page(1) end,
+                "card","See the other drivers.")
         else
-            title="No ready drivers replied"
-            body="Check that a tester is online at this destination, then search again."
+            label(190,300,156,20,state.age<10 and (10-state.age).."s for more replies" or "Fresh for "..(45-state.age).."s",
+                12,"muted",false,"RIGHT")
         end
-        label(26,266,324,29,title,18,"text",true,"CENTER")
-        label(50,299,276,65,body,13,"muted",false,"CENTER",true)
     end
-    U.Line(26,409,324,1,"line")
-    if state.pages>1 then
-        pill("older",26,420,97,34,"Previous",function() B.Page(-1) end)
-        label(131,420,114,34,state.page.." / "..state.pages,13,"muted",true,"CENTER")
-        pill("newer",253,420,97,34,"Next",function() B.Page(1) end)
-    else
-        label(26,420,324,34,"Driver estimates include your summon.",13,"muted",false,"CENTER")
-    end
-    pill("boardStop",26,466,100,46,"Stop",function() W.Show("Home") end,"card","Clear results and return to Ride.")
+    for _,row in ipairs(state.rows) do offer(row,row==state.pick) end
+    if #state.rows==0 then empty(state) end
+    local row=state.pick
+    local ignore=pill("ignore",26,466,74,48,"Ignore",function() if row then B.Ignore(row) end end,"card",
+        row and "Hide "..(row.name:gsub("-"," ")).." until you undo it in Quiet tools." or "Pick a driver first.")
+    if not row then ignore.caption:SetTextColor(unpack(W.palette.muted)) end
+    B.Request(112,466,238,48)
     local again=state.remaining>0 and "Search again in "..state.remaining.."s" or "Search again"
-    pill("findLive",134,466,216,46,again,B.Find,state.remaining>0 and "card" or "gold","Clear results and send one new search.")
-    tell(state.draft and "Draft opens a whisper for review. Enter sends it. Results expire after 45s."
-        or "Request attempts one real whisper. Check your chat. Results expire after 45s.")
+    pill("findLive",26,521,216,34,again,B.Find,state.remaining==0 and state.found==0 and "gold" or "card",
+        "Clear these results and send one new search.")
+    pill("boardStop",250,521,100,34,"Stop",function() W.Show("Home") end,"card","Clear the results and go back.")
+    U.LowHint()
+    tell(state.draft and "Draft opens a whisper in chat. Enter sends it." or "Request sends one real whisper. It isn’t a booking.")
 end
 
 function W.Pages.Board()

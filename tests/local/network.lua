@@ -60,7 +60,7 @@ end
 local function search(w,r,expected)
     local n=#w.addonLog
     click(r,"findLive")
-    w:advance(.8)
+    w:advance(1.6) -- the reply, then the .65s in which Request stays shut
     check(w)
     local state=r.W.Board.State()
     assert(#state.rows==expected and #w.addonLog==n+1+expected,"Unexpected discovery result")
@@ -226,7 +226,7 @@ do
         lookup(sender,q)
         r:fire("CHAT_MSG_ADDON","RX3PV460",q..":1:2","WHISPER",sender)
     end
-    assert(#w.addonLog==9 and r.W.Board.State().pages==6)
+    assert(#w.addonLog==9 and r.W.Board.State().pages==5)
     w:advance(1)
     check(w)
     click(r,"changeBoard")

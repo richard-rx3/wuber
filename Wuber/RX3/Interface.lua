@@ -94,6 +94,7 @@ local function newButton()
     b.fill=P.Round(b,"BACKGROUND",1,14)
     b.caption=b:CreateFontString(nil,"OVERLAY")
     b.sub=b:CreateFontString(nil,"OVERLAY")
+    b.tail=b:CreateFontString(nil,"OVERLAY")
     b.glyph=b:CreateTexture(nil,"ARTWORK")
     b:SetScript("OnEnter",enter)
     b:SetScript("OnLeave",leave)
@@ -125,6 +126,7 @@ function U.Pill(id,x,y,w,h,label,fn,style,hint)
     b.fill:SetColorTexture(unpack(W.palette[b.bg]))
     b.glyph:Hide()
     b.sub:Hide()
+    b.tail:Hide()
     local col=b.bg=="gold" and "ink" or b.bg=="accent" and "label" or "text"
     face(b.caption,4,0,w-8,h,label,h>=38 and 14 or 12,col,true)
     U.controls[id]=b
@@ -156,6 +158,33 @@ function U.Pair(b,title,sub,offset,colour,detail,center)
     end
     b.fill:SetRadius(center and h/2 or 14)
     b.fill:SetColorTexture(unpack(W.palette[b.bg]))
+end
+-- One line: a wait, a name and a count. Long names lose letters, never the numbers.
+function U.Row(b,wait,name,count,picked)
+    local w,h=b:GetWidth(),b:GetHeight()
+    face(b.caption,12,0,64,h,wait,15,picked and "accent" or "text",true,"LEFT")
+    face(b.sub,80,0,w-156,h,"",14,"text",false,"LEFT")
+    b.sub:SetText(U.Shorten(b.sub,name,"",w-156))
+    face(b.tail,w-74,0,62,h,count,12,picked and "text" or "muted",false,"RIGHT")
+    b.fill:SetRadius(11)
+end
+-- Cut whole characters from the name until name and tail fit the width.
+function U.Shorten(t,name,tail,width)
+    local cut=name
+    t:SetText(name..tail)
+    while t:GetStringWidth()>width-.5 and #cut>1 do
+        cut=cut:gsub("[%z\1-\127\194-\244][\128-\191]*$",""):gsub("[%s%-]+$","")
+        t:SetText(cut.."…"..tail)
+    end
+    return t:GetText()
+end
+-- Pages with buttons down to the tabs keep their hint on one line under them.
+function U.LowHint()
+    U.status:ClearAllPoints()
+    U.status:SetPoint("TOPLEFT",f,"TOPLEFT",26,-556)
+    U.status:SetSize(324,20)
+    U.status:SetJustifyH("CENTER")
+    U.status:SetWordWrap(false)
 end
 function U.IconButton(id,x,y,name,fn,hint)
     local b=U.Pill(id,x,y,32,32,"",fn,"card",hint)
@@ -197,8 +226,11 @@ function U.Field(id,x,y,w,value,limit,changed,submit,hint)
     local a,b,c,d=U.Box(x,y,w,33)
     return U.Input(id,a,b,c,d,value,limit,changed,submit,hint)
 end
-local function recycle()
-    if W.Request then W.Request.Clear() end
+local function recycle(keep)
+    -- A redraw may prove the same Request again. Anything else clears it at once.
+    if W.Request then
+        if keep then W.Request.Hold() else W.Request.Clear() end
+    end
     if U.foldScene then U.foldScene.map:Hide() end
     if U.bookingScene then
         U.bookingScene.map:SetScript("OnUpdate",nil)
@@ -298,7 +330,7 @@ local function nav()
 end
 function U.Draw(msg)
     if not f or not f:IsShown() then return end
-    recycle()
+    recycle(true)
     local foldable=U.tab=="Home" or (U.tab=="Drivers" and not W.Discovery.Current())
     local expanded=foldable and U.wide
     f:SetWidth(expanded and 736 or WIDTH)
@@ -329,6 +361,7 @@ function U.Draw(msg)
         U.status=U.Label(26,525,324,49,"",11,"muted",false,"LEFT",true)
     end
     W.Pages[U.tab]()
+    if W.Request then W.Request.Sweep() end
     if expanded then W.Pages.Fold() end
     if msg then U.Message(msg) end
 end

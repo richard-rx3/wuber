@@ -25,16 +25,22 @@ local function check(c)
     if ui.tab=="Board" then
         local state=c.W.Board.State()
         for _,row in ipairs(state.rows) do
-            local b=assert(ui.controls["request"..row.slot])
-            assert(c:topAt(b)==b and b:IsVisible())
+            local b=assert(ui.controls["row"..row.slot])
+            assert(c:topAt(b)==b and b:IsVisible() and not b:IsProtected())
+        end
+        for i=2,4 do assert(not ui.controls["request"..i],"Only one Request belongs on this page") end
+        local row,b=state.pick,ui.controls.request1
+        if b then
+            assert(row and c:topAt(b)==b and b:IsVisible())
+            assert(b.sub:GetText():find(", about "..row.eta.." min",1,true),"Request must keep the wait")
             if state.draft then assert(not b:IsProtected())
             else
                 assert(b:GetParent()==c.env.UIParent and b:IsProtected())
                 assert(b:GetAttribute("macrotext1")=="/w "..row.name.." "..c.W.Services.Line(row.place))
                 local r,root,scale=H.rect(b),H.rect(ui.frame),ui.frame:GetScale()
-                assert(math.abs(r.l-root.l-263*scale)<.01)
-                assert(math.abs(root.b+root.h-r.b-r.h-(195+(row.slot-1)*76)*scale)<.01)
-                assert(math.abs(r.w-87*scale)<.01 and math.abs(r.h-42*scale)<.01)
+                assert(math.abs(r.l-root.l-112*scale)<.01)
+                assert(math.abs(root.b+root.h-r.b-r.h-466*scale)<.01)
+                assert(math.abs(r.w-238*scale)<.01 and math.abs(r.h-48*scale)<.01)
                 local detail=E.nameOf(b)..(" over the window WuberLocal (boxes meet, %.0f x %.0f)"):format(r.w,r.h)
                 overlays[detail]=(overlays[detail] or 0)+1
             end
@@ -74,7 +80,7 @@ local function run(locale,width,height)
     end
     local r=add("Emil Rider","ROGUE")
     local drivers={}
-    for _,name in ipairs({"Mira Water","Shadowfang Spellbound","Ash Ember","Aurora Dawn"}) do
+    for _,name in ipairs({"Mira Water","Shadowfang Spellbound","Ash Ember","Aurora Dawn","Ember Vale"}) do
         drivers[#drivers+1]=add(name,"WARLOCK")
     end
     local B=r.W.Board
@@ -145,26 +151,33 @@ local function run(locale,width,height)
     click(r,"network")
     assert(not r.W.UI.controls.joinBoard and B.State().place.name=="Ratchet" and not B.State().searched)
     click(r,"findLive")
-    w:advance(1)
+    w:advance(1.6)
     check(r)
-    assert(#B.State().rows==3 and B.State().pages==2 and #w.addonLog==5)
+    assert(#B.State().rows==4 and B.State().pages==2 and B.State().found==5 and #w.addonLog==6)
+    local first=B.State().pick
+    assert(first and first.index==1 and r.W.UI.controls.request1)
     click(r,"mode")
     assert(B.State().draft)
-    click(r,"newer")
-    assert(#B.State().rows==1)
-    click(r,"older")
+    click(r,"more")
+    assert(#B.State().rows==1 and B.State().pick==first)
+    click(r,"more")
     click(r,"mode")
-    click(r,"ignore1")
-    assert(not r.W.UI.controls.request1)
+    click(r,"row3")
+    assert(B.State().pick.index==3)
+    click(r,"ignore")
+    assert(B.State().pick.index==1 and B.State().found==4 and not r.W.UI.controls.request1)
+    w:advance(1)
+    check(r)
+    assert(r.W.UI.controls.request1)
     click(r,"changeBoard")
-    assert(not B.State().searched and not r.W.UI.controls.request2)
+    assert(not B.State().searched and not r.W.UI.controls.request1)
     set(r,"SM")
     assert(B.State().place.name=="Scarlet Monastery")
     w:advance(12)
     click(r,"findLive")
     w:advance(11)
     check(r)
-    assert(#B.State().rows==0 and #w.addonLog==6)
+    assert(#B.State().rows==0 and #w.addonLog==7)
     click(r,"boardStop")
     assert(not r.W.Services.Route() and r.W.UI.tab=="Home")
     print("Checked live handset and overlays",locale,width,height)

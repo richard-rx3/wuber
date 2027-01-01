@@ -7,6 +7,8 @@ W.Board=B
 local S,R,L,U,T=W.Services,W.Request,W.Live,W.UI,W.Travel
 local Ready,Wire=W.Readiness,W.Wire
 local SEARCH,WINDOW,TTL,SHIFT=12,10,45,900
+-- Four drivers to a page. HOLD keeps a click meant for one driver off the next.
+local PAGE,HOLD=4,.65
 local ids={}
 for id,p in ipairs(T.places) do ids[p]=id end
 local ctx
@@ -162,6 +164,11 @@ function B.Online()
     W.Show("Live",B.ShiftInfo())
 end
 
+-- The player's pick. The first reply starts it. Later replies never move it.
+local function choose(row,now)
+    ctx.pick=row and row.index or nil
+    ctx.hold=row and now+HOLD or nil
+end
 -- All results belong to a single player-initiated query. A response must
 -- match both the local request number and the exact catalogue destination.
 -- Rows never move while clickable, even when ignored or another driver replies.
@@ -180,7 +187,8 @@ local function onReply(sender,payload)
     ctx.seen[key]=true
     local index=#ctx.rows+1
     ctx.rows[index]={name=name,place=ctx.place,queue=q,minutes=m,eta=eta,at=now,
-        slot=(index-1)%3+1,index=index}
+        slot=(index-1)%PAGE+1,index=index}
+    if not ctx.pick then choose(ctx.rows[index],now) end
     ctx.dirty=true
 end
 local function clearSearch()
@@ -189,6 +197,7 @@ local function clearSearch()
     R.Clear()
     ctx.query,ctx.sent,ctx.page,ctx.rows,ctx.seen=nil,nil,1,{},{}
     ctx.dirty,ctx.notice,ctx.untilTime=nil,nil,nil
+    ctx.pick,ctx.hold=nil,nil
 end
 function B.Find()
     if not visible("Board") or ctx.driver or not unchanged() then return end
@@ -209,13 +218,24 @@ function B.Find()
     if not ok then clearSearch() U.Draw(reason) return end
     U.Draw()
 end
-local function active(row,now)
+local function current(row,now)
     return row and visible("Board") and ctx.sent and ctx.rows[row.index]==row and
-        row.place==S.Route() and now>=ctx.sent and now-ctx.sent<TTL and
-        math.ceil(row.index/3)==ctx.page and not S.IsIgnored(row.name)
+        row.place==S.Route() and now>=ctx.sent and now-ctx.sent<TTL and not S.IsIgnored(row.name)
+end
+local function active(row,now)
+    return current(row,now) and math.ceil(row.index/PAGE)==ctx.page
 end
 local function pageCount()
-    return math.max(1,math.ceil(#ctx.rows/3))
+    return math.max(1,math.ceil(#ctx.rows/PAGE))
+end
+local function picked(now)
+    local row=ctx.pick and ctx.rows[ctx.pick]
+    if row and current(row,now) then return row end
+end
+function B.Pick(row)
+    if not active(row,GetTime()) then U.Draw("Result expired.") return end
+    ctx.pick,ctx.hold=row.index,nil
+    U.Draw(ctx.notice)
 end
 local function signature(hint,ready,now)
     return hint..":"..(ready and (ready.reason..":"..tostring(ready.shards)) or "")..":"..remaining(now)
@@ -229,18 +249,34 @@ function B.State()
     local state={driver=ctx.driver,place=ctx.place,queue=ctx.queue,minutes=ctx.minutes,
         ready=ready,confirmed=ready and ready.confirmed or false,connected=connected,hint=hint,
         searched=ctx.sent~=nil,age=age,remaining=remaining(now),rows={},draft=ctx.draft,
-        page=ctx.page,pages=pageCount()}
+        page=ctx.page,pages=pageCount(),found=0}
     if connected then
         for _,row in ipairs(ctx.rows) do
             if active(row,now) then state.rows[#state.rows+1]=row end
+            if current(row,now) then state.found=state.found+1 end
         end
+        state.pick=picked(now)
     end
     return state
 end
 function B.Ignore(row)
-    if not active(row,GetTime()) then U.Draw("Result expired.") return end
+    local now=GetTime()
+    if not current(row,now) then U.Draw("Result expired.") return end
+    if (ctx.hold or 0)>now then return end
     if not S.Ignore(row.name) then U.Message("Ignore list full. Open Quiet tools to undo.") return end
     ctx.rows[row.index]=false
+    if ctx.pick==row.index then
+        -- The next driver on this page, or the first one left.
+        local nextRow
+        for _,r in ipairs(ctx.rows) do
+            if active(r,now) then nextRow=r break end
+        end
+        for _,r in ipairs(ctx.rows) do
+            if not nextRow and current(r,now) then nextRow=r end
+        end
+        choose(nextRow,now)
+        if nextRow then ctx.page=math.ceil(nextRow.index/PAGE) end
+    end
     U.Draw("Hidden for this login. Use Quiet tools to undo.")
 end
 function B.Mode()
@@ -251,29 +287,55 @@ function B.Mode()
 end
 function B.Page(delta)
     if not visible("Board") or not ctx.sent then return end
-    ctx.page=math.min(pageCount(),math.max(1,ctx.page+delta))
+    ctx.page=(ctx.page-1+delta)%pageCount()+1
     U.Draw()
 end
-function B.Bind(row,x,y,w,h)
-    local wait=math.ceil(L.Cooling(row.name,GetTime()))
-    if wait>0 then
-        U.Label(x,y,w,h,"Wait "..wait.."s",12,"muted",true,"CENTER")
+-- One Request for the page. It always names the driver it will whisper.
+function B.Request(x,y,w,h)
+    local now=GetTime()
+    local row=picked(now)
+    local function face(title,sub,style,id,fn,hint)
+        local b=U.Pill(id or "requestOff",x,y,w,h,"",fn or function() end,style,hint)
+        U.Pair(b,title,sub,5,style=="gold" and "ink" or "muted",style=="gold" and "ink" or "muted",true)
+        b.fill:SetRadius(math.min(h/2,20))
+        return b
+    end
+    if not row then
+        face("Request",now-ctx.sent<WINDOW and "No driver picked yet" or "Search again below","card",
+            nil,nil,"Pick a driver first.")
+        return
+    end
+    local tail=", about "..row.eta.." min"
+    local function named(t) return U.Shorten(t,(row.name:gsub("-"," ")),tail,w-15) end
+    local wait=math.ceil(L.Cooling(row.name,now))
+    if wait>0 or (ctx.hold or 0)>now then
+        local b=face(wait>0 and "Wait "..wait.."s" or "Request a summon","","card",nil,nil,
+            "One whisper at a time. This opens again by itself.")
+        b.sub:SetText(named(b.sub))
         return
     end
     local function valid()
-        local now=GetTime()
-        return active(row,now) and L.Cooling(row.name,now)==0 and Wire.Status()
+        local t=GetTime()
+        return picked(t)==row and (ctx.hold or 0)<=t and L.Cooling(row.name,t)==0 and Wire.Status()
     end
     local function asked(draft)
-        ctx.notice=L.Asked(row,draft)
+        L.Asked(row,draft)
+        ctx.notice=draft and "Draft opened. Enter sends it. Escape discards it."
+            or "Whisper attempted. Check your chat."
         ctx.untilTime=GetTime()+6
+        U.Draw(ctx.notice)
     end
-    if not ctx.draft and R.Bind(row.slot,x,y,w,h,row,valid,function() asked(false) end,true) then return end
-    U.Pill("request"..row.slot,x,y,w,h,"Draft",function()
+    if not ctx.draft then
+        local b=R.Bind(1,x,y,w,h,row,valid,function() asked(false) end,true,
+            {title="Request a summon",sub=" ",fill="gold",ink="ink"})
+        if b then b.sub:SetText(named(b.sub)) return end
+    end
+    local b=face("Draft a whisper","","gold","request1",function()
         if not valid() then U.Draw("Result unavailable. Search again.") return end
         if R.Draft(row.name,row.place,false) then asked(true)
         else U.Message("Chat unavailable. Check your chat settings.") end
-    end,"accent","Prepare a whisper to "..row.name..". Press Enter to send.")
+    end,"Opens a whisper in chat. Enter sends it.")
+    b.sub:SetText(named(b.sub))
 end
 
 -- Local clock only. No retries, passive polling of players or heartbeats.
@@ -300,7 +362,9 @@ ticker:SetScript("OnUpdate",function(_,dt)
         if age>=WINDOW and ctx.query then Wire.Stop() ctx.query=nil end
         if age>=TTL and #ctx.rows>0 then
             ctx.rows,ctx.seen,ctx.page,ctx.dirty={},{},1,true
+            ctx.pick,ctx.hold=nil,nil
         end
+        if ctx.hold and now>=ctx.hold then ctx.hold,ctx.dirty=nil,true end
         if ctx.untilTime and now>=ctx.untilTime then ctx.notice,ctx.untilTime=nil,nil end
         -- Redraw only when answers or displayed countdowns change.
         if ctx.dirty or ctx.age~=math.min(age,TTL) then
