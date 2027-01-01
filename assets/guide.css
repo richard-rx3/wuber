@@ -19,7 +19,7 @@
 .guide-head{gap:8px}
 #guide-title{font-size:clamp(24px,2.25vw,31px)}
 .guide-type{color:#cbadeb;letter-spacing:1px;text-transform:uppercase;font-size:10px;font-weight:700}
-.role-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0d0e10;margin:16px 0;padding:4px;border-radius:9px;border:1px solid #323038}
+.role-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0d0e10;margin:16px 0;padding:4px;border-radius:9px;border:1px solid #323038}
 .role-choices button{padding:7px 0;min-height:39px;border-radius:6px;font-weight:700;font-size:14px;color:#c6c6cd}
 .role-choices button[aria-pressed=true]{background:#372557;color:#ead5ff}
 .role-choices button:hover{color:white}
@@ -28,7 +28,8 @@
 .guide-instruction p,.guide-privacy{font-size:13px;line-height:1.52;color:#c9c8d2;margin:5px 0 0}
 .phone-wrap{position:relative;isolation:isolate;margin:10px auto 16px;width:min(100%,300px);filter:drop-shadow(0 13px 14px #05070860)}
 .phone-wrap img{display:block;width:100%;height:auto}
-#guide-target{position:absolute;outline:2px solid var(--lime);outline-offset:2px;box-shadow:0 0 8px #b7ff3238;min-height:24px;min-width:24px}
+#guide-target{position:absolute;outline:2px solid var(--lime);outline-offset:2px;box-shadow:0 0 8px #b7ff3238;}
+#guide-target:before{content:'';position:absolute;inset:-9px}
 #guide-target:hover,#guide-target:focus-visible{outline:3px solid white;box-shadow:0 0 0 6px #8ca94e}
 #guide-target:after{content:"";position:absolute;right:-7px;top:calc(50% - 4px);border-radius:50%;width:8px;height:8px;background:var(--lime);box-shadow:0 0 5px #141515}
 .guide-controls .action{min-width:85px}
@@ -157,3 +158,14 @@
  footer .wrap:after{content:"Video guides · richard-rx3.github.io/wuber/#videos";font-size:11px}
  footer .wrap{display:block}
 }
+
+@media(max-width:410px){.role-choices button{font-size:13px}.role-choices{padding:2px}}
+.player video::cue{background:rgba(10,9,22,.96);color:white;font-family:Arial,sans-serif;font-size:85%}
+.player.portrait video::cue{font-size:55%}
+.now-playing{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:13px;align-items:center;margin:0 0 18px;min-height:84px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.now-playing strong{color:var(--lime);font-size:14px;display:block;line-height:1.4}
+.now-playing p{margin:3px 0 0;font-size:15px;line-height:1.5;color:#f1f3f2;overflow-wrap:anywhere}
+.now-playing button{height:44px;font-size:27px;line-height:1;border:1px solid #3f4446;border-radius:9px}
+.now-playing button:hover,.now-playing button:focus-visible{border-color:var(--lime)}
+.now-playing button:disabled{opacity:.4;cursor:default}
+@media(max-width:560px){.now-playing{min-height:152px;gap:9px}.now-playing p{font-size:14px}.now-playing strong{font-size:13px}}

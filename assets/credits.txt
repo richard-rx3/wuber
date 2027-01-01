@@ -1,10 +1,11 @@
 Wuber RX3 player wiki and video credits
 
 Original Wuber interface by Anita Lift and contributors. RX3 Labs created
-the guide, 4.7.0 offline examples and cropped in-game captures.
-Player names in the offline examples are fictional.
-The 4.6.0 videos are archived simulations. The short guides reuse
-the instrumental track from the RX3 launch kit.
+the player guide, the 4.8.0 examples and the six silent video guides.
+The 4.8.0 examples use an offline simulator and fictional players.
+The 4.7.0 archive contains cropped in-game captures.
+The archived 4.6.0 videos are simulations. The older short guides
+reuse the instrumental track from the RX3 launch kit.
 
 4.7.0 interface and artwork
 https://github.com/richard-rx3/wuber/tree/release/4.7.0/Wuber

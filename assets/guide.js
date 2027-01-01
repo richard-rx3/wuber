@@ -5,23 +5,13 @@ const guide=(()=>{
  const all=q=>Array.from(document.querySelectorAll(q))
  const roles=all('[data-role]'), handset=byId('handset'), target=byId('guide-target')
  const movie=byId('movie'), player=byId('player'), cues=byId('cues'), chapters=byId('chapters')
- const assets='assets/videos/Wuber-RX3-4.6.0-'
- const version='?v=470guide1'
- const roleNames={rider:'Rider',driver:'Driver',eats:'Eats'}
- const cuts={
-  eats:{file:'Eats',title:'Wuber Eats practice',detail:'24 seconds · Vertical · Silent with captions',lines:walkthrough.eats},
-  wide:{file:'YouTube',title:'Which tap sends it?',detail:'24 seconds · Landscape · Music and captions',lines:walkthrough.brief},
-  short:{file:'Short',title:'Request and reply',detail:'24 seconds · Vertical · Music and captions',lines:walkthrough.brief},
-  tour:{file:'Preview',title:'Two phones, one ride',detail:'79 seconds · Vertical · Silent with captions',lines:walkthrough.tour}
- }
- const chapterList={
-  eats:[[0,'Try the tabs'],[3.5,'Open Eats'],[7,'Choose a Mage'],[10,'Add food'],[13,'Review the total'],[16.5,'Clear the order'],[19.5,'Open Bag checklist']],
-  brief:[[0,'The Ratchet request'],[3,'Join the channel'],[6,'Find drivers'],[9,'Read a wait estimate'],[12.5,'Send one request'],[16.5,'Accept and reply'],[20.5,'Check WoW chat']],
-  tour:[[0,'Meet the players'],[3,'Check in as a driver'],[9.5,'Set a nine-minute wait'],[17,'Go online'],[20.5,'Open rider search'],[27,'Find drivers'],[34,'Choose Draft mode'],[40.5,'Send and check the tick'],[47.5,'Reply as the driver'],[57,'Change the wait'],[66,'Pause or stop'],[72,'Check in again'],[75,'Leave the channel']]
- }
- let role='rider',step=0,cut=null,pendingTime=null
+ const assets='assets/videos/Wuber-RX3-4.8.0-'
+ const version='?v=480setup1'
+ const roleNames={setup:'Setup',rider:'Rider',driver:'Driver',eats:'Eats'}
+ const cuts=walkthrough.cuts
+ let role='setup',step=0,cut=null,pendingTime=null,chapter=-1,captionUrl=null
  function showStep(nextRole,index){
-  role=Object.hasOwn(roleNames,nextRole)?nextRole:'rider'
+  role=Object.hasOwn(roleNames,nextRole)?nextRole:'setup'
   const steps=walkthrough.steps[role]
   step=Number.isInteger(index)&&index>=0&&index<steps.length?index:0
   const [image,title,body,[x,y,w,h]]=steps[step]
@@ -36,7 +26,7 @@ const guide=(()=>{
   byId('guide-next').textContent=last?'Restart':'Next'
   byId('guide-count').textContent=(step+1)+' / '+steps.length
   handset.alt=roleNames[role]+' screen. '+title+'.'
-  handset.src='assets/470/offline/'+image+'.webp'+version
+  handset.src='assets/480/'+image+'.webp'+version
   Object.assign(target.style,{
    left:100*x/376+'%',top:100*y/657+'%',width:100*w/376+'%',height:100*h/657+'%',
    borderRadius:(h<62?40:14)+'px'
@@ -44,7 +34,7 @@ const guide=(()=>{
   target.setAttribute('aria-label',title+'. '+(last?'Restart the demo':'Continue the demo'))
   if(!last){
    const upcoming=new Image()
-   upcoming.src='assets/470/offline/'+steps[step+1][0]+'.webp'+version
+   upcoming.src='assets/480/'+steps[step+1][0]+'.webp'+version
   }
  }
  function move(nextRole,index){
@@ -56,17 +46,31 @@ const guide=(()=>{
  roles.forEach(button=>button.onclick=()=>move(button.dataset.role,0))
  byId('guide-back').onclick=()=>move(role,step-1)
  byId('guide-next').onclick=target.onclick=()=>move(role,step+1)
- showStep('rider',0)
+ showStep('setup',0)
 
  const time=s=>Math.floor(s/60)+':'+String(Math.floor(s)%60).padStart(2,'0')+(s%1?'.5':'')
  const routeFor=id=>id==='wide'?'videos':'videos/'+id
  function highlight(){
+  if(!cut)return
+  const spec=cuts[cut], at=movie.currentTime+.001
+  let index=0
+  while(index+1<spec.lines.length&&spec.lines[index+1][0]<=at)index++
+  if(index===chapter)return
+  chapter=index
   for(const parent of [cues,chapters]){
-   const buttons=Array.from(parent.querySelectorAll('button'))
-   const active=buttons.filter(b=>Number(b.dataset.time)<=movie.currentTime+.01).pop()
-   for(const el of buttons)el.setAttribute('aria-current',active===el?'true':'false')
+   parent.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(i===index)))
   }
+  byId('prev-cue').disabled=index===0
+  byId('next-cue').disabled=index===spec.lines.length-1
+  byId('cue-title').textContent=(index+1)+' / '+spec.lines.length+'   ·   '+spec.chapters[index][1]
+  byId('cue-text').textContent=spec.lines[index][1]
  }
+ function advanceChapter(delta){
+  const line=cut&&cuts[cut].lines[chapter+delta]
+  if(line)jump(line[0])
+ }
+ byId('prev-cue').onclick=()=>advanceChapter(-1)
+ byId('next-cue').onclick=()=>advanceChapter(1)
  function seek(seconds,play){
   if(!Number.isFinite(seconds)||seconds<0||!cut)return
   const rows=cuts[cut].lines
@@ -100,34 +104,40 @@ const guide=(()=>{
   const spec=cuts[id],stem=assets+spec.file
   const showCaptions=movie.textTracks[0]?.mode==='showing'
   cut=id
+  chapter=-1
   pendingTime=null
   movie.pause()
   movie.replaceChildren()
+  if(captionUrl){URL.revokeObjectURL(captionUrl);captionUrl=null}
   byId('player-feedback').textContent=''
   const practice=byId('try-controls')
-  practice.href=id==='eats'?'#quick-setup/eats/1':'#quick-setup/driver/1'
-  practice.querySelector('span').textContent=id==='eats'?'Try a practice order':'Try the driver controls'
+  practice.href=spec.role==='practice'?'#screens/practice':id==='window'?'#screens/rider/window':'#quick-setup/'+spec.role+'/1'
+  practice.querySelector('span').textContent=spec.role==='practice'?'Explore practice rides':id==='window'?'View Window screens':'Try the '+roleNames[spec.role].toLowerCase()+' controls'
   byId('movie-title').textContent=spec.title
   byId('movie-detail').textContent=spec.detail
   movie.setAttribute('aria-label',spec.title)
-  player.classList.toggle('portrait',id!=='wide')
+  player.classList.toggle('portrait',spec.portrait)
   movie.poster=stem+'.webp'+version
   movie.preload='metadata'
   movie.src=stem+'.mp4'+version
   byId('get-movie').href=movie.src
   const cc=document.createElement('track')
-  Object.assign(cc,{kind:'captions',label:'English',srclang:'en',src:stem+'.vtt'+version,default:showCaptions})
+  // Browsers restrict caption files when the guide opens directly from disk.
+  // Serve that same verified English track in memory for offline copies.
+  if(location.protocol==='file:')captionUrl=URL.createObjectURL(new Blob([spec.localTrack],{type:'text/vtt'}))
+  Object.assign(cc,{kind:'captions',label:'English',srclang:'en',src:captionUrl||stem+'.vtt'+version,default:showCaptions})
   movie.append(cc)
   if(showCaptions)cc.track.mode='showing'
   movie.load()
-  byId('get-text').href=cc.src
+  byId('get-text').href=stem+'.vtt'+version
   all('[data-cut]').forEach(el=>el.setAttribute('aria-current',String(el.dataset.cut===id)))
   cues.replaceChildren(...spec.lines.map(pair=>{
    const li=document.createElement('li')
    li.append(timedButton(pair))
    return li
   }))
-  chapters.replaceChildren(...(chapterList[id]||chapterList.brief).map(timedButton))
+  chapters.replaceChildren(...spec.chapters.map(timedButton))
+  chapter=-1
   highlight()
  }
  movie.addEventListener('loadedmetadata',()=>{if(pendingTime!==null)seek(pendingTime,false)})
@@ -145,20 +155,11 @@ const guide=(()=>{
  function results(){
   const rows=[]
   for(const [id,info] of Object.entries(cuts)){
-   rows.push({section:'videos',path:routeFor(id),title:info.title+' · 4.6.0',summary:info.detail,keywords:id+' '+info.file+' video clip '+(id==='eats'?'animated tabs mage food water bag checklist':id==='tour'?'full walkthrough driver rider':'request whisper accept')})
-  }
-  for(const [at,summary] of walkthrough.eats){
-   const label=chapterList.eats.find(pair=>pair[0]===at)?.[1]||''
-   rows.push({section:'videos',path:'videos/eats/'+at,title:'Wuber Eats practice · '+time(at),summary,keywords:'video transcript '+label})
-  }
-  for(const [at,summary] of walkthrough.tour){
-   const label=chapterList.tour.find(pair=>pair[0]===at)?.[1]||''
-   const related=at===44?'matching outgoing line receipt tick':at===57?'edit wait update queue':''
-   rows.push({section:'videos',path:'videos/tour/'+at,title:'Two phones, one ride · '+time(at),summary,keywords:'video transcript '+label+' '+related})
-  }
-  for(const [at,summary] of walkthrough.brief){
-   const label=chapterList.brief.find(pair=>pair[0]===at)?.[1]||''
-   rows.push({section:'videos',path:'videos/wide/'+at,title:'Which tap sends it? · '+time(at),summary,keywords:'video transcript short '+label})
+   rows.push({section:'videos',path:routeFor(id),title:info.title+' · 4.8.0',summary:info.detail,keywords:info.file+' '+info.role+' video clip'})
+   info.lines.forEach(([at,summary],i)=>{
+    const label=info.chapters[i][1]
+    rows.push({section:'videos',path:'videos/'+id+'/'+at,title:info.title+' · '+time(at)+' · '+label,summary,keywords:'video transcript '+label+' '+info.role})
+   })
   }
   for(const [name,steps] of Object.entries(walkthrough.steps)){
    steps.forEach(([,title,summary],i)=>rows.push({section:'quick-setup',path:'quick-setup/'+name+'/'+(i+1),title:roleNames[name]+' · '+title,summary,keywords:'phone live screens walkthrough'}))

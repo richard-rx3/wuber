@@ -1,16 +1,16 @@
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)),icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>'
-const names={'quick-setup':'Quick setup',screens:'Screens',videos:'Video archive · 4.6.0',updates:'4.8.0 plans',commands:'Commands',faq:'FAQ','beta-testing':'Test plan'}
+const names={'quick-setup':'Quick setup',screens:'Screens',videos:'Video guides · 4.8.0',updates:'What’s new',commands:'Commands',faq:'FAQ','beta-testing':'Test plan'}
 const steps={
 setup:[
- ['Back up the old folder','Exit WoW completely and pause automatic Wuber updates. Move the entire old <code>Wuber</code> folder outside <code>AddOns</code>. Keep your saved variables and a backup for rollback.'],
- ['Install the 4.7.0 private build','Use the ZIP from your test host. Extract the single <code>Wuber</code> folder into the active Forever installation. The file should sit exactly one folder below AddOns.','_forever_\\Interface\\AddOns\\Wuber\\Wuber.toc'],
- ['Choose Phone or Window','Restart WoW, enable Wuber RX3 Private Test at character selection and open it outside combat. First launch asks for a layout. Type <code>/wuber layout</code> to switch later without resetting a search or shift.','/wuber'],
- ['Start with a practice ride','On Phone tap <strong>Quick ride</strong>, or use <strong>Practice</strong> in the Window title bar. Both take eight seconds. For the six-step version, use <strong>Lesson</strong>. <button id="practiceStep" class="labText" aria-haspopup="dialog">Try the lesson here</button>','/wuber practice'],
+ ['Install the 4.8.0 private build','Exit WoW and pause automatic Wuber updates. Move your old Wuber folder outside AddOns as a backup. Put the new Wuber folder from your host in the Forever installation you launch. Leave saved variables alone.','_forever_\\Interface\\AddOns\\Wuber\\Wuber.toc'],
+ ['Open the five-step guide','Enable Wuber RX3 Private Test and type <code>/wuber</code> out of combat. New players can choose <strong>Show me around</strong>. An upgrade keeps your layout and offers setup once. Replay with <strong>Help → Set up Wuber</strong>. <a href="#videos">Watch setup</a>.','/wuber setup'],
+ ['Check motion before testing','On step 2, look for <strong>Animations disabled by Quiet Mode</strong>. To see movement, turn Quiet off, choose Full, then Preview motion. Do not disturb can stay on. <a href="#screens/setup/phone/setup-quiet">See the control</a>.','/wuber studio'],
+ ['Start with a practice ride','On Phone tap <strong>Quick ride</strong>, or use <strong>Practice</strong> in the Window title bar. Both take eight seconds. For the six-step version, use <strong>Pickup lesson</strong> at the end of setup. <a href="#videos/tour">Watch the entire pickup</a>. <button id="practiceStep" class="labText" aria-haspopup="dialog">Try the lesson here</button>','/wuber practice'],
  ['Test with a partner','<a href="#quick-setup/rider">Riders</a> choose a destination on Ride. <a href="#quick-setup/driver">Warlocks</a> open Drive. Agree on a spot before joining. Channel members can see your name. <strong>Find drivers</strong> also shares your destination. <a href="#beta-testing">Follow the live test</a>.']
 ],
 beta:[
- ['Choose a spot and compare builds','Use Ratchet for this example. Check 4.7.0 on both clients. Agree on the characters and time. Use Phone on one side and Window on the other. Leave Quiet mode off to check animations. Turn off Do not disturb for incoming requests.'],
+ ['Choose a spot and compare builds','Use Ratchet for this example. Check 4.8.0 on both clients. Agree on the characters and time. Use Phone on one side and Window on the other. Leave Quiet mode off to check animations. Turn off Do not disturb for incoming requests.'],
  ['Warlock · Go online','Join the shared channel. Set 2 riders ahead and 3 minutes each. Check your class, Soul Shards and combat state. Confirm your Ritual, location and two helpers, then choose <strong>Go online</strong>. Keep the inbox open.','/wuber duty Ratchet'],
  ['Rider · Compare the layouts','Choose <strong>Join</strong> and then <strong>Find drivers</strong>. Your character and destination are visible to the channel. Allow 10 seconds. Expect about 9 minutes. Switch layouts with the title bar. Check the same driver and remaining time.','/wuber network Ratchet'],
  ['Both · Compare chat windows','Check the name, then press <strong>Request</strong> once or use <strong>Draft</strong> and Enter. The driver chooses <strong>Accept</strong>, cancels the draft with Escape, then tries again and sends the unchanged reply with Enter. Verify one request and one reply in both chat windows.'],
@@ -18,7 +18,8 @@ beta:[
  ['Both · Finish and report','Clear the receipt with <strong>Done</strong> and stop the search. The driver chooses <strong>End shift</strong> and checks the summary. Leave the shared channel separately. Record any blocked actions, duplicate whispers or missing pictures in the report.','/leave WuberRX3PvE']
 ]}
 const commands=[
-['/wuber home','Open Ride directly, including from the solo lesson. Check for 4.7.0.',['/wuber ride']],
+['/wuber setup','Replay the five-step guide. Use Skip to leave early.',['/wuber welcome']],
+['/wuber home','Open Ride directly. The first launch asks you to choose a layout.',['/wuber ride']],
 ['/wuber network Ratchet','Open live driver search. Join and Find drivers are separate steps.'],
 ['/wuber duty Ratchet','Open the Warlock readiness and queue controls. Confirm before going online.'],
 ['/leave WuberRX3PvE','Leave the shared test channel using WoW chat. Closing Wuber alone keeps your membership.'],
@@ -31,23 +32,25 @@ const commands=[
 ['/wuber live SM','Preview matching English Services offers. Listening is opt-in. Keep private testing with your own group.'],
 ['/wuber quiet','Open Quiet tools over the current page. DND pauses requests. Quiet mode stops motion and new-match notices.'],
 ['/wuber layout','Switch between Phone and Window. Specify a layout to select it directly.',['/wuber layout phone','/wuber layout window']],
-['/wuber bags','Check supported conjured items and plan a handoff privately.'],
+['/wuber bags','Check food and water and plan stack quantities for a private handoff.'],
+['/wuber items','Browse the supported item catalogue, including items outside your bags.'],
 ['/join WuberRX3PvE','Join the shared test channel manually if Join fails. Other members can see your name.'],
 ['/wuber find DM','Resolve an ambiguous destination or browse places.'],
-['/wuber map Ratchet','Preview a personal map pin when available.'],
-['/wuber eats','Practice a Mage order or check food and water in your bags.'],
+['/wuber map Duskwood','Choose a destination on a supported map. Navigate places the waypoint.'],
+['/wuber eats','Build a practice tray or open the separate opt-in player test.'],
 ['/wuber trips','Enter a personal trip note or amount manually.',['/wuber history']],
 ['/wuber studio','Change size, motion, colors and the minimap launcher.',['/wuber theme','/wuber settings']],
 ['/wuber privacy','Copy a journal export or review older saved data.'],
-['/wuber help','Open the in-game guide.',['/wuber setup','/wuber welcome']],
+['/wuber help','See quick tips, Set up Wuber, the pickup lesson and Privacy.'],
 ['/wuber reset','Center the window and open Ride.'],
 ['/wuber close','Close Wuber and end live activity. An enabled repeat filter stays on.']]
 const faq=[
-['What changed in 4.7.0?','Choose Phone or Window at first launch and use <code>/wuber layout</code> to switch. Compare the <a href="#screens/rider/phone/drivers">wait clock</a> with the <a href="#screens/rider/window/drivers">Window rows</a>. A wait is measured in minutes. It does not track a player’s location.'],
-['Where can I get 4.7.0 or 4.8.0?','Ask your host for the 4.7.0 private test. Check the label under the Window title or above the Phone tabs. The wiki covers 4.7.0 and keeps the older videos in the archive. <a href="#updates">4.8.0 is planned</a>. There is no public release date.'],
+['Where is onboarding?','Type <code>/wuber setup</code> or <code>/wuber welcome</code>. The guide opens at <strong>1 of 5 · Layout</strong>. If your build opens Help instead, ask the host for the updated package. There is no reason to erase your settings. <a href="#videos">Watch the setup walkthrough</a>.'],
+['What changed in 4.8.0?','Follow the <a href="#screens/setup">five setup steps</a>, check motion in both layouts, try the pickup with readiness feedback, plan a meeting and record food and water together. The <a href="#updates">change guide</a> lists checks for testers.'],
+['Where can I get the private test?','Ask your test host. This wiki provides instructions and offline demonstrations. The current test package is distributed privately.'],
 ['What can I try alone?','Use <strong>Quick ride</strong> or Window’s <strong>Practice</strong> button for eight seconds with Ember. In Driver list, Mist declines and Cinder times out. For the full invitation, flight, summon and fare sequence, use <code>/wuber practice</code>. For a replay, <code>/wuber flight</code> has a timeline and 6- and 24-second options.'],
-['Why is Accept dim in practice?','A short 0.65-second guard prevents a repeated click from accepting the next step. Wait until it lights up and click once. Decline and Try again practice the recovery path. Check the smaller status line for helper and portal progress.'],
-['How do I pick a town on the map?','The 4.7.0 map is a preview. Dragging moves the panel. Close it and select the town in All places, or try <code>/wuber map Darkshire</code> instead of the Duskwood zone center. <a href="#screens/recording/game/map">View the map</a>.'],
+['Why does Accept show a short wait?','A 0.65-second guard prevents an extra click from accepting the next decision. Wait for <strong>Ready</strong> and press once. The invite and summon are separate choices. <a href="#videos/tour">Watch the pickup lesson</a>.'],
+['How do I pick a town on the map?','Try <code>/wuber map Duskwood</code> and select Darkshire. Use the title bar to move the window. Choose <strong>Navigate</strong> only when you want a waypoint. <strong>Plan meeting</strong> opens a separate private map.'],
 ['Is the private inbox the same as a driver shift?','The Whispers view can listen locally even on a non-Warlock. “Off duty / Offers” switches back to viewing offers. To answer shared searches, an eligible Warlock must check in on <a href="#screens/driver">Drive</a>. Joining the channel alone does not start a shift.'],
 ['When does Wuber send a message?','Opening the phone sends nothing. <strong>Join</strong> makes your channel membership visible. <strong>Find drivers</strong> shares your name and destination with members. Ready drivers return queue and pace directly. <strong>Request</strong> attempts one real whisper. <strong>Draft</strong> opens it in WoW chat for you to send or discard.'],
 ['What does the tick on Your request mean?','Wuber saw your next outgoing whisper match the driver and request text. Delivery, a reply and a booking are still unconfirmed. Read chat before trying again. <strong>Done</strong> clears your local receipt. It cannot recall a message.'],
@@ -61,15 +64,15 @@ const faq=[
 ['Do I need a party, a code or Discord?','Discovery works without a pre-existing party, booking code or Discord account. Arrange the actual group, Ritual and helpers in WoW. You can also <a href="https://discord.gg/tBtGrssFT2" target="_blank" rel="noopener noreferrer">ask RX3 Labs for help</a>.'],
 ['Does the wiki contact other players?','The phone guide and practice ride use fictional players. Only checklist progress is saved in this browser. The report form copies text locally. Review it before sharing.'],
 ['How do I leave the test channel?','Stop discovery or your shift, then type <code>/leave WuberRX3PvE</code>. Membership is separate from the phone. Ignore affects Wuber for the session. Normal WoW chat and the game’s ignore list stay unchanged.'],
-['How do I order food and water?','In the <a href="#screens/eats">Eats simulation</a>, tap Miarosalind’s row on Phone or Order on Window. Use separate counters for food and water. One of each totals 30 simulated silver. Order shows the recap. No player is contacted, no trip is saved and no gold changes hands.'],
-['Why do my bags show zero food?','The checklist recognizes seven conjured foods and seven conjured drinks. Ordinary bread is outside that list. Refresh counts individual items again. The stack selector is your planning quantity. Only one category can be logged at a time in 4.7.0.'],
-['Where do trip notes go?','Trips records manual notes only. Keep on device is off by default. Turn it on to retain up to 25 notes. To export them, use Privacy → Copy trip data and press Ctrl+C. The export includes the date, role, task, place and copper amount.'],
-['Why are my animations missing?','Switch off Quiet mode in <code>/wuber quiet</code>, then open <strong>Theme Studio → Layout</strong> and enable Motion. Check Familiar if the imp is missing. Repeat the same practice flight in each theme. DND controls incoming requests separately.'],
+['How do I order food and water?','In <a href="#screens/eats">Wuber Eats</a>, pick the practice Mage and change the tray with plus or minus. Order shows a sample receipt. The player test is separate and opt-in. A live request can whisper another player. Agree on a meeting and complete any real trade yourself.'],
+['What do bag counts mean?','Open <code>/wuber bags</code>. Your inventory counts individual supported items. Your wanted amounts count stacks. Check food and water separately. Use <code>/wuber items</code> to see which items the catalogue recognizes.'],
+['Where do trip notes go?','Trips records manual notes. A trade note can include food and water with a single total. Keep on device is off by default. Turn it on to retain up to 25 notes. For a copy, open Privacy, select Copy trip data and press Ctrl+C.'],
+['Why are my animations missing?','Open <code>/wuber studio</code> → Layout. If Quiet mode is on, select <strong>Turn Quiet off and resume animations</strong>. Select Full and Preview motion. The portal should spin. Reduced fades it and Off shows a still. <a href="#videos/wide/9">See the motion check</a>.'],
 ['How do I change a theme?','Pick one of 11 presets, compare the preview, then choose Try it on, Apply or Cancel. Colours supports six-digit codes. Saved holds 12 looks. Layout controls Phone or Window and size from 80% to 120%. Reset look restores Classic at 100% and centers the interface.'],
 ['Can I roll back or keep both builds?','Use a single <code>AddOns\\Wuber\\Wuber.toc</code> in the active client. To roll back, exit WoW, move the current folder out of AddOns and restore the previous one from your backup. Preserve your saved variables.']]
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const copyBtn=v=>'<button class="copy" title="Copy '+esc(v)+'" aria-label="Copy '+esc(v)+'" data-copy="'+esc(v)+'">'+icon('dup')+'</button>'
-const key='wuber-rx3-wiki-470-v1'
+const key='wuber-rx3-wiki-480-setup-v1'
 const state={setup:steps.setup.map(()=>false),beta:steps.beta.map(()=>false)}
 try{const stored=JSON.parse(localStorage.getItem(key));if(stored) for(const kind of ['setup','beta']) if(Array.isArray(stored[kind])&&stored[kind].length===steps[kind].length)state[kind]=stored[kind].map(Boolean)}catch{}
 function progress(kind){
@@ -171,8 +174,8 @@ function invitation(){
  guardLesson(['invite'],'Check the sender before you accept the invite.')
 }
 function flightDetail(asset){
- // Show just the 330 x 212 route map in the 376 x 657 handset.
- return '<div style="max-width:330px;aspect-ratio:330/212;overflow:hidden;border-radius:9px;margin:15px auto 10px"><img src="assets/470/'+asset+'.webp" alt="" style="display:block;width:113.94%;max-width:none;height:100%;margin-left:-6.97%;object-fit:cover;object-position:50% 31.91%"></div>'
+ // Show just the 324 x 211 route map in the 376 x 657 handset.
+ return '<div style="max-width:324px;aspect-ratio:324/211;overflow:hidden;border-radius:9px;margin:15px auto 10px"><img src="assets/480/'+asset+'.webp" alt="" style="display:block;width:116.05%;max-width:none;height:100%;margin-left:-8.025%;object-fit:cover;object-position:50% 31.84%"></div>'
 }
 function startLessonFlight(){
  phase='flight'
@@ -296,7 +299,7 @@ $('#report').onsubmit=async e=>{
  e.preventDefault()
  const data=Object.fromEntries(new FormData(e.target))
  if(!data.expected.trim()||!data.actual.trim()){$('#reportStatus').textContent='Enter both expected and actual results.';return}
- const lines=['Wuber RX3 4.7.0 private test • WoW Forever 1.60.1','US Normal (PvE) • '+data.role+' • '+data.result,'Layout — '+data.layout+' · Quiet mode — '+data.quiet+' · '+(data.look.trim()||'Theme and size unknown'),'Step — '+data.step,'Expected — '+data.expected.trim(),'Actual — '+data.actual.trim()]
+ const lines=['Wuber RX3 4.8.0 private test • WoW Forever 1.60.1','US Normal (PvE) • '+data.role+' • '+data.result,'Layout — '+data.layout+' · Quiet mode — '+data.quiet+' · '+(data.look.trim()||'Theme and size unknown'),'Step — '+data.step,'Expected — '+data.expected.trim(),'Actual — '+data.actual.trim()]
  const ok=await copyText(lines.join('\n'),'Report copied')
  $('#reportStatus').textContent=ok?'Copied locally. Review before sharing with your group.':'Copy the report manually. Nothing has been sent.'
 }
