@@ -8,7 +8,7 @@
 local _,W=...
 local M=W.Module("RX3.Motion",{"RX3.Studio"})
 W.Motion=M
-local SPRING={press={52,1},release={30,.5},slide={24,.78},page={22,.95},pop={25,.52},soft={14,.9},throw={13,.72},hop={17,.62}}
+local SPRING={press={52,1},release={30,.5},slide={24,.78},page={22,.95},pop={25,.52},soft={14,.9},throw={13,.72},hop={17,.62},set={20,.8}}
 local exp,sin,cos,sqrt,abs=math.exp,math.sin,math.cos,math.sqrt,math.abs
 local springs,marks,binds,runs,loops,free={},{},{},{},{},{}
 local frame=CreateFrame("Frame")

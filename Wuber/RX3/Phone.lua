@@ -69,15 +69,17 @@ local function cell(file,i,cols,rows) return {file,i%cols/cols,(i%cols+1)/cols,m
 P.sheets={tab_ride=cell("rx3_tabs",0,4,1),tab_trips=cell("rx3_tabs",1,4,1),tab_drive=cell("rx3_tabs",2,4,1),
     water=cell("RX3Next\\parts",0,4,4),food=cell("RX3Next\\parts",1,4,4),silver=cell("RX3Next\\parts",2,4,4),
     person=cell("RX3Next\\parts",4,4,4),glow=cell("RX3Next\\parts",6,4,4),spark=cell("RX3Next\\parts",7,4,4),
-    to_phone=cell("RX3Next\\parts",8,4,4),to_window=cell("RX3Next\\parts",9,4,4),
+    to_phone=cell("RX3Next\\parts",8,4,4),to_window=cell("RX3Next\\parts",9,4,4),tick=cell("RX3Next\\parts",10,4,4),ring=cell("RX3Next\\parts",11,4,4),
     gnome={"eats_gnome",0,1,0,1},swirl={"portal_still",0,1,0,1},
+    -- Anything that turns has a file of its own: a turned cell could show its neighbour.
+    turn_gear={"RX3Next\\turn_gear",0,1,0,1},turn_question={"RX3Next\\turn_question",0,1,0,1},
     look_phone={"RX3Next\\look_phone",0,147/256,0,1},look_window={"RX3Next\\look_window",0,229/256,0,1}}
 function P.Icon(t,name,share)
     local key=name:lower()
     if P.sheets[key] then
         local d=P.sheets[key]
         t:SetTexture(media..d[1])
-        t:SetTexCoord(d[2],d[3],d[4],d[5])
+        t:SetTexCoord(d[2],d[2]+(d[3]-d[2])*(share or 1),d[4],d[5])
         return
     end
     key=aliases[key] or key

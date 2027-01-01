@@ -21,7 +21,7 @@ MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Stud
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
 CASES = ['discovery', 'services', 'simulation_world', 'live_world', 'practice', 'screens', 'travel', 'upgrade',
-         'readiness', 'wire', 'network', 'board', 'request', 'motion', 'layouts', 'drive', 'looks']
+         'readiness', 'wire', 'network', 'board', 'request', 'motion', 'film', 'layouts', 'drive', 'looks']
 STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
           'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
           'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',
@@ -30,7 +30,8 @@ STATIC.update('Media/skins/layer_' + s + '_1.tga' for s in SKINS)
 PICKUP = {"Media/Pickup/" + name + ".tga" for name in ("map", "sheet1", "sheet2", "sheet3", "sheet4", "sheet5")}
 STATIC.update(PICKUP)
 # 4.7.0: the two layouts, the imp, the seal and clock, the tray, tab pictures and headings.
-NEXT = 'arc_gap arc_thick arc_thin hand hand_light imp_acts imp_point look_phone look_window parts runes seal star tray'.split()
+NEXT = ('arc_gap arc_thick arc_thin hand hand_light hand_small imp_acts imp_jump imp_point look_phone look_window parts ripple runes seal '
+        'spin_food spin_water star tray turn_gear turn_question').split()
 STATIC.update('Media/RX3Next/' + name + '.tga' for name in NEXT)
 STATIC.update({'Media/RX3Next/Texturina-Bold.ttf','Media/RX3Next/Texturina-OFL.txt',
                'Media/rx3_tabs.tga','Media/rx3_tabs_anim.tga','Media/eats_gnome.tga'})

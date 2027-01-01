@@ -166,7 +166,8 @@ drivers(first,"/wuber drivers SM")
 -- Both windows have the same destination but no booking is shared.
 click(first, "book1")
 local started = state(A, "requested")
-assert(frames==0 and not W.UI.bookingScene)
+-- Ember waits at the start of the route. One still picture, nothing flies yet.
+assert(last==0 and W.UI.bookingScene and not W.UI.bookingScene.map:GetScript("OnUpdate"))
 assert(A.Active() and started.place == W.Travel.Find("SM"))
 assert(not B.Current() and V.UI.controls.book1 and not W.UI.controls.book1)
 assert(not W.UI.controls.copyRecap and not W.UI.controls.recap)
@@ -253,7 +254,7 @@ noFlight()
 w:advance(15)
 recap(first, "cancelled")
 click(first, "again")
--- Reduced motion samples each milestone once, retaining all original buttons.
+-- Reduced motion samples the wait and each milestone once, retaining all original buttons.
 local motion=W.db.theme.motion
 W.db.theme.motion="off"
 previous=frames
@@ -263,7 +264,7 @@ w:advance(2.5)
 assert(map:IsVisible() and not map:GetScript("OnUpdate") and last==10)
 assert(W.UI.bookingScene.dest.label:GetText()=="Ironforge")
 w:advance(3)
-assert(map:IsVisible() and not map:GetScript("OnUpdate") and last==24 and frames==previous+2)
+assert(map:IsVisible() and not map:GetScript("OnUpdate") and last==24 and frames==previous+3)
 assert(first:pressEscape())
 noFlight()
 W.db.theme.motion=motion

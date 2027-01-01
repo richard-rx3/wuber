@@ -1,0 +1,2318 @@
+phone find 0.04 page 0 a1
+  "LIVE" 197,22 59x25 a1 r0 
+  RX3Next/arc_thin 114,255 12x12 a1 r-4.8 #a7e AR-3
+  RX3Next/arc_thin 114,263 12x12 a1 r-4.7 #a7e AR-3
+  RX3Next/arc_thin 115,247 12x12 a1 r-4.9 #a7e AR-3
+  RX3Next/arc_thin 115,270 12x12 a1 r-4.6 #a7e AR-3
+  RX3Next/arc_thin 117,240 12x12 a1 r-5 #a7e AR-3
+  RX3Next/arc_thin 117,278 12x12 a1 r-4.5 #a7e AR-3
+  RX3Next/arc_thin 119,233 12x12 a1 r-5.1 #a7e AR-3
+  RX3Next/arc_thin 119,285 12x12 a1 r-4.3 #a7e AR-3
+  RX3Next/arc_thin 122,226 12x12 a1 r-5.2 #a7e AR-3
+  RX3Next/arc_thin 122,292 12x12 a1 r-4.2 #a7e AR-3
+  RX3Next/arc_thin 126,219 12x12 a1 r-5.3 #a7e AR-3
+  RX3Next/arc_thin 126,299 12x12 a1 r-4.1 #a7e AR-3
+  RX3Next/arc_thin 131,213 12x12 a1 r-5.4 #a7e AR-3
+  RX3Next/arc_thin 131,305 12x12 a1 r-4 #a7e AR-3
+  RX3Next/arc_thin 136,207 12x12 a1 r-5.5 #a7e AR-3
+  RX3Next/arc_thin 136,311 12x12 a1 r-3.9 #a7e AR-3
+  RX3Next/arc_thin 142,202 12x12 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 142,316 12x12 a1 r-3.8 #a7e AR-3
+  RX3Next/arc_thin 148,197 12x12 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 148,321 12x12 a1 r-3.7 #a7e AR-3
+  RX3Next/arc_thin 155,193 12x12 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 155,325 12x12 a1 r-3.6 #a7e AR-3
+  RX3Next/arc_thin 162,190 12x12 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 162,328 12x12 a1 r-3.5 #a7e AR-3
+  RX3Next/arc_thin 169,188 12x12 a1 r-6 #a7e AR-3
+  RX3Next/arc_thin 169,330 12x12 a1 r-3.4 #a7e AR-3
+  RX3Next/arc_thin 176,186 12x12 a1 r-6.1 #a7e AR-3
+  RX3Next/arc_thin 176,332 12x12 a1 r-3.3 #a7e AR-3
+  RX3Next/arc_thin 184,185 12x12 a1 r-6.2 #a7e AR-3
+  RX3Next/arc_thin 184,332 12x12 a1 r-3.2 #a7e AR-3
+  RX3Next/arc_thin 192,185 12x12 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thin 192,332 12x12 a1 r-3.1 #a7e AR-3
+  RX3Next/arc_thin 200,186 12x12 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thin 200,332 12x12 a1 r-3 #a7e AR-3
+  RX3Next/arc_thin 207,188 12x12 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thin 207,330 12x12 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thin 214,190 12x12 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thin 214,328 12x12 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thin 221,193 12x12 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thin 221,325 12x12 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thin 228,197 12x12 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thin 228,321 12x12 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thin 234,202 12x12 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thin 234,316 12x12 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thin 240,207 12x12 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thin 240,311 12x12 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thin 245,213 12x12 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thin 245,305 12x12 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thin 250,219 12x12 a1 r-1 #a7e AR-3
+  RX3Next/arc_thin 250,299 12x12 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thin 254,226 12x12 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thin 254,292 12x12 a1 r-2 #a7e AR-3
+  RX3Next/arc_thin 257,233 12x12 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thin 257,285 12x12 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thin 259,240 12x12 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thin 259,278 12x12 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thin 261,247 12x12 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thin 261,270 12x12 a1 r-1.7 #a7e AR-3
+  RX3Next/arc_thin 262,255 12x12 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thin 262,263 12x12 a1 r-1.6 #a7e AR-3
+  RX3Next/imp_acts[0.000,0.125,0.750] 100,290 60x60 a0.9 r0 #fff AR3
+  RX3Next/imp_jump[0.000,1.000,0.000] 118,297 60x60 a1 r-1.1 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 188,259 225x225 a0.2 r0 #a7e AR-8
+  RX3Next/runes 188,259 158x158 a1 r0 #dbf AR-6
+  RX3Next/seal 188,259 158x158 a1 r0 #dbf AR-6
+  RX3Next/star 188,259 158x158 a0.3 r0 #dbf AR-6
+  circle 188,259 145x145 a1 r0 #213 AR-7
+  portal_still 157,22 22x22 a1 r-1.3 #fff AR0
+  portal_still 188,259 92x92 a0.9 r0.1 #fff AR-2
+  v3/corner 147,15 12x12 a1 r0 #000 BA0
+  v3/corner 147,22 12x1 a1 r0 #000 BA0
+  v3/corner 147,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 69x25 a1 r0 #000 BA0
+  v3/corner 229,15 12x12 a1 r0 #000 BA0
+  v3/corner 229,22 12x1 a1 r0 #000 BA0
+  v3/corner 229,28 12x12 a1 r0 #000 BA0
+  without "9" 188,214 80x54 a1 r0 
+phone find 0.10 page 0 a1
+  RX3Next/arc_thin 117,230 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/arc_thin 117,237 11x11 a1 r-4.7 #a7e AR-3
+  RX3Next/arc_thin 118,222 11x11 a1 r-4.9 #a7e AR-3
+  RX3Next/arc_thin 118,244 11x11 a1 r-4.6 #a7e AR-3
+  RX3Next/arc_thin 119,215 11x11 a1 r-5 #a7e AR-3
+  RX3Next/arc_thin 119,252 11x11 a1 r-4.5 #a7e AR-3
+  RX3Next/arc_thin 122,208 11x11 a1 r-5.1 #a7e AR-3
+  RX3Next/arc_thin 122,259 11x11 a1 r-4.3 #a7e AR-3
+  RX3Next/arc_thin 125,201 11x11 a1 r-5.2 #a7e AR-3
+  RX3Next/arc_thin 125,266 11x11 a1 r-4.2 #a7e AR-3
+  RX3Next/arc_thin 128,195 11x11 a1 r-5.3 #a7e AR-3
+  RX3Next/arc_thin 128,272 11x11 a1 r-4.1 #a7e AR-3
+  RX3Next/arc_thin 133,189 11x11 a1 r-5.4 #a7e AR-3
+  RX3Next/arc_thin 133,278 11x11 a1 r-4 #a7e AR-3
+  RX3Next/arc_thin 138,183 11x11 a1 r-5.5 #a7e AR-3
+  RX3Next/arc_thin 138,284 11x11 a1 r-3.9 #a7e AR-3
+  RX3Next/arc_thin 143,178 11x11 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 143,289 11x11 a1 r-3.8 #a7e AR-3
+  RX3Next/arc_thin 149,174 11x11 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 149,293 11x11 a1 r-3.7 #a7e AR-3
+  RX3Next/arc_thin 156,170 11x11 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 156,297 11x11 a1 r-3.6 #a7e AR-3
+  RX3Next/arc_thin 163,167 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 163,300 11x11 a1 r-3.5 #a7e AR-3
+  RX3Next/arc_thin 170,165 11x11 a1 r-6 #a7e AR-3
+  RX3Next/arc_thin 170,302 11x11 a1 r-3.4 #a7e AR-3
+  RX3Next/arc_thin 177,163 11x11 a1 r-6.1 #a7e AR-3
+  RX3Next/arc_thin 177,304 11x11 a1 r-3.3 #a7e AR-3
+  RX3Next/arc_thin 184,304 11x11 a1 r-3.2 #a7e AR-3
+  RX3Next/arc_thin 192,162 11x11 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thin 192,304 11x11 a1 r-3.1 #a7e AR-3
+  RX3Next/arc_thin 199,163 11x11 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thin 199,304 11x11 a1 r-3 #a7e AR-3
+  RX3Next/arc_thin 206,165 11x11 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thin 206,302 11x11 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thin 213,167 11x11 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thin 213,300 11x11 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thin 220,170 11x11 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thin 220,297 11x11 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thin 227,174 11x11 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thin 227,293 11x11 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thin 233,178 11x11 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thin 233,289 11x11 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thin 238,183 11x11 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thin 238,284 11x11 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thin 243,189 11x11 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thin 243,278 11x11 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thin 248,195 11x11 a1 r-1 #a7e AR-3
+  RX3Next/arc_thin 248,272 11x11 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thin 251,201 11x11 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thin 251,266 11x11 a1 r-2 #a7e AR-3
+  RX3Next/arc_thin 254,208 11x11 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thin 254,259 11x11 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thin 257,215 11x11 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thin 257,252 11x11 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thin 258,222 11x11 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thin 258,244 11x11 a1 r-1.7 #a7e AR-3
+  RX3Next/arc_thin 259,230 11x11 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thin 259,237 11x11 a1 r-1.6 #a7e AR-3
+  RX3Next/parts[0.500,0.750,0.250] 188,233 217x217 a0.2 r0 #a7e AR-8
+  RX3Next/runes 188,233 152x152 a1 r0 #dbf AR-6
+  RX3Next/seal 188,233 152x152 a1 r0 #dbf AR-6
+  RX3Next/star 188,233 152x152 a0.3 r0 #dbf AR-6
+  circle 188,233 140x140 a1 r0 #213 AR-7
+  portal_still 152,22 22x22 a1 r-3.1 #fff AR0
+  portal_still 188,233 92x92 a0.9 r0.2 #fff AR-2
+  without "9" 188,214 80x54 a1 r0 
+phone find 0.20 page 0 a1
+  "LIVE" 197,22 71x25 a1 r0 
+  RX3Next/arc_thin 119,213 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/arc_thin 119,220 11x11 a1 r-4.7 #a7e AR-3
+  RX3Next/arc_thin 120,206 11x11 a1 r-4.9 #a7e AR-3
+  RX3Next/arc_thin 120,228 11x11 a1 r-4.6 #a7e AR-3
+  RX3Next/arc_thin 121,199 11x11 a1 r-5 #a7e AR-3
+  RX3Next/arc_thin 121,235 11x11 a1 r-4.5 #a7e AR-3
+  RX3Next/arc_thin 123,192 11x11 a1 r-5.1 #a7e AR-3
+  RX3Next/arc_thin 123,242 11x11 a1 r-4.3 #a7e AR-3
+  RX3Next/arc_thin 126,185 11x11 a1 r-5.2 #a7e AR-3
+  RX3Next/arc_thin 126,248 11x11 a1 r-4.2 #a7e AR-3
+  RX3Next/arc_thin 130,179 11x11 a1 r-5.3 #a7e AR-3
+  RX3Next/arc_thin 130,255 11x11 a1 r-4.1 #a7e AR-3
+  RX3Next/arc_thin 134,173 11x11 a1 r-5.4 #a7e AR-3
+  RX3Next/arc_thin 134,260 11x11 a1 r-4 #a7e AR-3
+  RX3Next/arc_thin 139,168 11x11 a1 r-5.5 #a7e AR-3
+  RX3Next/arc_thin 139,266 11x11 a1 r-3.9 #a7e AR-3
+  RX3Next/arc_thin 144,163 11x11 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 144,271 11x11 a1 r-3.8 #a7e AR-3
+  RX3Next/arc_thin 150,159 11x11 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 150,275 11x11 a1 r-3.7 #a7e AR-3
+  RX3Next/arc_thin 157,155 11x11 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 157,279 11x11 a1 r-3.6 #a7e AR-3
+  RX3Next/arc_thin 163,152 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 163,282 11x11 a1 r-3.5 #a7e AR-3
+  RX3Next/arc_thin 170,150 11x11 a1 r-6 #a7e AR-3
+  RX3Next/arc_thin 170,284 11x11 a1 r-3.4 #a7e AR-3
+  RX3Next/arc_thin 177,148 11x11 a1 r-6.1 #a7e AR-3
+  RX3Next/arc_thin 177,285 11x11 a1 r-3.3 #a7e AR-3
+  RX3Next/arc_thin 184,286 11x11 a1 r-3.2 #a7e AR-3
+  RX3Next/arc_thin 192,148 11x11 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thin 192,286 11x11 a1 r-3.1 #a7e AR-3
+  RX3Next/arc_thin 199,148 11x11 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thin 199,285 11x11 a1 r-3 #a7e AR-3
+  RX3Next/arc_thin 206,150 11x11 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thin 206,284 11x11 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thin 213,152 11x11 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thin 213,282 11x11 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thin 219,155 11x11 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thin 219,279 11x11 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thin 226,159 11x11 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thin 226,275 11x11 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thin 232,163 11x11 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thin 232,271 11x11 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thin 237,168 11x11 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thin 237,266 11x11 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thin 242,173 11x11 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thin 242,260 11x11 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thin 246,179 11x11 a1 r-1 #a7e AR-3
+  RX3Next/arc_thin 246,255 11x11 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thin 250,185 11x11 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thin 250,248 11x11 a1 r-2 #a7e AR-3
+  RX3Next/arc_thin 253,192 11x11 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thin 253,242 11x11 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thin 255,199 11x11 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thin 255,235 11x11 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thin 256,206 11x11 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thin 256,228 11x11 a1 r-1.7 #a7e AR-3
+  RX3Next/arc_thin 257,213 11x11 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thin 257,220 11x11 a1 r-1.6 #a7e AR-3
+  RX3Next/parts[0.500,0.750,0.250] 188,217 212x212 a0.2 r0 #a7e AR-8
+  RX3Next/runes 188,217 148x148 a1 r0 #dbf AR-6
+  RX3Next/seal 188,217 148x148 a1 r0 #dbf AR-6
+  RX3Next/star 188,217 148x148 a0.3 r0 #dbf AR-6
+  circle 188,217 137x137 a1 r0 #213 AR-7
+  portal_still 151,22 22x22 a1 r-5.4 #fff AR0
+  portal_still 188,217 92x92 a0.9 r0.5 #fff AR-2
+  v3/corner 141,15 12x12 a1 r0 #000 BA0
+  v3/corner 141,22 12x1 a1 r0 #000 BA0
+  v3/corner 141,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 81x25 a1 r0 #000 BA0
+  v3/corner 235,15 12x12 a1 r0 #000 BA0
+  v3/corner 235,22 12x1 a1 r0 #000 BA0
+  v3/corner 235,28 12x12 a1 r0 #000 BA0
+  without "9" 188,214 80x54 a1 r0 
+phone find 0.40 page 0 a1
+  "10" 188,214 80x54 a0.4 r0 
+  RX3Next/arc_thin 145,160 11x11 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 150,156 11x11 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 157,153 11x11 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 163,150 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 170,147 11x11 a1 r-6 #a7e AR-3
+  RX3Next/runes 188,214 148x148 a1 r-0.1 #dbf AR-6
+  RX3Next/star 188,214 148x148 a0.3 r0.1 #dbf AR-6
+  portal_still 152,22 22x22 a1 r-8.2 #fff AR0
+  portal_still 188,214 92x92 a0.9 r1 #fff AR-2
+phone find 0.80 page 0 a1
+  "10" 188,214 80x54 a1 r0 
+  RX3Next/arc_thin 145,160 11x11 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 150,156 11x11 a1 r-5.7 #a7e AR-3
+  RX3Next/runes 188,214 148x148 a1 r-0.4 #dbf AR-6
+  RX3Next/star 188,214 148x148 a0.3 r0.2 #dbf AR-6
+  portal_still 152,22 22x22 a1 r-9.4 #fff AR0
+  portal_still 188,214 92x92 a0.9 r1.9 #fff AR-2
+phone find 1.20 page 0 a1
+phone answer 0.06 page 0 a1
+  "12" 136,197 24x18 a0.3 r0 
+  "3" 240,197 24x18 a0.3 r0 
+  "6" 220,258 24x18 a0.3 r0 
+  "9" 147,271 28x18 a0.3 r0 
+  "Brenna Coalhand" 181,340 142x32 a0.7 r0 
+  "Brenna Coalhand, about 9 min" 231,499 222x16 a1 r0 
+  "Request a summon" 231,482 222x20 a1 r0 
+  "~9 min" 76,340 64x32 a0.7 r0 
+  RX3Next/arc_thin 163,150 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 170,147 11x11 a1 r-6 #a7e AR-3
+  RX3Next/imp_acts[0.000,0.125,0.750] 188,216 45x45 a0.9 r0 #fff AR3
+  RX3Next/imp_acts[0.625,0.750,0.250] 188,214 45x45 a1 r0 #fff AR4
+  RX3Next/parts[0.000,0.250,0.250] 327,340 12x12 a0.7 r0 #a7e AR2
+  RX3Next/parts[0.000,0.250,0.250] 336,340 12x12 a0.7 r0 #a7e AR2
+  RX3Next/parts[0.000,0.250,0.250] 344,340 12x12 a0.7 r0 #fc4 AR2
+  RX3Next/parts[0.500,0.750,0.250] 139,266 9x9 a1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 140,273 9x9 a1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 145,276 9x9 a1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 146,265 9x9 a1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 150,275 9x9 a1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 152,265 9x9 a1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 156,272 9x9 a1 r0 #caf AR5
+  RX3Next/runes 188,214 148x148 a0.6 r0 #dbf AR-6
+  RX3Next/seal 188,214 148x148 a0.4 r0 #dbf AR-6
+  RX3Next/star 188,214 148x148 a0.2 r0 #dbf AR-6
+  circle 147,271 10x10 a1 r0 #001 AR0
+  circle 147,271 9x9 a1 r0 #fc4 AR1
+  portal_still 188,214 49x49 a0.5 r3.6 #fff AR-2
+  v3/corner 121,475 17x17 a1 r0 #213 BA1
+  v3/corner 121,490 17x14 a1 r0 #213 BA1
+  v3/corner 121,506 17x17 a1 r0 #213 BA1
+  v3/corner 231,490 204x48 a1 r0 #213 BA1
+  v3/corner 342,475 17x17 a1 r0 #213 BA1
+  v3/corner 342,490 17x14 a1 r0 #213 BA1
+  v3/corner 342,506 17x17 a1 r0 #213 BA1
+phone answer 0.12 page 0 a1
+  "12" 136,197 24x18 a0.8 r0 
+  "3" 240,197 24x18 a0.8 r0 
+  "6" 220,258 24x18 a0.8 r0 
+  "9" 147,271 28x18 a0.7 r0 
+  "Brenna Coalhand" 177,340 142x32 a0.8 r0 
+  "Brenna Coalhand, about 9 min" 231,499 222x16 a1 r0 
+  "Request a summon" 231,482 222x20 a1 r0 
+  "~9 min" 72,340 64x32 a0.8 r0 
+  RX3Next/arc_thin 163,150 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 170,147 11x11 a1 r-6 #a7e AR-3
+  RX3Next/imp_acts[0.000,0.125,0.750] 188,209 101x101 a0.9 r0 #fff AR3
+  RX3Next/imp_acts[0.625,0.750,0.250] 188,206 101x102 a1 r0 #fff AR4
+  RX3Next/parts[0.000,0.250,0.250] 323,340 12x12 a0.8 r0 #a7e AR2
+  RX3Next/parts[0.000,0.250,0.250] 331,340 12x12 a0.8 r0 #a7e AR2
+  RX3Next/parts[0.000,0.250,0.250] 340,340 12x12 a0.8 r0 #fc4 AR2
+  RX3Next/parts[0.500,0.750,0.250] 133,262 9x9 a0.9 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 134,275 9x9 a0.9 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 143,281 9x9 a0.9 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 146,261 9x9 a0.9 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 152,279 9x9 a0.9 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 156,261 9x9 a0.9 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 162,272 9x9 a0.9 r0 #caf AR5
+  RX3Next/runes 188,214 148x148 a0.1 r0 #dbf AR-6
+  RX3Next/seal 188,214 148x148 a0.9 r0 #dbf AR-6
+  circle 147,271 23x23 a1 r0 #fc4 AR1
+  circle 147,271 26x26 a1 r0 #001 AR0
+  v3/corner 121,475 17x17 a1 r0 #213 BA1
+  v3/corner 121,490 17x14 a1 r0 #213 BA1
+  v3/corner 121,506 17x17 a1 r0 #213 BA1
+  v3/corner 231,490 204x48 a1 r0 #213 BA1
+  v3/corner 342,475 17x17 a1 r0 #213 BA1
+  v3/corner 342,490 17x14 a1 r0 #213 BA1
+  v3/corner 342,506 17x17 a1 r0 #213 BA1
+phone answer 0.20 page 0 a1
+  "Brenna Coalhand" 175,340 142x32 a0.9 r0 
+  "Brenna Coalhand, about 9 min" 231,499 222x16 a1 r0 
+  "Request a summon" 231,482 222x20 a1 r0 
+  "~9 min" 70,340 64x32 a0.9 r0 
+  RX3Next/arc_thin 163,150 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 170,147 11x11 a1 r-6 #a7e AR-3
+  RX3Next/imp_acts[0.000,0.125,0.750] 188,214 104x104 a0.9 r0 #fff AR3
+  RX3Next/imp_acts[0.625,0.750,0.250] 188,214 104x104 a1 r0 #fff AR4
+  RX3Next/parts[0.000,0.250,0.250] 322,340 12x12 a0.9 r0 #a7e AR2
+  RX3Next/parts[0.000,0.250,0.250] 330,340 12x12 a0.9 r0 #a7e AR2
+  RX3Next/parts[0.000,0.250,0.250] 338,340 12x12 a0.9 r0 #fc4 AR2
+  RX3Next/parts[0.500,0.750,0.250] 127,259 8x8 a0.7 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 129,277 8x8 a0.7 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 142,285 8x8 a0.7 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 145,257 8x8 a0.7 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 154,282 8x8 a0.7 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 159,258 8x8 a0.7 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 169,273 8x8 a0.7 r0 #caf AR5
+  circle 147,271 30x30 a1 r0 #fc4 AR1
+  v3/corner 121,475 17x17 a1 r0 #213 BA1
+  v3/corner 121,490 17x14 a1 r0 #213 BA1
+  v3/corner 121,506 17x17 a1 r0 #213 BA1
+  v3/corner 231,490 204x48 a1 r0 #213 BA1
+  v3/corner 342,475 17x17 a1 r0 #213 BA1
+  v3/corner 342,490 17x14 a1 r0 #213 BA1
+  v3/corner 342,506 17x17 a1 r0 #213 BA1
+phone answer 0.30 page 0 a1
+  "Brenna Coalhand, about 9 min" 231,499 222x16 a1 r0 
+  "Request a summon" 231,482 222x20 a1 r0 
+  RX3Next/arc_thin 163,150 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 170,147 11x11 a1 r-6 #a7e AR-3
+  RX3Next/imp_acts[0.000,0.125,0.750] 188,220 93x93 a0.9 r0 #fff AR3
+  RX3Next/imp_acts[0.625,0.750,0.250] 188,220 93x93 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 124,256 6x6 a0.5 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 126,278 6x6 a0.5 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 141,287 6x6 a0.5 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 145,254 6x6 a0.5 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 155,284 6x6 a0.5 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 162,255 6x6 a0.5 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 173,273 6x6 a0.5 r0 #caf AR5
+  circle 147,271 36x36 a1 r0 #001 AR0
+  portal_still 188,214 2x2 a0 r4.1 #fff AR-2
+  v3/corner 121,475 17x17 a1 r0 #213 BA1
+  v3/corner 121,490 17x14 a1 r0 #213 BA1
+  v3/corner 121,506 17x17 a1 r0 #213 BA1
+  v3/corner 231,490 204x48 a1 r0 #213 BA1
+  v3/corner 342,475 17x17 a1 r0 #213 BA1
+  v3/corner 342,490 17x14 a1 r0 #213 BA1
+  v3/corner 342,506 17x17 a1 r0 #213 BA1
+phone answer 0.45 page 0 a1
+  "Brenna Coalhand, about 9 min" 231,499 222x16 a1 r0 
+  "Request a summon" 231,482 222x20 a1 r0 
+  RX3Next/arc_thin 163,150 11x11 a1 r-5.9 #a7e AR-3
+  RX3Next/parts[0.500,0.750,0.250] 122,255 5x5 a0.1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 124,279 5x5 a0.1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 141,289 5x5 a0.1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 145,253 5x5 a0.1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 156,285 5x5 a0.1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 163,254 5x5 a0.1 r0 #caf AR5
+  RX3Next/parts[0.500,0.750,0.250] 175,273 5x5 a0.1 r0 #caf AR5
+  v3/corner 121,475 17x17 a1 r0 #213 BA1
+  v3/corner 121,490 17x14 a1 r0 #213 BA1
+  v3/corner 121,506 17x17 a1 r0 #213 BA1
+  v3/corner 231,490 204x48 a1 r0 #213 BA1
+  v3/corner 342,475 17x17 a1 r0 #213 BA1
+  v3/corner 342,490 17x14 a1 r0 #213 BA1
+  v3/corner 342,506 17x17 a1 r0 #213 BA1
+phone answer 1.20 page 0 a1
+phone pick 0.03 page 0 a1
+  RX3Next/arc_thin 119,210 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/hand_light 188,214 110x110 a1 r-1.8 #fc4 AR-2
+  RX3Next/imp_point[0.125,0.250,0.250] 188,218 95x95 a1 r0 #fff AR4
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,408 90x90 a0.4 r0 #a7e AR0
+  circle 123,240 27x27 a1 r0 #fc4 AR1
+  circle 123,240 31x31 a1 r0 #001 AR0
+  circle 255,192 30x30 a1 r0 #437 AR1
+  circle 255,192 34x34 a1 r0 #001 AR0
+  v3/corner 188,352 302x32 a1 r0 #436 BO0
+  v3/corner 32,342 11x11 a1 r0 #436 BO0
+  v3/corner 32,352 11x10 a1 r0 #436 BO0
+  v3/corner 32,363 11x11 a1 r0 #436 BO0
+  v3/corner 345,342 11x11 a1 r0 #436 BO0
+  v3/corner 345,352 11x10 a1 r0 #436 BO0
+  v3/corner 345,363 11x11 a1 r0 #436 BO0
+phone pick 0.08 page 0 a1
+  RX3Next/arc_thin 119,210 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/hand_light 188,214 110x110 a1 r-3.3 #fc4 AR-2
+  RX3Next/imp_point[0.000,0.125,0.500] 188,218 95x96 a1 r0 #fff AR4
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,408 191x191 a0.3 r0 #a7e AR0
+  circle 123,240 30x30 a1 r0 #fc4 AR1
+  circle 255,192 27x27 a1 r0 #437 AR1
+  circle 255,192 31x31 a1 r0 #001 AR0
+  v3/corner 188,385 302x32 a1 r0 #436 BO0
+  v3/corner 32,374 11x11 a1 r0 #436 BO0
+  v3/corner 32,385 11x10 a1 r0 #436 BO0
+  v3/corner 32,395 11x11 a1 r0 #436 BO0
+  v3/corner 345,374 11x11 a1 r0 #436 BO0
+  v3/corner 345,385 11x10 a1 r0 #436 BO0
+  v3/corner 345,395 11x11 a1 r0 #436 BO0
+phone pick 0.14 page 0 a1
+  RX3Next/arc_thin 119,210 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/hand_light 188,214 110x110 a1 r-4.2 #fc4 AR-2
+  RX3Next/imp_point[0.500,0.625,0.500] 188,218 95x95 a1 r0 #fff AR4
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 273x273 a0.2 r0 #a7e AR0
+  circle 123,240 36x36 a1 r0 #001 AR0
+  circle 255,192 25x25 a1 r0 #437 AR1
+  circle 255,192 29x29 a1 r0 #001 AR0
+  v3/corner 188,405 302x32 a1 r0 #436 BO0
+  v3/corner 32,395 11x11 a1 r0 #436 BO0
+  v3/corner 32,405 11x10 a1 r0 #436 BO0
+  v3/corner 32,416 11x11 a1 r0 #436 BO0
+  v3/corner 345,395 11x11 a1 r0 #436 BO0
+  v3/corner 345,405 11x10 a1 r0 #436 BO0
+  v3/corner 345,416 11x11 a1 r0 #436 BO0
+phone pick 0.22 page 0 a1
+  RX3Next/arc_thin 119,210 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/hand_light 188,214 110x110 a1 r-4.4 #fc4 AR-2
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,408 330x330 a0.2 r0 #a7e AR0
+  circle 123,240 36x36 a1 r0 #001 AR0
+  v3/corner 188,409 302x32 a1 r0 #436 BO0
+  v3/corner 32,399 11x11 a1 r0 #436 BO0
+  v3/corner 32,409 11x10 a1 r0 #436 BO0
+  v3/corner 32,420 11x11 a1 r0 #436 BO0
+  v3/corner 345,399 11x11 a1 r0 #436 BO0
+  v3/corner 345,409 11x10 a1 r0 #436 BO0
+  v3/corner 345,420 11x11 a1 r0 #436 BO0
+phone pick 0.35 page 0 a1
+  RX3Next/arc_thin 119,210 11x11 a1 r-4.8 #a7e AR-3
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+  RX3Next/ripple 188,408 350x350 a0 r0 #a7e AR0
+phone pick 0.90 page 0 a1
+phone request 0.05 page 14 a0.8
+  RX3Next/imp_acts[0.625,0.750,0.500] 318,419 88x88 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 221,478 26x26 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 229,488 24x24 a0.8 r0 #fc4 OV0
+phone request 0.15 page 2 a1
+  RX3Next/imp_acts[0.625,0.750,0.500] 318,420 88x88 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 165,401 26x26 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 171,410 24x24 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 177,419 23x23 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 183,428 21x21 a0.7 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 190,437 20x20 a0.7 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 196,446 18x18 a0.6 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 203,456 16x16 a0.5 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 210,465 15x15 a0.5 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 218,474 13x13 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 225,483 11x11 a0.4 r0 #fc4 OV0
+phone request 0.28 page 0 a1
+  RX3Next/parts[0.500,0.750,0.250] 100,267 23x23 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 103,276 21x21 a0.7 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 106,285 20x20 a0.7 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 110,294 18x18 a0.6 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 114,303 16x16 a0.5 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 117,313 15x15 a0.5 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 121,322 13x13 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 126,331 11x11 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 130,340 10x10 a0.3 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 135,349 8x8 a0.2 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 140,358 7x7 a0.2 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 145,367 5x5 a0.1 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 150,376 3x3 a0.1 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 94,249 26x26 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 97,258 24x24 a0.8 r0 #fc4 OV0
+phone request 0.40 page 0 a1
+  RX3Next/parts[0.500,0.750,0.250] 61,146 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 62,135 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 70,131 9x9 a0.9 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 70,151 9x9 a0.9 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 76,140 92x92 a0.5 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 78,153 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 79,123 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 87,132 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 89,141 9x9 a0.9 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 89,151 9x9 a0.9 r0 #fc4 OV0
+phone request 0.52 page 0 a1
+  RX3Next/parts[0.500,0.750,0.250] 101,128 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 106,150 6x6 a0.4 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 106,175 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 40,162 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 43,137 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 62,173 6x6 a0.4 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 63,126 6x6 a0.4 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 76,140 92x92 a0.1 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 81,180 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 84,108 6x6 a0.4 r0 #fc4 OV0
+phone request 0.90 page 0 a1
+phone tab 0.04 page 16 a0.8
+  icons 62,107 28x28 a0.8 r0 #a7e AR0
+  rx3_tabs_anim[0.700,0.794,0.501] 233,597 45x45 a1 r0 #fff AR1
+  v3/corner 142,589 13x13 a1 r0 #437 BO0
+  v3/corner 142,607 13x24 a1 r0 #436 BO0
+  v3/corner 142,626 13x13 a1 r0 #436 BO0
+  v3/corner 57,589 13x13 a1 r0 #437 BO0
+  v3/corner 57,607 13x24 a1 r0 #436 BO0
+  v3/corner 57,626 13x13 a1 r0 #436 BO0
+  v3/corner 99,607 72x50 a1 r0 #437 BO0
+  without rx3_tabs 233,597 22x22 a1 r0 #a7e AR0
+phone tab 0.10 page 6 a0.9
+  icons 52,107 28x28 a0.9 r0 #a7e AR0
+  rx3_tabs_anim[0.800,0.894,0.501] 233,597 45x45 a1 r0 #fff AR1
+  v3/corner 135,589 13x13 a1 r0 #437 BO0
+  v3/corner 135,607 13x24 a1 r0 #436 BO0
+  v3/corner 135,626 13x13 a1 r0 #436 BO0
+  v3/corner 185,607 87x50 a1 r0 #437 BO0
+  v3/corner 235,589 13x13 a1 r0 #437 BO0
+  v3/corner 235,607 13x24 a1 r0 #436 BO0
+  v3/corner 235,626 13x13 a1 r0 #436 BO0
+  without rx3_tabs 233,597 22x22 a1 r0 #a7e AR0
+phone tab 0.18 page 1 a1
+  icons 47,107 28x28 a1 r0 #a7e AR0
+  rx3_tabs_anim[0.103,0.196,0.601] 233,597 45x45 a1 r0 #fff AR1
+  v3/corner 181,589 13x13 a1 r0 #437 BO0
+  v3/corner 181,607 13x24 a1 r0 #436 BO0
+  v3/corner 181,626 13x13 a1 r0 #436 BO0
+  v3/corner 227,607 79x50 a1 r0 #437 BO0
+  v3/corner 273,589 13x13 a1 r0 #437 BO0
+  v3/corner 273,607 13x24 a1 r0 #436 BO0
+  v3/corner 273,626 13x13 a1 r0 #436 BO0
+  without rx3_tabs 233,597 22x22 a1 r0 #a7e AR0
+phone tab 0.30 page 0 a1
+  rx3_tabs_anim[0.401,0.495,0.601] 233,597 45x45 a1 r0 #fff AR1
+  v3/corner 194,589 13x13 a1 r0 #437 BO0
+  v3/corner 194,607 13x24 a1 r0 #436 BO0
+  v3/corner 194,626 13x13 a1 r0 #436 BO0
+  v3/corner 233,607 65x50 a1 r0 #437 BO0
+  without rx3_tabs 233,597 22x22 a1 r0 #a7e AR0
+phone tab 0.60 page 0 a1
+  rx3_tabs_anim[0.302,0.396,0.700] 233,597 45x45 a1 r0 #fff AR1
+  without rx3_tabs 233,597 22x22 a1 r0 #a7e AR0
+phone tab 1.10 page 0 a1
+phone eatstab 0.06 page 12 a0.8
+  "PRACTICE" 197,22 71x25 a1 r0 
+  eats_sign 322,606 80x40 a1 r-0.1 #fff AR0
+  portal_still 152,22 22x22 a0.5 r0 #fff AR0
+  v3/corner 121,589 13x13 a1 r0 #437 BO0
+  v3/corner 121,607 13x24 a1 r0 #436 BO0
+  v3/corner 121,626 13x13 a1 r0 #436 BO0
+  v3/corner 142,15 12x12 a1 r0 #000 BA0
+  v3/corner 142,22 12x1 a1 r0 #000 BA0
+  v3/corner 142,28 12x12 a1 r0 #000 BA0
+  v3/corner 171,607 87x50 a1 r0 #437 BO0
+  v3/corner 188,22 81x25 a1 r0 #000 BA0
+  v3/corner 221,589 13x13 a1 r0 #437 BO0
+  v3/corner 221,607 13x24 a1 r0 #436 BO0
+  v3/corner 221,626 13x13 a1 r0 #436 BO0
+  v3/corner 234,15 12x12 a1 r0 #000 BA0
+  v3/corner 234,22 12x1 a1 r0 #000 BA0
+  v3/corner 234,28 12x12 a1 r0 #000 BA0
+phone eatstab 0.15 page 2 a1
+  "PRACTICE" 197,22 86x25 a1 r0 
+  eats_sign 322,606 80x40 a1 r-0.1 #fff AR0
+  portal_still 144,22 22x22 a0.5 r0 #fff AR0
+  v3/corner 134,15 12x12 a1 r0 #000 BA0
+  v3/corner 134,22 12x1 a1 r0 #000 BA0
+  v3/corner 134,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 96x25 a1 r0 #000 BA0
+  v3/corner 242,15 12x12 a1 r0 #000 BA0
+  v3/corner 242,22 12x1 a1 r0 #000 BA0
+  v3/corner 242,28 12x12 a1 r0 #000 BA0
+  v3/corner 247,589 13x13 a1 r0 #437 BO0
+  v3/corner 247,607 13x24 a1 r0 #436 BO0
+  v3/corner 247,626 13x13 a1 r0 #436 BO0
+  v3/corner 301,607 94x50 a1 r0 #437 BO0
+  v3/corner 354,589 13x13 a1 r0 #437 BO0
+  v3/corner 354,607 13x24 a1 r0 #436 BO0
+  v3/corner 354,626 13x13 a1 r0 #436 BO0
+phone eatstab 0.30 page 0 a1
+  "PRACTICE" 197,22 81x25 a1 r0 
+  eats_sign 322,606 80x40 a1 r0.1 #fff AR0
+  v3/corner 188,22 91x25 a1 r0 #000 BA0
+  v3/corner 282,589 13x13 a1 r0 #437 BO0
+  v3/corner 282,607 13x24 a1 r0 #436 BO0
+  v3/corner 282,626 13x13 a1 r0 #436 BO0
+  v3/corner 321,607 64x50 a1 r0 #437 BO0
+phone eatstab 0.45 page 0 a1
+  v3/corner 321,607 63x50 a1 r0 #437 BO0
+  v3/corner 359,589 13x13 a1 r0 #437 BO0
+  v3/corner 359,607 13x24 a1 r0 #436 BO0
+  v3/corner 359,626 13x13 a1 r0 #436 BO0
+phone eatstab 0.70 page 0 a1
+phone eatstab 1.10 page 0 a1
+phone sheet 0.03 page 17 a0.8
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 298,62 25x25 a0.5 r0 #a7e AR0
+  RX3Next/turn_gear 298,61 21x21 a1 r-0.6 #eef AR0
+  v3/corner 289,53 15x15 a1 r0 #324 BA1
+  v3/corner 289,68 15x15 a1 r0 #324 BA1
+  v3/corner 298,61 3x29 a1 r0 #324 BA1
+  v3/corner 307,53 15x15 a1 r0 #324 BA1
+  v3/corner 307,68 15x15 a1 r0 #324 BA1
+phone sheet 0.08 page 9 a0.9
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/ripple 298,62 42x42 a0.4 r0 #a7e AR0
+  RX3Next/turn_gear 298,61 22x22 a1 r-1.3 #eef AR0
+phone sheet 0.14 page 3 a1
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/ripple 298,62 56x56 a0.3 r0 #a7e AR0
+  RX3Next/turn_gear 298,61 23x23 a1 r-1.7 #eef AR0
+phone sheet 0.22 page 0 a1
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/ripple 298,62 66x66 a0.2 r0 #a7e AR0
+  RX3Next/turn_gear 298,61 23x23 a1 r-1.6 #eef AR0
+phone sheet 0.35 page 0 a1
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/ripple 298,62 69x69 a0 r0 #a7e AR0
+  RX3Next/turn_gear 298,61 22x22 a1 r-1.6 #eef AR0
+phone sheet 0.80 page 0 a1
+phone ride 0.04 page 16 a0.8
+  "PRACTICE" 197,22 63x25 a1 r0 
+  portal_still 155,22 22x22 a1 r-1.3 #fff AR0
+  v3/corner 145,15 12x12 a1 r0 #000 BA0
+  v3/corner 145,22 12x1 a1 r0 #000 BA0
+  v3/corner 145,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 73x25 a1 r0 #000 BA0
+  v3/corner 231,15 12x12 a1 r0 #000 BA0
+  v3/corner 231,22 12x1 a1 r0 #000 BA0
+  v3/corner 231,28 12x12 a1 r0 #000 BA0
+phone ride 0.12 page 4 a0.9
+  "PRACTICE" 197,22 85x25 a1 r0 
+  portal_still 145,22 22x22 a1 r-3.6 #fff AR0
+  v3/corner 135,15 12x12 a1 r0 #000 BA0
+  v3/corner 135,22 12x1 a1 r0 #000 BA0
+  v3/corner 135,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 95x25 a1 r0 #000 BA0
+  v3/corner 241,15 12x12 a1 r0 #000 BA0
+  v3/corner 241,22 12x1 a1 r0 #000 BA0
+  v3/corner 241,28 12x12 a1 r0 #000 BA0
+phone ride 0.25 page 0 a1
+  portal_still 146,22 22x22 a1 r-6.4 #fff AR0
+phone ride 0.45 page 0 a1
+  portal_still 146,22 22x22 a1 r-8.6 #fff AR0
+phone ride 0.70 page 0 a1
+  portal_still 146,22 22x22 a1 r-9.4 #fff AR0
+phone ride 1.00 page 0 a1
+phone line 0.03 page 0 a1
+  "10" 188,215 80x42 a0.5 r0 
+  "2" 72,182 72x42 a0.9 r0 
+  "3" 72,220 72x42 a0 r0 
+  "9" 188,177 80x42 a0.4 r0 
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  RX3Next/ripple 93,241 28x28 a0.5 r0 #a7e AR0
+  v3/corner 107,226 11x11 a1 r0 #335 BA1
+  v3/corner 107,240 11x17 a1 r0 #335 BA1
+  v3/corner 107,254 11x11 a1 r0 #335 BA1
+  v3/corner 188,362 296x55 a1 r0 #324 BA1
+  v3/corner 33,341 14x14 a1 r0 #324 BA1
+  v3/corner 33,362 14x27 a1 r0 #324 BA1
+  v3/corner 33,382 14x14 a1 r0 #324 BA1
+  v3/corner 343,341 14x14 a1 r0 #324 BA1
+  v3/corner 343,362 14x27 a1 r0 #324 BA1
+  v3/corner 343,382 14x14 a1 r0 #324 BA1
+  v3/corner 80,226 11x11 a1 r0 #335 BA1
+  v3/corner 80,240 11x17 a1 r0 #335 BA1
+  v3/corner 80,254 11x11 a1 r0 #335 BA1
+  v3/corner 93,240 16x39 a1 r0 #335 BA1
+  without RX3Next/arc_gap 152,255 13x13 a1 r-3.8 #111 AR-2
+  without RX3Next/arc_thick 127,203 13x13 a1 r-4.8 #fc4 AR-3
+  without RX3Next/arc_thick 127,209 13x13 a1 r-4.7 #fc4 AR-3
+  without RX3Next/arc_thick 128,196 13x13 a1 r-4.9 #fc4 AR-3
+  without RX3Next/arc_thick 128,216 13x13 a1 r-4.6 #fc4 AR-3
+  without RX3Next/arc_thick 129,190 13x13 a1 r-5 #fc4 AR-3
+  without RX3Next/arc_thick 129,222 13x13 a1 r-4.5 #fc4 AR-3
+  without RX3Next/arc_thick 131,228 13x13 a1 r-4.3 #fc4 AR-3
+  without RX3Next/arc_thick 134,234 13x13 a1 r-4.2 #fc4 AR-3
+  without RX3Next/arc_thick 137,239 13x13 a1 r-4.1 #fc4 AR-3
+  without RX3Next/arc_thick 141,244 13x13 a1 r-4 #fc4 AR-3
+phone line 0.08 page 0 a1
+  "11" 188,198 80x42 a1 r0 
+  "2" 72,164 72x42 a0.2 r0 
+  "3" 72,202 72x42 a0.7 r0 
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  RX3Next/ripple 93,241 48x48 a0.4 r0 #a7e AR0
+  v3/corner 188,362 296x55 a1 r0 #224 BA1
+  v3/corner 33,341 14x14 a1 r0 #224 BA1
+  v3/corner 33,362 14x27 a1 r0 #224 BA1
+  v3/corner 33,382 14x14 a1 r0 #224 BA1
+  v3/corner 343,341 14x14 a1 r0 #224 BA1
+  v3/corner 343,362 14x27 a1 r0 #224 BA1
+  v3/corner 343,382 14x14 a1 r0 #224 BA1
+  without "12" 188,197 80x42 a1 r0 
+  without RX3Next/arc_thick 127,203 13x13 a1 r-4.8 #fc4 AR-3
+  without RX3Next/arc_thick 127,209 13x13 a1 r-4.7 #fc4 AR-3
+  without RX3Next/arc_thick 128,196 13x13 a1 r-4.9 #fc4 AR-3
+  without RX3Next/arc_thick 129,190 13x13 a1 r-5 #fc4 AR-3
+phone line 0.14 page 0 a1
+  "12" 188,202 80x42 a0.9 r0 
+  "3" 72,191 72x42 a1 r0 
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  RX3Next/ripple 93,241 65x65 a0.3 r0 #a7e AR0
+  without "12" 188,197 80x42 a1 r0 
+  without "3" 72,189 72x42 a1 r0 
+phone line 0.22 page 0 a1
+  "12" 188,195 80x42 a1 r0 
+  "3" 72,188 72x42 a1 r0 
+  RX3Next/arc_thick 127,203 13x13 a1 r-4.8 #85c AR-3
+  RX3Next/arc_thick 127,209 13x13 a1 r-4.7 #85c AR-3
+  RX3Next/arc_thick 128,196 13x13 a1 r-4.9 #85c AR-3
+  RX3Next/arc_thick 128,216 13x13 a1 r-4.6 #85c AR-3
+  RX3Next/arc_thick 129,190 13x13 a1 r-5 #85c AR-3
+  RX3Next/arc_thick 129,222 13x13 a1 r-4.5 #85c AR-3
+  RX3Next/arc_thick 131,228 13x13 a1 r-4.3 #85c AR-3
+  RX3Next/arc_thick 134,234 13x13 a1 r-4.2 #85c AR-3
+  RX3Next/arc_thick 137,239 13x13 a1 r-4.1 #85c AR-3
+  RX3Next/arc_thick 141,244 13x13 a1 r-4 #85c AR-3
+  RX3Next/arc_thick 145,249 13x13 a1 r-3.9 #85c AR-3
+  RX3Next/arc_thick 150,253 13x13 a1 r-3.8 #85c AR-3
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+  RX3Next/ripple 93,241 77x77 a0.2 r0 #a7e AR0
+phone line 0.35 page 0 a1
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+  RX3Next/ripple 93,241 81x81 a0 r0 #a7e AR0
+phone line 0.80 page 0 a1
+phone confirm 0.03 page 0 a1
+  RX3Next/parts[0.500,0.604,0.500] 49,362 5x11 a0.2 r0 #a7e AR3
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  RX3Next/ripple 188,363 90x90 a0.5 r0 #a7e AR0
+  circle 188,363 122x122 a1 r0 #436 BA0
+  v3/corner 188,362 296x55 a1 r0 #324 BA1
+  v3/corner 33,341 14x14 a1 r0 #324 BA1
+  v3/corner 33,362 14x27 a1 r0 #324 BA1
+  v3/corner 33,382 14x14 a1 r0 #324 BA1
+  v3/corner 343,341 14x14 a1 r0 #324 BA1
+  v3/corner 343,362 14x27 a1 r0 #324 BA1
+  v3/corner 343,382 14x14 a1 r0 #324 BA1
+  without v3/corner 188,362 296x55 a1 r0 #436 BA4
+  without v3/corner 33,341 14x14 a1 r0 #436 BA4
+  without v3/corner 33,362 14x27 a1 r0 #436 BA4
+  without v3/corner 33,382 14x14 a1 r0 #436 BA4
+  without v3/corner 343,341 14x14 a1 r0 #436 BA4
+  without v3/corner 343,362 14x27 a1 r0 #436 BA4
+  without v3/corner 343,382 14x14 a1 r0 #436 BA4
+phone confirm 0.07 page 0 a1
+  RX3Next/parts[0.500,0.710,0.500] 51,362 12x14 a0.7 r0 #a7e AR3
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  RX3Next/ripple 188,363 175x175 a0.4 r0 #a7e AR0
+  circle 188,363 395x395 a1 r0 #436 BA0
+  v3/corner 188,362 296x55 a1 r0 #325 BA1
+  v3/corner 33,341 14x14 a1 r0 #325 BA1
+  v3/corner 33,362 14x27 a1 r0 #325 BA1
+  v3/corner 33,382 14x14 a1 r0 #325 BA1
+  v3/corner 343,341 14x14 a1 r0 #325 BA1
+  v3/corner 343,362 14x27 a1 r0 #325 BA1
+  v3/corner 343,382 14x14 a1 r0 #325 BA1
+  without v3/corner 188,362 296x55 a1 r0 #436 BA4
+  without v3/corner 33,341 14x14 a1 r0 #436 BA4
+  without v3/corner 33,362 14x27 a1 r0 #436 BA4
+  without v3/corner 33,382 14x14 a1 r0 #436 BA4
+  without v3/corner 343,341 14x14 a1 r0 #436 BA4
+  without v3/corner 343,362 14x27 a1 r0 #436 BA4
+  without v3/corner 343,382 14x14 a1 r0 #436 BA4
+phone confirm 0.11 page 0 a1
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 239x239 a0.3 r0 #a7e AR0
+  circle 188,363 586x586 a1 r0 #436 BA0
+  without v3/corner 188,362 296x55 a1 r0 #436 BA4
+  without v3/corner 33,341 14x14 a1 r0 #436 BA4
+  without v3/corner 33,362 14x27 a1 r0 #436 BA4
+  without v3/corner 33,382 14x14 a1 r0 #436 BA4
+  without v3/corner 343,341 14x14 a1 r0 #436 BA4
+  without v3/corner 343,362 14x27 a1 r0 #436 BA4
+  without v3/corner 343,382 14x14 a1 r0 #436 BA4
+phone confirm 0.16 page 0 a1
+  RX3Next/parts[0.500,0.750,0.500] 52,362 17x17 a1 r0 #a7e AR3
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+  RX3Next/ripple 188,363 295x295 a0.3 r0 #a7e AR0
+phone confirm 0.25 page 0 a1
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+  RX3Next/ripple 188,363 343x343 a0.2 r0 #a7e AR0
+phone confirm 0.80 page 0 a1
+phone online 0.05 page 14 a0.8
+  "ONLINE" 197,22 62x25 a1 r0 
+  RX3Next/arc_thick 42,127 6x6 a1 r-4.9 #335 AR-3
+  RX3Next/arc_thick 42,130 6x6 a1 r-4.8 #335 AR-3
+  RX3Next/arc_thick 42,132 6x6 a1 r-4.7 #335 AR-3
+  RX3Next/arc_thick 42,135 6x6 a1 r-4.6 #335 AR-3
+  RX3Next/arc_thick 43,124 6x6 a1 r-5 #335 AR-3
+  RX3Next/arc_thick 43,138 6x6 a1 r-4.5 #335 AR-3
+  RX3Next/arc_thick 44,121 6x6 a1 r-5.1 #335 AR-3
+  RX3Next/arc_thick 44,141 6x6 a1 r-4.3 #335 AR-3
+  RX3Next/arc_thick 45,118 6x6 a1 r-5.2 #335 AR-3
+  RX3Next/arc_thick 45,144 6x6 a1 r-4.2 #335 AR-3
+  RX3Next/arc_thick 47,116 6x6 a1 r-5.3 #335 AR-3
+  RX3Next/arc_thick 47,146 6x6 a1 r-4.1 #335 AR-3
+  RX3Next/arc_thick 48,113 6x6 a1 r-5.4 #335 AR-3
+  RX3Next/arc_thick 48,149 6x6 a1 r-4 #335 AR-3
+  RX3Next/arc_thick 50,111 6x6 a1 r-5.5 #335 AR-3
+  RX3Next/arc_thick 50,151 6x6 a1 r-3.9 #335 AR-3
+  RX3Next/arc_thick 52,109 6x6 a1 r-5.6 #335 AR-3
+  RX3Next/arc_thick 52,153 6x6 a1 r-3.8 #335 AR-3
+  RX3Next/arc_thick 55,108 6x6 a1 r-5.7 #335 AR-3
+  RX3Next/arc_thick 55,154 6x6 a1 r-3.7 #335 AR-3
+  RX3Next/arc_thick 57,106 6x6 a1 r-5.8 #335 AR-3
+  RX3Next/arc_thick 57,156 6x6 a1 r-3.6 #335 AR-3
+  RX3Next/arc_thick 60,105 6x6 a1 r-5.9 #335 AR-3
+  RX3Next/arc_thick 60,157 6x6 a1 r-3.5 #335 AR-3
+  RX3Next/arc_thick 63,104 6x6 a1 r-6 #335 AR-3
+  RX3Next/arc_thick 63,158 6x6 a1 r-3.4 #335 AR-3
+  RX3Next/arc_thick 66,103 6x6 a1 r-6.1 #335 AR-3
+  RX3Next/arc_thick 66,159 6x6 a1 r-3.3 #335 AR-3
+  RX3Next/arc_thick 69,103 6x6 a1 r-6.2 #335 AR-3
+  RX3Next/arc_thick 69,159 6x6 a1 r-3.2 #335 AR-3
+  RX3Next/arc_thick 71,159 6x6 a1 r-3.1 #335 AR-3
+  RX3Next/arc_thick 74,159 6x6 a1 r-3 #335 AR-3
+  RX3Next/arc_thick 77,158 6x6 a1 r-2.9 #335 AR-3
+  RX3Next/arc_thick 80,157 6x6 a1 r-2.8 #335 AR-3
+  RX3Next/arc_thick 83,156 6x6 a1 r-2.7 #335 AR-3
+  RX3Next/arc_thick 85,154 6x6 a1 r-2.6 #335 AR-3
+  RX3Next/arc_thick 88,153 6x6 a1 r-2.5 #335 AR-3
+  RX3Next/arc_thick 90,151 6x6 a1 r-2.4 #335 AR-3
+  RX3Next/arc_thick 92,149 6x6 a1 r-2.3 #335 AR-3
+  RX3Next/arc_thick 93,146 6x6 a1 r-2.1 #335 AR-3
+  RX3Next/arc_thick 95,118 6x6 a1 r-1.1 #335 AR-3
+  RX3Next/arc_thick 95,144 6x6 a1 r-2 #335 AR-3
+  RX3Next/arc_thick 96,121 6x6 a1 r-1.2 #335 AR-3
+  RX3Next/arc_thick 96,141 6x6 a1 r-1.9 #335 AR-3
+  RX3Next/arc_thick 97,124 6x6 a1 r-1.3 #335 AR-3
+  RX3Next/arc_thick 97,138 6x6 a1 r-1.8 #335 AR-3
+  RX3Next/arc_thick 98,127 6x6 a1 r-1.4 #335 AR-3
+  RX3Next/arc_thick 98,130 6x6 a1 r-1.5 #335 AR-3
+  RX3Next/arc_thick 98,132 6x6 a1 r-1.6 #335 AR-3
+  RX3Next/arc_thick 98,135 6x6 a1 r-1.7 #335 AR-3
+  RX3Next/imp_acts[0.000,0.125,0.000] 188,343 112x112 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 189,487 24x24 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 194,475 26x26 a0.9 r0 #fc4 OV0
+  portal_still 156,22 22x22 a1 r-1.7 #fff AR0
+  v3/corner 146,15 12x12 a1 r0 #000 BA0
+  v3/corner 146,22 12x1 a1 r0 #000 BA0
+  v3/corner 146,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 72x25 a1 r0 #000 BA0
+  v3/corner 230,15 12x12 a1 r0 #000 BA0
+  v3/corner 230,22 12x1 a1 r0 #000 BA0
+  v3/corner 230,28 12x12 a1 r0 #000 BA0
+phone online 0.15 page 2 a1
+  "ONLINE" 197,22 72x25 a1 r0 
+  RX3Next/arc_thick 42,127 6x6 a1 r-4.9 #335 AR-3
+  RX3Next/arc_thick 42,130 6x6 a1 r-4.8 #335 AR-3
+  RX3Next/arc_thick 42,132 6x6 a1 r-4.7 #335 AR-3
+  RX3Next/arc_thick 42,135 6x6 a1 r-4.6 #335 AR-3
+  RX3Next/arc_thick 43,124 6x6 a1 r-5 #335 AR-3
+  RX3Next/arc_thick 43,138 6x6 a1 r-4.5 #335 AR-3
+  RX3Next/arc_thick 44,121 6x6 a1 r-5.1 #335 AR-3
+  RX3Next/arc_thick 44,141 6x6 a1 r-4.3 #335 AR-3
+  RX3Next/arc_thick 45,118 6x6 a1 r-5.2 #335 AR-3
+  RX3Next/arc_thick 45,144 6x6 a1 r-4.2 #335 AR-3
+  RX3Next/arc_thick 47,116 6x6 a1 r-5.3 #335 AR-3
+  RX3Next/arc_thick 48,113 6x6 a1 r-5.4 #335 AR-3
+  RX3Next/arc_thick 50,111 6x6 a1 r-5.5 #335 AR-3
+  RX3Next/arc_thick 52,109 6x6 a1 r-5.6 #335 AR-3
+  RX3Next/arc_thick 55,108 6x6 a1 r-5.7 #335 AR-3
+  RX3Next/arc_thick 57,106 6x6 a1 r-5.8 #335 AR-3
+  RX3Next/arc_thick 60,105 6x6 a1 r-5.9 #335 AR-3
+  RX3Next/arc_thick 63,104 6x6 a1 r-6 #335 AR-3
+  RX3Next/arc_thick 66,103 6x6 a1 r-6.1 #335 AR-3
+  RX3Next/arc_thick 69,103 6x6 a1 r-6.2 #335 AR-3
+  RX3Next/parts[0.500,0.750,0.250] 192,480 11x11 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 196,468 13x13 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 200,456 15x15 a0.5 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 204,444 16x16 a0.5 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 208,432 18x18 a0.6 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 211,420 20x20 a0.7 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 214,407 21x21 a0.7 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 217,395 23x23 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 220,383 24x24 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 222,371 26x26 a0.9 r0 #fc4 OV0
+  portal_still 151,22 22x22 a1 r-4.4 #fff AR0
+  v3/corner 141,15 12x12 a1 r0 #000 BA0
+  v3/corner 141,22 12x1 a1 r0 #000 BA0
+  v3/corner 141,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 82x25 a1 r0 #000 BA0
+  v3/corner 235,15 12x12 a1 r0 #000 BA0
+  v3/corner 235,22 12x1 a1 r0 #000 BA0
+  v3/corner 235,28 12x12 a1 r0 #000 BA0
+phone online 0.28 page 0 a1
+  RX3Next/arc_thick 63,104 6x6 a1 r-6 #335 AR-3
+  RX3Next/arc_thick 66,103 6x6 a1 r-6.1 #335 AR-3
+  RX3Next/arc_thick 69,103 6x6 a1 r-6.2 #335 AR-3
+  RX3Next/parts[0.500,0.750,0.250] 227,168 26x26 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 227,338 3x3 a0.1 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 228,180 24x24 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 229,326 5x5 a0.1 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 230,192 23x23 a0.8 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 230,314 7x7 a0.2 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 231,204 21x21 a0.7 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 231,301 8x8 a0.2 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 232,216 20x20 a0.7 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 232,228 18x18 a0.6 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 232,289 10x10 a0.3 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 233,241 16x16 a0.5 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 233,253 15x15 a0.5 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 233,265 13x13 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 233,277 11x11 a0.4 r0 #fc4 OV0
+  portal_still 152,22 22x22 a1 r-6.8 #fff AR0
+phone online 0.40 page 0 a1
+  RX3Next/imp_acts[0.000,0.125,0.000] 188,343 112x112 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 173,28 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 174,17 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 182,13 9x9 a0.9 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 182,33 9x9 a0.9 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 188,22 92x92 a0.5 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 190,35 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 191,5 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 199,14 9x9 a0.9 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 201,23 9x9 a0.9 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 201,33 9x9 a0.9 r0 #fc4 OV0
+  portal_still 152,22 22x22 a1 r-8.2 #fff AR0
+phone online 0.52 page 0 a1
+  RX3Next/parts[0.500,0.750,0.250] 152,44 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 155,19 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 174,55 6x6 a0.4 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 175,8 6x6 a0.4 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 188,22 92x92 a0.1 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 193,62 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 196,-10 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 213,10 6x6 a0.4 r0 #fc4 OV0
+  RX3Next/parts[0.500,0.750,0.250] 218,32 6x6 a0.4 r0 #b9f OV0
+  RX3Next/parts[0.500,0.750,0.250] 218,57 6x6 a0.4 r0 #fc4 OV0
+  portal_still 152,22 22x22 a1 r-9 #fff AR0
+phone online 0.90 page 0 a1
+phone rider 0.06 page 0 a1
+  "1 rider" 197,22 81x25 a1 r0 
+  "1" 250,590 18x18 a0.5 r0 
+  "Asked 0s ago" 112,323 148x18 a0.6 r0 
+  "Talia Fernway" 111,305 146x22 a0.6 r0 
+  circle 250,590 8x8 a1 r0 #fc4 AR1
+  portal_still 146,22 22x22 a1 r0 #fff AR0
+  shape 188,337 300x2 a0.6 r0 #335 BO1
+  shape 188,337 300x2 a0.6 r0 #a7e BO2
+  v3/corner 136,15 12x12 a1 r0 #000 BA0
+  v3/corner 136,22 12x1 a1 r0 #000 BA0
+  v3/corner 136,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 91x25 a1 r0 #000 BA0
+  v3/corner 188,315 298x50 a0.6 r0 #224 BA2
+  v3/corner 188,315 298x52 a0.6 r0 #435 BA1
+  v3/corner 240,15 12x12 a1 r0 #000 BA0
+  v3/corner 240,22 12x1 a1 r0 #000 BA0
+  v3/corner 240,28 12x12 a1 r0 #000 BA0
+  v3/corner 33,295 13x13 a0.6 r0 #435 BA1
+  v3/corner 33,296 13x13 a0.6 r0 #224 BA2
+  v3/corner 33,315 13x24 a0.6 r0 #224 BA2
+  v3/corner 33,315 13x26 a0.6 r0 #334 BA1
+  v3/corner 33,333 13x13 a0.6 r0 #224 BA2
+  v3/corner 33,334 13x13 a0.6 r0 #112 BA1
+  v3/corner 344,295 13x13 a0.6 r0 #435 BA1
+  v3/corner 344,296 13x13 a0.6 r0 #224 BA2
+  v3/corner 344,315 13x24 a0.6 r0 #224 BA2
+  v3/corner 344,315 13x26 a0.6 r0 #334 BA1
+  v3/corner 344,333 13x13 a0.6 r0 #224 BA2
+  v3/corner 344,334 13x13 a0.6 r0 #112 BA1
+phone rider 0.14 page 0 a1
+  "1 rider" 197,22 97x25 a1 r0 
+  "Asked 0s ago" 112,319 148x18 a0.8 r0 
+  "Talia Fernway" 111,301 146x22 a0.8 r0 
+  circle 250,590 20x20 a1 r0 #fc4 AR1
+  portal_still 138,22 22x22 a1 r0 #fff AR0
+  shape 188,333 300x2 a0.8 r0 #335 BO1
+  shape 188,333 300x2 a0.8 r0 #a7e BO2
+  v3/corner 128,15 12x12 a1 r0 #000 BA0
+  v3/corner 128,22 12x1 a1 r0 #000 BA0
+  v3/corner 128,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 107x25 a1 r0 #000 BA0
+  v3/corner 188,311 298x50 a0.8 r0 #224 BA2
+  v3/corner 188,311 298x52 a0.8 r0 #435 BA1
+  v3/corner 248,15 12x12 a1 r0 #000 BA0
+  v3/corner 248,22 12x1 a1 r0 #000 BA0
+  v3/corner 248,28 12x12 a1 r0 #000 BA0
+  v3/corner 33,292 13x13 a0.8 r0 #435 BA1
+  v3/corner 33,293 13x13 a0.8 r0 #224 BA2
+  v3/corner 33,311 13x24 a0.8 r0 #224 BA2
+  v3/corner 33,311 13x26 a0.8 r0 #334 BA1
+  v3/corner 33,330 13x13 a0.8 r0 #224 BA2
+  v3/corner 33,331 13x13 a0.8 r0 #112 BA1
+  v3/corner 344,292 13x13 a0.8 r0 #435 BA1
+  v3/corner 344,293 13x13 a0.8 r0 #224 BA2
+  v3/corner 344,311 13x24 a0.8 r0 #224 BA2
+  v3/corner 344,311 13x26 a0.8 r0 #334 BA1
+  v3/corner 344,330 13x13 a0.8 r0 #224 BA2
+  v3/corner 344,331 13x13 a0.8 r0 #112 BA1
+phone rider 0.24 page 0 a1
+  shape 188,332 300x2 a1 r0 #a7e BO2
+phone rider 0.32 page 0 a1
+  shape 188,332 299x2 a1 r0 #a7e BO2
+phone rider 0.45 page 0 a1
+  shape 188,332 299x2 a1 r0 #a7e BO2
+phone rider 1.20 page 0 a1
+phone ended 0.05 page 0 a0.8
+  "0" 188,271 96x36 a1 r0 
+  "0" 78,271 96x36 a1 r0 
+  "OFF" 197,22 75x25 a1 r0 
+  RX3Next/arc_thick 154,131 7x7 a1 r-4.9 #a7e AR-3
+  RX3Next/arc_thick 154,134 7x7 a1 r-4.8 #a7e AR-3
+  RX3Next/arc_thick 154,138 7x7 a1 r-4.7 #a7e AR-3
+  RX3Next/arc_thick 154,141 7x7 a1 r-4.6 #a7e AR-3
+  RX3Next/arc_thick 155,127 7x7 a1 r-5 #a7e AR-3
+  RX3Next/arc_thick 155,145 7x7 a1 r-4.5 #a7e AR-3
+  RX3Next/arc_thick 156,124 7x7 a1 r-5.1 #a7e AR-3
+  RX3Next/arc_thick 156,148 7x7 a1 r-4.3 #a7e AR-3
+  RX3Next/arc_thick 158,121 7x7 a1 r-5.2 #a7e AR-3
+  RX3Next/arc_thick 158,151 7x7 a1 r-4.2 #a7e AR-3
+  RX3Next/arc_thick 159,117 7x7 a1 r-5.3 #a7e AR-3
+  RX3Next/arc_thick 159,155 7x7 a1 r-4.1 #a7e AR-3
+  RX3Next/arc_thick 162,115 7x7 a1 r-5.4 #a7e AR-3
+  RX3Next/arc_thick 162,157 7x7 a1 r-4 #a7e AR-3
+  RX3Next/arc_thick 164,112 7x7 a1 r-5.5 #a7e AR-3
+  RX3Next/arc_thick 164,160 7x7 a1 r-3.9 #a7e AR-3
+  RX3Next/arc_thick 167,110 7x7 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thick 167,162 7x7 a1 r-3.8 #a7e AR-3
+  RX3Next/arc_thick 169,107 7x7 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thick 169,165 7x7 a1 r-3.7 #a7e AR-3
+  RX3Next/arc_thick 173,106 7x7 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thick 173,166 7x7 a1 r-3.6 #a7e AR-3
+  RX3Next/arc_thick 176,168 7x7 a1 r-3.5 #a7e AR-3
+  RX3Next/arc_thick 179,169 7x7 a1 r-3.4 #a7e AR-3
+  RX3Next/arc_thick 183,170 7x7 a1 r-3.3 #a7e AR-3
+  RX3Next/arc_thick 186,170 7x7 a1 r-3.2 #a7e AR-3
+  RX3Next/arc_thick 190,102 7x7 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thick 190,170 7x7 a1 r-3.1 #a7e AR-3
+  RX3Next/arc_thick 193,102 7x7 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thick 193,170 7x7 a1 r-3 #a7e AR-3
+  RX3Next/arc_thick 197,103 7x7 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thick 197,169 7x7 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thick 200,104 7x7 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thick 200,168 7x7 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thick 203,106 7x7 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thick 203,166 7x7 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thick 207,107 7x7 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thick 207,165 7x7 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thick 209,110 7x7 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thick 209,162 7x7 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thick 212,112 7x7 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thick 212,160 7x7 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thick 214,115 7x7 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thick 214,157 7x7 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thick 217,117 7x7 a1 r-1 #a7e AR-3
+  RX3Next/arc_thick 217,155 7x7 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thick 218,121 7x7 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thick 218,151 7x7 a1 r-2 #a7e AR-3
+  RX3Next/arc_thick 220,124 7x7 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thick 220,148 7x7 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thick 221,127 7x7 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thick 221,145 7x7 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thick 222,131 7x7 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thick 222,134 7x7 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thick 222,138 7x7 a1 r-1.6 #a7e AR-3
+  RX3Next/arc_thick 222,141 7x7 a1 r-1.7 #a7e AR-3
+  circle 250,590 10x10 a1 r0 #fc4 AR1
+  portal_still 149,22 22x22 a0.5 r0 #fff AR0
+  v3/corner 139,15 12x12 a1 r0 #000 BA0
+  v3/corner 139,22 12x1 a1 r0 #000 BA0
+  v3/corner 139,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 85x25 a1 r0 #000 BA0
+  v3/corner 237,15 12x12 a1 r0 #000 BA0
+  v3/corner 237,22 12x1 a1 r0 #000 BA0
+  v3/corner 237,28 12x12 a1 r0 #000 BA0
+phone ended 0.15 page 0 a1
+  "0" 188,271 96x36 a1 r0 
+  "0" 78,271 96x36 a1 r0 
+  "OFF" 197,22 48x25 a1 r0 
+  RX3Next/arc_thick 154,131 7x7 a1 r-4.9 #a7e AR-3
+  RX3Next/arc_thick 154,134 7x7 a1 r-4.8 #a7e AR-3
+  RX3Next/arc_thick 154,138 7x7 a1 r-4.7 #a7e AR-3
+  RX3Next/arc_thick 154,141 7x7 a1 r-4.6 #a7e AR-3
+  RX3Next/arc_thick 155,127 7x7 a1 r-5 #a7e AR-3
+  RX3Next/arc_thick 155,145 7x7 a1 r-4.5 #a7e AR-3
+  RX3Next/arc_thick 156,124 7x7 a1 r-5.1 #a7e AR-3
+  RX3Next/arc_thick 156,148 7x7 a1 r-4.3 #a7e AR-3
+  RX3Next/arc_thick 158,121 7x7 a1 r-5.2 #a7e AR-3
+  RX3Next/arc_thick 158,151 7x7 a1 r-4.2 #a7e AR-3
+  RX3Next/arc_thick 159,117 7x7 a1 r-5.3 #a7e AR-3
+  RX3Next/arc_thick 159,155 7x7 a1 r-4.1 #a7e AR-3
+  RX3Next/arc_thick 162,115 7x7 a1 r-5.4 #a7e AR-3
+  RX3Next/arc_thick 162,157 7x7 a1 r-4 #a7e AR-3
+  RX3Next/arc_thick 164,112 7x7 a1 r-5.5 #a7e AR-3
+  RX3Next/arc_thick 164,160 7x7 a1 r-3.9 #a7e AR-3
+  RX3Next/arc_thick 167,110 7x7 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thick 167,162 7x7 a1 r-3.8 #a7e AR-3
+  RX3Next/arc_thick 169,165 7x7 a1 r-3.7 #a7e AR-3
+  RX3Next/arc_thick 173,166 7x7 a1 r-3.6 #a7e AR-3
+  RX3Next/arc_thick 176,168 7x7 a1 r-3.5 #a7e AR-3
+  RX3Next/arc_thick 179,169 7x7 a1 r-3.4 #a7e AR-3
+  RX3Next/arc_thick 183,170 7x7 a1 r-3.3 #a7e AR-3
+  RX3Next/arc_thick 186,170 7x7 a1 r-3.2 #a7e AR-3
+  RX3Next/arc_thick 190,102 7x7 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thick 190,170 7x7 a1 r-3.1 #a7e AR-3
+  RX3Next/arc_thick 193,102 7x7 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thick 193,170 7x7 a1 r-3 #a7e AR-3
+  RX3Next/arc_thick 197,103 7x7 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thick 197,169 7x7 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thick 200,104 7x7 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thick 200,168 7x7 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thick 203,106 7x7 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thick 203,166 7x7 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thick 207,107 7x7 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thick 207,165 7x7 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thick 209,110 7x7 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thick 209,162 7x7 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thick 212,112 7x7 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thick 212,160 7x7 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thick 214,115 7x7 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thick 214,157 7x7 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thick 217,117 7x7 a1 r-1 #a7e AR-3
+  RX3Next/arc_thick 217,155 7x7 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thick 218,121 7x7 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thick 218,151 7x7 a1 r-2 #a7e AR-3
+  RX3Next/arc_thick 220,124 7x7 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thick 220,148 7x7 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thick 221,127 7x7 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thick 221,145 7x7 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thick 222,131 7x7 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thick 222,134 7x7 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thick 222,138 7x7 a1 r-1.6 #a7e AR-3
+  RX3Next/arc_thick 222,141 7x7 a1 r-1.7 #a7e AR-3
+  portal_still 163,22 22x22 a0.5 r0 #fff AR0
+  v3/corner 153,15 12x12 a1 r0 #000 BA0
+  v3/corner 153,22 12x1 a1 r0 #000 BA0
+  v3/corner 153,28 12x12 a1 r0 #000 BA0
+  v3/corner 188,22 58x25 a1 r0 #000 BA0
+  v3/corner 223,15 12x12 a1 r0 #000 BA0
+  v3/corner 223,22 12x1 a1 r0 #000 BA0
+  v3/corner 223,28 12x12 a1 r0 #000 BA0
+phone ended 0.25 page 0 a1
+  RX3Next/arc_thick 154,131 7x7 a1 r-4.9 #a7e AR-3
+  RX3Next/arc_thick 154,134 7x7 a1 r-4.8 #a7e AR-3
+  RX3Next/arc_thick 154,138 7x7 a1 r-4.7 #a7e AR-3
+  RX3Next/arc_thick 154,141 7x7 a1 r-4.6 #a7e AR-3
+  RX3Next/arc_thick 155,145 7x7 a1 r-4.5 #a7e AR-3
+  RX3Next/arc_thick 156,148 7x7 a1 r-4.3 #a7e AR-3
+  RX3Next/arc_thick 158,151 7x7 a1 r-4.2 #a7e AR-3
+  RX3Next/arc_thick 159,155 7x7 a1 r-4.1 #a7e AR-3
+  RX3Next/arc_thick 162,157 7x7 a1 r-4 #a7e AR-3
+  RX3Next/arc_thick 164,160 7x7 a1 r-3.9 #a7e AR-3
+  RX3Next/arc_thick 167,162 7x7 a1 r-3.8 #a7e AR-3
+  RX3Next/arc_thick 169,165 7x7 a1 r-3.7 #a7e AR-3
+  RX3Next/arc_thick 173,166 7x7 a1 r-3.6 #a7e AR-3
+  RX3Next/arc_thick 176,168 7x7 a1 r-3.5 #a7e AR-3
+  RX3Next/arc_thick 179,169 7x7 a1 r-3.4 #a7e AR-3
+  RX3Next/arc_thick 183,170 7x7 a1 r-3.3 #a7e AR-3
+  RX3Next/arc_thick 186,170 7x7 a1 r-3.2 #a7e AR-3
+  RX3Next/arc_thick 190,102 7x7 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thick 190,170 7x7 a1 r-3.1 #a7e AR-3
+  RX3Next/arc_thick 193,102 7x7 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thick 193,170 7x7 a1 r-3 #a7e AR-3
+  RX3Next/arc_thick 197,103 7x7 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thick 197,169 7x7 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thick 200,104 7x7 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thick 200,168 7x7 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thick 203,106 7x7 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thick 203,166 7x7 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thick 207,107 7x7 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thick 207,165 7x7 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thick 209,110 7x7 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thick 209,162 7x7 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thick 212,112 7x7 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thick 212,160 7x7 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thick 214,115 7x7 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thick 214,157 7x7 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thick 217,117 7x7 a1 r-1 #a7e AR-3
+  RX3Next/arc_thick 217,155 7x7 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thick 218,121 7x7 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thick 218,151 7x7 a1 r-2 #a7e AR-3
+  RX3Next/arc_thick 220,124 7x7 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thick 220,148 7x7 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thick 221,127 7x7 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thick 221,145 7x7 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thick 222,131 7x7 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thick 222,134 7x7 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thick 222,138 7x7 a1 r-1.6 #a7e AR-3
+  RX3Next/arc_thick 222,141 7x7 a1 r-1.7 #a7e AR-3
+phone ended 0.40 page 0 a1
+  RX3Next/arc_thick 190,102 7x7 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thick 193,102 7x7 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thick 197,103 7x7 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thick 197,169 7x7 a1 r-2.9 #a7e AR-3
+  RX3Next/arc_thick 200,104 7x7 a1 r-0.4 #a7e AR-3
+  RX3Next/arc_thick 200,168 7x7 a1 r-2.8 #a7e AR-3
+  RX3Next/arc_thick 203,106 7x7 a1 r-0.5 #a7e AR-3
+  RX3Next/arc_thick 203,166 7x7 a1 r-2.7 #a7e AR-3
+  RX3Next/arc_thick 207,107 7x7 a1 r-0.6 #a7e AR-3
+  RX3Next/arc_thick 207,165 7x7 a1 r-2.6 #a7e AR-3
+  RX3Next/arc_thick 209,110 7x7 a1 r-0.7 #a7e AR-3
+  RX3Next/arc_thick 209,162 7x7 a1 r-2.5 #a7e AR-3
+  RX3Next/arc_thick 212,112 7x7 a1 r-0.8 #a7e AR-3
+  RX3Next/arc_thick 212,160 7x7 a1 r-2.4 #a7e AR-3
+  RX3Next/arc_thick 214,115 7x7 a1 r-0.9 #a7e AR-3
+  RX3Next/arc_thick 214,157 7x7 a1 r-2.3 #a7e AR-3
+  RX3Next/arc_thick 217,117 7x7 a1 r-1 #a7e AR-3
+  RX3Next/arc_thick 217,155 7x7 a1 r-2.1 #a7e AR-3
+  RX3Next/arc_thick 218,121 7x7 a1 r-1.1 #a7e AR-3
+  RX3Next/arc_thick 218,151 7x7 a1 r-2 #a7e AR-3
+  RX3Next/arc_thick 220,124 7x7 a1 r-1.2 #a7e AR-3
+  RX3Next/arc_thick 220,148 7x7 a1 r-1.9 #a7e AR-3
+  RX3Next/arc_thick 221,127 7x7 a1 r-1.3 #a7e AR-3
+  RX3Next/arc_thick 221,145 7x7 a1 r-1.8 #a7e AR-3
+  RX3Next/arc_thick 222,131 7x7 a1 r-1.4 #a7e AR-3
+  RX3Next/arc_thick 222,134 7x7 a1 r-1.5 #a7e AR-3
+  RX3Next/arc_thick 222,138 7x7 a1 r-1.6 #a7e AR-3
+  RX3Next/arc_thick 222,141 7x7 a1 r-1.7 #a7e AR-3
+phone ended 0.60 page 0 a1
+  RX3Next/arc_thick 190,102 7x7 a1 r-0.1 #a7e AR-3
+  RX3Next/arc_thick 193,102 7x7 a1 r-0.2 #a7e AR-3
+  RX3Next/arc_thick 197,103 7x7 a1 r-0.3 #a7e AR-3
+  RX3Next/arc_thick 200,104 7x7 a1 r-0.4 #a7e AR-3
+phone ended 1.00 page 0 a1
+phone tray 0.05 page 0 a1
+  "0" 290,222 32x40 a0.6 r0 
+  "1" 290,258 32x40 a0.3 r0 
+  "20" 230,460 40x45 a0.2 r0 
+  "20" 334,84 40x30 a0.2 r0 
+  "21" 230,501 40x45 a0.7 r0 
+  "21" 334,111 40x30 a0.7 r0 
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/ripple 325,236 36x36 a0.4 r0 #a7e AR0
+  RX3Next/spin_food 52,234 42x42 a1 r-0.1 #fff AR2
+  RX3Next/spin_food 80,244 35x35 a1 r-2.6 #fff AR2
+  RX3Next/spin_water 71,403 50x50 a1 r0 #fff AR2
+  v3/corner 312,222 11x11 a1 r0 #335 BA1
+  v3/corner 312,235 11x15 a1 r0 #335 BA1
+  v3/corner 312,248 11x11 a1 r0 #335 BA1
+  v3/corner 325,235 16x37 a1 r0 #335 BA1
+  v3/corner 339,222 11x11 a1 r0 #335 BA1
+  v3/corner 339,235 11x15 a1 r0 #335 BA1
+  v3/corner 339,248 11x11 a1 r0 #335 BA1
+phone tray 0.12 page 0 a1
+  "1" 290,240 32x40 a1 r0 
+  "28" 230,471 40x45 a0.5 r0 
+  "28" 334,91 40x30 a0.5 r0 
+  "29" 230,511 40x45 a0.4 r0 
+  "29" 334,118 40x30 a0.4 r0 
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/ripple 325,236 59x59 a0.3 r0 #a7e AR0
+  RX3Next/spin_food 141,295 42x42 a1 r-1.4 #fff AR2
+  RX3Next/spin_food 52,235 42x42 a1 r-0.1 #fff AR2
+  RX3Next/spin_water 71,404 50x50 a1 r0 #fff AR2
+  without "1" 290,236 32x40 a1 r0 
+phone tray 0.20 page 0 a1
+  "1" 290,235 32x40 a1 r0 
+  "30" 230,477 40x45 a0.7 r0 
+  "30" 334,95 40x30 a0.7 r0 
+  "31" 230,517 40x45 a0.2 r0 
+  "31" 334,122 40x30 a0.2 r0 
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/ripple 325,236 73x73 a0.2 r0 #a7e AR0
+  RX3Next/spin_food 193,372 48x48 a1 r-0.4 #fff AR2
+phone tray 0.30 page 0 a1
+  "30" 230,485 40x45 a1 r0 
+  "30" 334,101 40x30 a1 r0 
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/ripple 325,236 79x79 a0.1 r0 #a7e AR0
+  RX3Next/spin_food 216,410 50x50 a1 r0.1 #fff AR2
+phone tray 0.45 page 0 a1
+  "30" 230,489 40x45 a1 r0 
+  "30" 334,103 40x30 a1 r0 
+  RX3Next/spin_food 215,409 50x50 a1 r0.1 #fff AR2
+  without "30" 230,489 40x45 a1 r0 
+  without "30" 334,103 40x30 a1 r0 
+phone tray 1.00 page 0 a1
+phone switch 0.03 page 0 a1
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  RX3Next/ripple 105,445 53x53 a0.5 r0 #a7e AR0
+  v3/corner 105,444 132x43 a1 r0 #324 BA1
+  v3/corner 138,438 11x11 a1 r0 #447 BO0
+  v3/corner 138,449 11x11 a1 r0 #447 BO0
+  v3/corner 142,440 8x8 a1 r0 #98a BO2
+  v3/corner 142,448 8x8 a1 r0 #98a BO2
+  v3/corner 150,440 8x8 a1 r0 #98a BO2
+  v3/corner 150,448 8x8 a1 r0 #98a BO2
+  v3/corner 152,444 18x22 a1 r0 #447 BO0
+  v3/corner 167,438 11x11 a1 r0 #447 BO0
+  v3/corner 167,449 11x11 a1 r0 #447 BO0
+  v3/corner 178,429 13x13 a1 r0 #324 BA1
+  v3/corner 178,444 13x17 a1 r0 #324 BA1
+  v3/corner 178,459 13x13 a1 r0 #324 BA1
+  v3/corner 33,429 13x13 a1 r0 #324 BA1
+  v3/corner 33,444 13x17 a1 r0 #324 BA1
+  v3/corner 33,459 13x13 a1 r0 #324 BA1
+phone switch 0.07 page 0 a1
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  RX3Next/ripple 105,445 96x96 a0.4 r0 #a7e AR0
+  v3/corner 105,444 132x43 a1 r0 #325 BA1
+  v3/corner 138,438 11x11 a1 r0 #75a BO0
+  v3/corner 138,449 11x11 a1 r0 #75a BO0
+  v3/corner 149,440 8x8 a1 r0 #557 BO2
+  v3/corner 149,448 8x8 a1 r0 #557 BO2
+  v3/corner 152,444 18x22 a1 r0 #75a BO0
+  v3/corner 157,440 8x8 a1 r0 #557 BO2
+  v3/corner 157,448 8x8 a1 r0 #557 BO2
+  v3/corner 167,438 11x11 a1 r0 #75a BO0
+  v3/corner 167,449 11x11 a1 r0 #75a BO0
+  v3/corner 178,429 13x13 a1 r0 #325 BA1
+  v3/corner 178,444 13x17 a1 r0 #325 BA1
+  v3/corner 178,459 13x13 a1 r0 #325 BA1
+  v3/corner 33,429 13x13 a1 r0 #325 BA1
+  v3/corner 33,444 13x17 a1 r0 #325 BA1
+  v3/corner 33,459 13x13 a1 r0 #325 BA1
+phone switch 0.12 page 0 a1
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 136x136 a0.3 r0 #a7e AR0
+  v3/corner 138,438 11x11 a1 r0 #96d BO0
+  v3/corner 138,449 11x11 a1 r0 #96d BO0
+  v3/corner 152,444 18x22 a1 r0 #96d BO0
+  v3/corner 155,440 8x8 a1 r0 #324 BO2
+  v3/corner 155,448 8x8 a1 r0 #324 BO2
+  v3/corner 163,440 8x8 a1 r0 #324 BO2
+  v3/corner 163,448 8x8 a1 r0 #324 BO2
+  v3/corner 167,438 11x11 a1 r0 #96d BO0
+  v3/corner 167,449 11x11 a1 r0 #96d BO0
+phone switch 0.18 page 0 a1
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+  RX3Next/ripple 105,445 166x166 a0.3 r0 #a7e AR0
+phone switch 0.30 page 0 a1
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+  RX3Next/ripple 105,445 188x188 a0.1 r0 #a7e AR0
+phone switch 0.70 page 0 a1
+phone cheer 0.05 page 0 a1
+  RX3Next/imp_acts[0.000,0.125,0.750] 66,313 90x90 a0.8 r0 #fff AR3
+  RX3Next/imp_acts[0.500,0.625,0.250] 66,308 90x91 a1 r0 #fff AR4
+phone cheer 0.12 page 0 a1
+  RX3Next/imp_acts[0.375,0.500,0.250] 66,309 90x91 a1 r0 #fff AR4
+phone cheer 0.20 page 0 a1
+  RX3Next/imp_acts[0.375,0.500,0.250] 66,312 90x90 a1 r0 #fff AR4
+phone cheer 0.32 page 0 a1
+  RX3Next/imp_acts[0.375,0.500,0.250] 66,313 90x90 a1 r0 #fff AR4
+phone cheer 0.48 page 0 a1
+  RX3Next/imp_acts[0.375,0.500,0.250] 66,313 90x90 a1 r0 #fff AR4
+phone cheer 1.00 page 0 a1
+phone press 0.02 page 0 a1
+  "Find" 188,261 80x26 a1 r0 
+  "drivers" 188,283 80x26 a1 r0 
+  RX3Next/imp_acts[0.875,1.000,0.500] 66,313 90x90 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 188,272 168x168 a0.3 r0 #fc4 AR-4
+  v3/corner 166,250 45x45 a1 r0 #ec5 BA1
+  v3/corner 166,295 45x45 a1 r0 #ec5 BA1
+  v3/corner 211,250 45x45 a1 r0 #ec5 BA1
+  v3/corner 211,295 45x45 a1 r0 #ec5 BA1
+phone press 0.05 page 0 a1
+  "Find" 188,261 80x26 a1 r0 
+  "drivers" 188,283 80x26 a1 r0 
+  RX3Next/imp_acts[0.875,1.000,0.500] 66,313 90x90 a1 r0 #fff AR4
+  RX3Next/parts[0.500,0.750,0.250] 188,272 168x168 a0.4 r0 #fc4 AR-4
+  v3/corner 166,251 45x45 a1 r0 #ec6 BA1
+  v3/corner 166,251 45x45 a1 r0 #fd7 BA3
+  v3/corner 166,296 45x45 a1 r0 #eb5 BA1
+  v3/corner 166,296 45x45 a1 r0 #fc5 BA3
+  v3/corner 211,251 45x45 a1 r0 #ec6 BA1
+  v3/corner 211,251 45x45 a1 r0 #fd7 BA3
+  v3/corner 211,296 45x45 a1 r0 #eb5 BA1
+  v3/corner 211,296 45x45 a1 r0 #fc5 BA3
+phone press 0.15 page 0 a1
+  "Find" 188,262 80x26 a1 r0 
+  "drivers" 188,284 80x26 a1 r0 
+  v3/corner 166,251 45x45 a1 r0 #ec6 BA1
+  v3/corner 166,251 45x45 a1 r0 #fd7 BA3
+  v3/corner 166,296 45x45 a1 r0 #eb5 BA1
+  v3/corner 166,296 45x45 a1 r0 #fc5 BA3
+  v3/corner 211,251 45x45 a1 r0 #ec6 BA1
+  v3/corner 211,251 45x45 a1 r0 #fd7 BA3
+  v3/corner 211,296 45x45 a1 r0 #eb5 BA1
+  v3/corner 211,296 45x45 a1 r0 #fc5 BA3
+phone press 0.24 page 0 a1
+  "Find" 188,261 80x26 a1 r0 
+  "drivers" 188,283 80x26 a1 r0 
+  v3/corner 166,251 45x45 a1 r0 #ec6 BA1
+  v3/corner 166,251 45x45 a1 r0 #fd7 BA3
+  v3/corner 166,296 45x45 a1 r0 #ec6 BA1
+  v3/corner 166,296 45x45 a1 r0 #fc5 BA3
+  v3/corner 211,251 45x45 a1 r0 #ec6 BA1
+  v3/corner 211,251 45x45 a1 r0 #fd7 BA3
+  v3/corner 211,296 45x45 a1 r0 #ec6 BA1
+  v3/corner 211,296 45x45 a1 r0 #fc5 BA3
+phone press 0.30 page 0 a1
+  v3/corner 166,249 45x45 a1 r0 #fc6 BA1
+  v3/corner 166,249 45x45 a1 r0 #fd7 BA3
+  v3/corner 166,294 45x45 a1 r0 #fc5 BA3
+  v3/corner 166,294 45x45 a1 r0 #fc6 BA1
+  v3/corner 211,249 45x45 a1 r0 #fc6 BA1
+  v3/corner 211,249 45x45 a1 r0 #fd7 BA3
+  v3/corner 211,294 45x45 a1 r0 #fc5 BA3
+  v3/corner 211,294 45x45 a1 r0 #fc6 BA1
+phone press 0.70 page 0 a1
+phone tabpress 0.02 page 0 a1
+  RX3Next/imp_acts[0.875,1.000,0.500] 66,313 90x90 a1 r0 #fff AR4
+  rx3_tabs 144,598 22x22 a1 r0 #aac AR0
+phone tabpress 0.05 page 0 a1
+  RX3Next/imp_acts[0.875,1.000,0.500] 66,313 90x90 a1 r0 #fff AR4
+  rx3_tabs 144,598 22x22 a1 r0 #aac AR0
+phone tabpress 0.15 page 0 a1
+  rx3_tabs 144,599 22x22 a1 r0 #aac AR0
+phone tabpress 0.24 page 0 a1
+  rx3_tabs 144,598 22x22 a1 r0 #aac AR0
+phone tabpress 0.30 page 0 a1
+phone tabpress 0.70 page 0 a1
+window find 0.04 page 0 a1
+  "10" 92,350 60x44 a1 r0 
+  RX3Next/arc_thin 61,312 8x8 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 65,309 8x8 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 70,306 8x8 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 74,304 8x8 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 79,303 8x8 a1 r-6 #a7e AR-3
+  RX3Next/arc_thin 84,302 8x8 a1 r-6.1 #a7e AR-3
+  RX3Next/arc_thin 89,301 8x8 a1 r-6.2 #a7e AR-3
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/ripple 405,145 66x66 a0.6 r0 #fff AR0
+  RX3Next/runes 92,350 104x104 a1 r0 #dbf AR-6
+  RX3Next/star 92,350 104x104 a0.3 r0 #dbf AR-6
+  portal_still 42,40 42x42 a1 r-1.3 #fff AR0
+  shape 254,240 464x2 a1 r0 #a7e BA5
+window find 0.10 page 0 a1
+  "10" 92,350 60x44 a1 r0 
+  RX3Next/arc_thin 61,312 8x8 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 65,309 8x8 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 70,306 8x8 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 74,304 8x8 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 79,303 8x8 a1 r-6 #a7e AR-3
+  RX3Next/arc_thin 84,302 8x8 a1 r-6.1 #a7e AR-3
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/ripple 405,145 125x125 a0.5 r0 #fff AR0
+  RX3Next/runes 92,350 104x104 a1 r-0.1 #dbf AR-6
+  RX3Next/star 92,350 104x104 a0.3 r0.1 #dbf AR-6
+  portal_still 42,40 42x42 a1 r-3.1 #fff AR0
+  shape 253,240 461x2 a1 r0 #a7e BA5
+window find 0.20 page 0 a1
+  "10" 92,350 60x44 a1 r0 
+  RX3Next/arc_thin 61,312 8x8 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 65,309 8x8 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 70,306 8x8 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 74,304 8x8 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 79,303 8x8 a1 r-6 #a7e AR-3
+  RX3Next/arc_thin 84,302 8x8 a1 r-6.1 #a7e AR-3
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/ripple 405,145 178x178 a0.3 r0 #fff AR0
+  RX3Next/runes 92,350 104x104 a1 r-0.2 #dbf AR-6
+  RX3Next/star 92,350 104x104 a0.3 r0.1 #dbf AR-6
+  portal_still 42,40 42x42 a1 r-5.4 #fff AR0
+  shape 250,240 457x2 a1 r0 #a7e BA5
+window find 0.40 page 0 a1
+  "10" 92,350 60x44 a1 r0 
+  RX3Next/arc_thin 61,312 8x8 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 65,309 8x8 a1 r-5.7 #a7e AR-3
+  RX3Next/arc_thin 70,306 8x8 a1 r-5.8 #a7e AR-3
+  RX3Next/arc_thin 74,304 8x8 a1 r-5.9 #a7e AR-3
+  RX3Next/arc_thin 79,303 8x8 a1 r-6 #a7e AR-3
+  RX3Next/runes 92,350 104x104 a1 r-0.5 #dbf AR-6
+  RX3Next/star 92,350 104x104 a0.3 r0.3 #dbf AR-6
+  portal_still 42,40 42x42 a1 r-8.2 #fff AR0
+  shape 246,240 447x2 a1 r0 #a7e BA5
+window find 0.80 page 0 a1
+  "10" 92,350 60x44 a1 r0 
+  RX3Next/arc_thin 61,312 8x8 a1 r-5.6 #a7e AR-3
+  RX3Next/arc_thin 65,309 8x8 a1 r-5.7 #a7e AR-3
+  RX3Next/runes 92,350 104x104 a1 r-1 #dbf AR-6
+  RX3Next/star 92,350 104x104 a0.3 r0.5 #dbf AR-6
+  portal_still 42,40 42x42 a1 r-9.4 #fff AR0
+  shape 236,240 429x2 a1 r0 #a7e BA5
+window find 1.20 page 0 a1
+window answer 0.06 page 0 a1
+  "2" 227,279 42x29 a0.6 r0 
+  "3" 268,279 40x29 a0.6 r0 
+  "Brenna Coalhand" 151,279 106x29 a0.6 r0 
+  "Request" 456,279 58x25 a1 r0 
+  "~9 min" 63,279 66x29 a0.6 r0 
+  shape 247,240 450x2 a1 r0 #a7e BA5
+  shape 304,279 15x11 a0.6 r0 #649 AR0
+  v3/corner 426,268 3x3 a1 r0 #213 BA1
+  v3/corner 426,279 3x19 a1 r0 #213 BA1
+  v3/corner 426,290 3x3 a1 r0 #213 BA1
+  v3/corner 456,279 58x25 a1 r0 #213 BA1
+  v3/corner 487,268 3x3 a1 r0 #213 BA1
+  v3/corner 487,279 3x19 a1 r0 #213 BA1
+  v3/corner 487,290 3x3 a1 r0 #213 BA1
+  without shape 323,279 17x11 a1 r0 #649 AR0
+  without shape 342,279 17x11 a1 r0 #fc4 AR0
+window answer 0.12 page 0 a1
+  "2" 227,279 42x29 a0.8 r0 
+  "3" 268,279 40x29 a0.8 r0 
+  "Brenna Coalhand" 151,279 106x29 a0.8 r0 
+  "Request" 456,279 58x25 a1 r0 
+  "~9 min" 63,279 66x29 a0.8 r0 
+  shape 247,240 449x2 a1 r0 #a7e BA5
+  shape 305,279 17x11 a0.8 r0 #649 AR0
+  shape 323,279 17x11 a0.8 r0 #649 AR0
+  shape 334,279 2x11 a0.8 r0 #fc4 AR0
+  v3/corner 426,268 3x3 a1 r0 #213 BA1
+  v3/corner 426,279 3x19 a1 r0 #213 BA1
+  v3/corner 426,290 3x3 a1 r0 #213 BA1
+  v3/corner 456,279 58x25 a1 r0 #213 BA1
+  v3/corner 487,268 3x3 a1 r0 #213 BA1
+  v3/corner 487,279 3x19 a1 r0 #213 BA1
+  v3/corner 487,290 3x3 a1 r0 #213 BA1
+window answer 0.20 page 0 a1
+  "2" 227,279 42x29 a0.9 r0 
+  "3" 268,279 40x29 a0.9 r0 
+  "Brenna Coalhand" 151,279 106x29 a0.9 r0 
+  "Request" 456,279 58x25 a1 r0 
+  "~9 min" 63,279 66x29 a0.9 r0 
+  shape 246,240 448x2 a1 r0 #a7e BA5
+  shape 305,279 17x11 a0.9 r0 #649 AR0
+  shape 323,279 17x11 a0.9 r0 #649 AR0
+  shape 341,279 16x11 a0.9 r0 #fc4 AR0
+  v3/corner 426,268 3x3 a1 r0 #213 BA1
+  v3/corner 426,279 3x19 a1 r0 #213 BA1
+  v3/corner 426,290 3x3 a1 r0 #213 BA1
+  v3/corner 456,279 58x25 a1 r0 #213 BA1
+  v3/corner 487,268 3x3 a1 r0 #213 BA1
+  v3/corner 487,279 3x19 a1 r0 #213 BA1
+  v3/corner 487,290 3x3 a1 r0 #213 BA1
+window answer 0.30 page 0 a1
+  "Request" 456,279 58x25 a1 r0 
+  shape 246,240 447x2 a1 r0 #a7e BA5
+  v3/corner 426,268 3x3 a1 r0 #213 BA1
+  v3/corner 426,279 3x19 a1 r0 #213 BA1
+  v3/corner 426,290 3x3 a1 r0 #213 BA1
+  v3/corner 456,279 58x25 a1 r0 #213 BA1
+  v3/corner 487,268 3x3 a1 r0 #213 BA1
+  v3/corner 487,279 3x19 a1 r0 #213 BA1
+  v3/corner 487,290 3x3 a1 r0 #213 BA1
+window answer 0.45 page 0 a1
+  "Request" 456,279 58x25 a1 r0 
+  shape 245,240 446x2 a1 r0 #a7e BA5
+  v3/corner 426,268 3x3 a1 r0 #213 BA1
+  v3/corner 426,279 3x19 a1 r0 #213 BA1
+  v3/corner 426,290 3x3 a1 r0 #213 BA1
+  v3/corner 456,279 58x25 a1 r0 #213 BA1
+  v3/corner 487,268 3x3 a1 r0 #213 BA1
+  v3/corner 487,279 3x19 a1 r0 #213 BA1
+  v3/corner 487,290 3x3 a1 r0 #213 BA1
+window answer 1.20 page 0 a1
+window pick 0.03 page 0 a1
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  RX3Next/ripple 205,339 99x99 a0.4 r0 #a7e AR0
+  shape 201,240 357x2 a1 r0 #a7e BA5
+window pick 0.08 page 0 a1
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  RX3Next/ripple 205,339 213x213 a0.3 r0 #a7e AR0
+  shape 201,240 357x2 a1 r0 #a7e BA5
+window pick 0.14 page 0 a1
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 305x305 a0.2 r0 #a7e AR0
+  shape 201,240 357x2 a1 r0 #a7e BA5
+window pick 0.22 page 0 a1
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  RX3Next/ripple 205,339 369x369 a0.2 r0 #a7e AR0
+  shape 200,240 355x2 a1 r0 #a7e BA5
+window pick 0.35 page 0 a1
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  RX3Next/ripple 205,339 391x391 a0 r0 #a7e AR0
+  shape 200,240 355x2 a1 r0 #a7e BA5
+window pick 0.90 page 0 a1
+window request 0.05 page 0 a0.8
+window request 0.15 page 0 a1
+window request 0.28 page 0 a1
+window request 0.40 page 0 a1
+window request 0.52 page 0 a1
+window request 0.90 page 0 a1
+window tab 0.04 page 0 a0.8
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 44x44 a0.4 r0 #a7e AR0
+  icons 42,145 28x28 a0.8 r0 #a7e AR0
+window tab 0.10 page 0 a0.9
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  RX3Next/ripple 161,102 79x79 a0.4 r0 #a7e AR0
+  icons 42,145 28x28 a0.9 r0 #a7e AR0
+window tab 0.18 page 0 a1
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+  RX3Next/ripple 161,102 106x106 a0.3 r0 #a7e AR0
+window tab 0.30 page 0 a1
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 161,102 119x119 a0.1 r0 #a7e AR0
+window tab 0.60 page 0 a1
+window tab 1.10 page 0 a1
+window eatstab 0.06 page 0 a0.8
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  RX3Next/ripple 349,102 57x57 a0.4 r0 #a7e AR0
+  v3/corner 306,101 3x24 a1 r0 #b8f BA1
+  v3/corner 393,101 3x24 a1 r0 #b8f BA1
+window eatstab 0.15 page 0 a1
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+  RX3Next/ripple 349,102 98x98 a0.3 r0 #a7e AR0
+window eatstab 0.30 page 0 a1
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+  RX3Next/ripple 349,102 119x119 a0.1 r0 #a7e AR0
+window eatstab 0.45 page 0 a1
+window eatstab 0.70 page 0 a1
+window eatstab 1.10 page 0 a1
+window sheet 0.03 page 0 a0.7
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+  RX3Next/ripple 443,102 37x37 a0.5 r0 #a7e AR0
+window sheet 0.08 page 0 a0.9
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+  RX3Next/ripple 443,102 69x69 a0.4 r0 #a7e AR0
+window sheet 0.14 page 0 a1
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+  RX3Next/ripple 443,102 95x95 a0.3 r0 #a7e AR0
+window sheet 0.22 page 0 a1
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+  RX3Next/ripple 443,102 113x113 a0.2 r0 #a7e AR0
+window sheet 0.35 page 0 a1
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+  RX3Next/ripple 443,102 120x120 a0 r0 #a7e AR0
+window sheet 0.80 page 0 a1
+window ride 0.04 page 0 a0.8
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  RX3Next/ripple 376,38 39x39 a0.4 r0 #a7e AR0
+  portal_still 42,40 42x42 a1 r-1.3 #fff AR0
+  v3/corner 342,24 3x3 a1 r0 #325 BA1
+  v3/corner 342,37 3x24 a1 r0 #325 BA1
+  v3/corner 342,51 3x3 a1 r0 #325 BA1
+  v3/corner 376,37 66x30 a1 r0 #325 BA1
+  v3/corner 411,24 3x3 a1 r0 #325 BA1
+  v3/corner 411,37 3x24 a1 r0 #325 BA1
+  v3/corner 411,51 3x3 a1 r0 #325 BA1
+window ride 0.12 page 0 a0.9
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  RX3Next/ripple 376,38 76x76 a0.3 r0 #a7e AR0
+  portal_still 42,40 42x42 a1 r-3.6 #fff AR0
+window ride 0.25 page 0 a1
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  RX3Next/ripple 376,38 100x100 a0.2 r0 #a7e AR0
+  portal_still 42,40 42x42 a1 r-6.4 #fff AR0
+window ride 0.45 page 0 a1
+  portal_still 42,40 42x42 a1 r-8.6 #fff AR0
+window ride 0.70 page 0 a1
+  portal_still 42,40 42x42 a1 r-9.4 #fff AR0
+window ride 1.00 page 0 a1
+window line 0.03 page 0 a1
+  "10" 270,255 64x34 a0.5 r0 
+  "2" 190,278 48x34 a0.9 r0 
+  "3" 190,308 48x34 a0 r0 
+  "9" 270,225 64x34 a0.4 r0 
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  RX3Next/ripple 230,283 25x25 a0.5 r0 #a7e AR0
+  shape 305,328 14x20 a1 r0 #fc4 AR0
+  v3/corner 216,268 3x3 a1 r0 #335 BA1
+  v3/corner 216,282 3x26 a1 r0 #335 BA1
+  v3/corner 216,297 3x3 a1 r0 #335 BA1
+  v3/corner 230,282 26x32 a1 r0 #335 BA1
+  v3/corner 24,390 3x3 a1 r0 #324 BA1
+  v3/corner 24,415 3x48 a1 r0 #324 BA1
+  v3/corner 24,441 3x3 a1 r0 #324 BA1
+  v3/corner 245,268 3x3 a1 r0 #335 BA1
+  v3/corner 245,282 3x26 a1 r0 #335 BA1
+  v3/corner 245,297 3x3 a1 r0 #335 BA1
+  v3/corner 255,415 460x54 a1 r0 #324 BA1
+  v3/corner 487,390 3x3 a1 r0 #324 BA1
+  v3/corner 487,415 3x48 a1 r0 #324 BA1
+  v3/corner 487,441 3x3 a1 r0 #324 BA1
+window line 0.08 page 0 a1
+  "11" 270,242 64x34 a1 r0 
+  "2" 190,263 48x34 a0.2 r0 
+  "3" 190,293 48x34 a0.7 r0 
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  RX3Next/ripple 230,283 43x43 a0.4 r0 #a7e AR0
+  shape 327,328 57x20 a1 r0 #fc4 AR0
+  v3/corner 24,390 3x3 a1 r0 #224 BA1
+  v3/corner 24,415 3x48 a1 r0 #224 BA1
+  v3/corner 24,441 3x3 a1 r0 #224 BA1
+  v3/corner 255,415 460x54 a1 r0 #224 BA1
+  v3/corner 487,390 3x3 a1 r0 #224 BA1
+  v3/corner 487,415 3x48 a1 r0 #224 BA1
+  v3/corner 487,441 3x3 a1 r0 #224 BA1
+  without "12" 270,241 64x34 a1 r0 
+window line 0.14 page 0 a1
+  "12" 270,245 64x34 a0.9 r0 
+  "3" 190,284 48x34 a1 r0 
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  RX3Next/ripple 230,283 57x57 a0.3 r0 #a7e AR0
+  shape 340,328 84x20 a1 r0 #fc4 AR0
+  without "12" 270,241 64x34 a1 r0 
+  without "3" 190,283 48x34 a1 r0 
+window line 0.22 page 0 a1
+  "12" 270,239 64x34 a1 r0 
+  "3" 190,282 48x34 a1 r0 
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+  RX3Next/ripple 230,283 67x67 a0.2 r0 #a7e AR0
+window line 0.35 page 0 a1
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+  RX3Next/ripple 230,283 71x71 a0 r0 #a7e AR0
+window line 0.80 page 0 a1
+window confirm 0.03 page 0 a1
+  RX3Next/parts[0.500,0.604,0.500] 45,415 5x11 a0.2 r0 #a7e AR3
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  RX3Next/ripple 255,416 123x123 a0.5 r0 #a7e AR0
+  circle 255,416 172x172 a1 r0 #436 BA0
+  v3/corner 24,390 3x3 a1 r0 #324 BA1
+  v3/corner 24,415 3x48 a1 r0 #324 BA1
+  v3/corner 24,441 3x3 a1 r0 #324 BA1
+  v3/corner 255,415 460x54 a1 r0 #324 BA1
+  v3/corner 487,390 3x3 a1 r0 #324 BA1
+  v3/corner 487,415 3x48 a1 r0 #324 BA1
+  v3/corner 487,441 3x3 a1 r0 #324 BA1
+  without v3/corner 24,390 3x3 a1 r0 #436 BA4
+  without v3/corner 24,415 3x48 a1 r0 #436 BA4
+  without v3/corner 24,441 3x3 a1 r0 #436 BA4
+  without v3/corner 255,415 460x54 a1 r0 #436 BA4
+  without v3/corner 487,390 3x3 a1 r0 #436 BA4
+  without v3/corner 487,415 3x48 a1 r0 #436 BA4
+  without v3/corner 487,441 3x3 a1 r0 #436 BA4
+window confirm 0.07 page 0 a1
+  RX3Next/parts[0.500,0.710,0.500] 47,415 12x14 a0.7 r0 #a7e AR3
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  RX3Next/ripple 255,416 242x242 a0.4 r0 #a7e AR0
+  circle 255,416 558x558 a1 r0 #436 BA0
+  v3/corner 24,390 3x3 a1 r0 #325 BA1
+  v3/corner 24,415 3x48 a1 r0 #325 BA1
+  v3/corner 24,441 3x3 a1 r0 #325 BA1
+  v3/corner 255,415 460x54 a1 r0 #325 BA1
+  v3/corner 487,390 3x3 a1 r0 #325 BA1
+  v3/corner 487,415 3x48 a1 r0 #325 BA1
+  v3/corner 487,441 3x3 a1 r0 #325 BA1
+  without v3/corner 24,390 3x3 a1 r0 #436 BA4
+  without v3/corner 24,415 3x48 a1 r0 #436 BA4
+  without v3/corner 24,441 3x3 a1 r0 #436 BA4
+  without v3/corner 255,415 460x54 a1 r0 #436 BA4
+  without v3/corner 487,390 3x3 a1 r0 #436 BA4
+  without v3/corner 487,415 3x48 a1 r0 #436 BA4
+  without v3/corner 487,441 3x3 a1 r0 #436 BA4
+window confirm 0.11 page 0 a1
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 332x332 a0.3 r0 #a7e AR0
+  circle 255,416 828x828 a1 r0 #436 BA0
+  without v3/corner 24,390 3x3 a1 r0 #436 BA4
+  without v3/corner 24,415 3x48 a1 r0 #436 BA4
+  without v3/corner 24,441 3x3 a1 r0 #436 BA4
+  without v3/corner 255,415 460x54 a1 r0 #436 BA4
+  without v3/corner 487,390 3x3 a1 r0 #436 BA4
+  without v3/corner 487,415 3x48 a1 r0 #436 BA4
+  without v3/corner 487,441 3x3 a1 r0 #436 BA4
+window confirm 0.16 page 0 a1
+  RX3Next/parts[0.500,0.750,0.500] 48,415 17x17 a1 r0 #a7e AR3
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+  RX3Next/ripple 255,416 411x411 a0.3 r0 #a7e AR0
+window confirm 0.25 page 0 a1
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+  RX3Next/ripple 255,416 480x480 a0.2 r0 #a7e AR0
+window confirm 0.80 page 0 a1
+window online 0.05 page 0 a0.8
+  RX3Next/imp_acts[0.000,0.125,0.000] 92,370 122x122 a1 r0 #fff AR4
+  portal_still 42,40 42x42 a1 r-1.7 #fff AR0
+window online 0.15 page 0 a1
+  portal_still 42,40 42x42 a1 r-4.4 #fff AR0
+window online 0.28 page 0 a1
+  portal_still 42,40 42x42 a1 r-6.8 #fff AR0
+window online 0.40 page 0 a1
+  RX3Next/imp_acts[0.000,0.125,0.000] 92,370 122x122 a1 r0 #fff AR4
+  portal_still 42,40 42x42 a1 r-8.2 #fff AR0
+window online 0.52 page 0 a1
+  portal_still 42,40 42x42 a1 r-9 #fff AR0
+window online 0.90 page 0 a1
+window rider 0.06 page 0 a1
+  "0s ago" 222,301 64x37 a0.6 r0 
+  "1" 194,97 17x17 a0.5 r0 
+  "Talia Fernway" 107,301 154x37 a0.6 r0 
+  "Waiting" 292,301 72x37 a0.6 r0 
+  circle 194,97 8x8 a1 r0 #fc4 AR1
+  shape 255,320 466x1 a0.6 r0 #335 BA3
+window rider 0.14 page 0 a1
+  "0s ago" 222,301 64x37 a0.8 r0 
+  "Talia Fernway" 107,301 154x37 a0.8 r0 
+  "Waiting" 292,301 72x37 a0.8 r0 
+  circle 194,97 19x19 a1 r0 #fc4 AR1
+  shape 255,320 466x1 a0.8 r0 #335 BA3
+window rider 0.24 page 0 a1
+  "0s ago" 222,301 64x37 a0.9 r0 
+  "Talia Fernway" 107,301 154x37 a0.9 r0 
+  "Waiting" 292,301 72x37 a0.9 r0 
+  shape 255,320 466x1 a0.9 r0 #335 BA3
+window rider 0.32 page 0 a1
+window rider 0.45 page 0 a1
+window rider 1.20 page 0 a1
+window ended 0.05 page 0 a0.8
+  "0" 255,274 152x36 a1 r0 
+  "0" 98,274 152x36 a1 r0 
+  circle 194,97 9x9 a1 r0 #fc4 AR1
+window ended 0.15 page 0 a1
+  "0" 255,274 152x36 a1 r0 
+  "0" 98,274 152x36 a1 r0 
+window ended 0.25 page 0 a1
+window ended 0.40 page 0 a1
+window ended 0.60 page 0 a1
+window ended 1.00 page 0 a1
+window tray 0.05 page 0 a1
+  "0" 426,234 40x36 a0.6 r0 
+  "1" 426,266 40x36 a0.3 r0 
+  "20" 123,439 46x38 a0.2 r0 
+  "21" 123,473 46x38 a0.7 r0 
+  "5" 347,216 34x48 a0.2 r0 
+  "6" 347,259 34x48 a0.7 r0 
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/ripple 463,246 34x34 a0.4 r0 #a7e AR0
+  RX3Next/spin_food 46,244 36x36 a1 r-0.1 #fff AR2
+  RX3Next/spin_food 86,248 35x35 a1 r-2.6 #fff AR2
+  RX3Next/spin_water 96,380 50x50 a1 r0 #fff AR2
+  v3/corner 448,230 3x3 a1 r0 #335 BA1
+  v3/corner 448,245 3x28 a1 r0 #335 BA1
+  v3/corner 448,261 3x3 a1 r0 #335 BA1
+  v3/corner 463,245 28x34 a1 r0 #335 BA1
+  v3/corner 479,230 3x3 a1 r0 #335 BA1
+  v3/corner 479,245 3x28 a1 r0 #335 BA1
+  v3/corner 479,261 3x3 a1 r0 #335 BA1
+window tray 0.12 page 0 a1
+  "1" 426,249 40x36 a1 r0 
+  "13" 347,227 34x48 a0.5 r0 
+  "14" 347,270 34x48 a0.4 r0 
+  "28" 123,448 46x38 a0.5 r0 
+  "29" 123,482 46x38 a0.4 r0 
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/ripple 463,246 55x55 a0.3 r0 #a7e AR0
+  RX3Next/spin_food 179,287 42x42 a1 r-1.4 #fff AR2
+  RX3Next/spin_food 46,245 36x36 a1 r-0.1 #fff AR2
+  RX3Next/spin_water 96,382 50x50 a1 r0 #fff AR2
+  without "1" 426,246 40x36 a1 r0 
+window tray 0.20 page 0 a1
+  "1" 426,245 40x36 a1 r0 
+  "15" 347,233 34x48 a0.7 r0 
+  "16" 347,277 34x48 a0.2 r0 
+  "30" 123,453 46x38 a0.7 r0 
+  "31" 123,487 46x38 a0.2 r0 
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/ripple 463,246 68x68 a0.2 r0 #a7e AR0
+  RX3Next/spin_food 258,354 48x48 a1 r-0.4 #fff AR2
+window tray 0.30 page 0 a1
+  "15" 347,243 34x48 a1 r0 
+  "30" 123,460 46x38 a1 r0 
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/ripple 463,246 73x73 a0.1 r0 #a7e AR0
+  RX3Next/spin_food 294,387 50x50 a1 r0.1 #fff AR2
+window tray 0.45 page 0 a1
+  "15" 347,246 34x48 a1 r0 
+  "30" 123,463 46x38 a1 r0 
+  RX3Next/spin_food 292,386 50x50 a1 r0.1 #fff AR2
+  without "15" 347,246 34x48 a1 r0 
+  without "30" 123,463 46x38 a1 r0 
+window tray 1.00 page 0 a1
+window switch 0.03 page 0 a1
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  RX3Next/ripple 374,454 68x68 a0.5 r0 #a7e AR0
+  v3/corner 262,436 3x3 a1 r0 #324 BA1
+  v3/corner 262,453 3x32 a1 r0 #324 BA1
+  v3/corner 262,471 3x3 a1 r0 #324 BA1
+  v3/corner 374,453 222x38 a1 r0 #324 BA1
+  v3/corner 438,443 3x3 a1 r0 #447 BO0
+  v3/corner 438,453 3x16 a1 r0 #447 BO0
+  v3/corner 438,462 3x3 a1 r0 #447 BO0
+  v3/corner 443,446 2x2 a1 r0 #98a BO2
+  v3/corner 443,453 2x12 a1 r0 #98a BO2
+  v3/corner 443,460 2x2 a1 r0 #98a BO2
+  v3/corner 450,453 12x16 a1 r0 #98a BO2
+  v3/corner 456,453 34x22 a1 r0 #447 BO0
+  v3/corner 457,446 2x2 a1 r0 #98a BO2
+  v3/corner 457,453 2x12 a1 r0 #98a BO2
+  v3/corner 457,460 2x2 a1 r0 #98a BO2
+  v3/corner 475,443 3x3 a1 r0 #447 BO0
+  v3/corner 475,453 3x16 a1 r0 #447 BO0
+  v3/corner 475,462 3x3 a1 r0 #447 BO0
+  v3/corner 487,436 3x3 a1 r0 #324 BA1
+  v3/corner 487,453 3x32 a1 r0 #324 BA1
+  v3/corner 487,471 3x3 a1 r0 #324 BA1
+window switch 0.07 page 0 a1
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  RX3Next/ripple 374,454 128x128 a0.4 r0 #a7e AR0
+  v3/corner 262,436 3x3 a1 r0 #325 BA1
+  v3/corner 262,453 3x32 a1 r0 #325 BA1
+  v3/corner 262,471 3x3 a1 r0 #325 BA1
+  v3/corner 374,453 222x38 a1 r0 #325 BA1
+  v3/corner 438,443 3x3 a1 r0 #75a BO0
+  v3/corner 438,453 3x16 a1 r0 #75a BO0
+  v3/corner 438,462 3x3 a1 r0 #75a BO0
+  v3/corner 450,446 2x2 a1 r0 #557 BO2
+  v3/corner 450,453 2x12 a1 r0 #557 BO2
+  v3/corner 450,460 2x2 a1 r0 #557 BO2
+  v3/corner 456,453 34x22 a1 r0 #75a BO0
+  v3/corner 457,453 12x16 a1 r0 #557 BO2
+  v3/corner 464,446 2x2 a1 r0 #557 BO2
+  v3/corner 464,453 2x12 a1 r0 #557 BO2
+  v3/corner 464,460 2x2 a1 r0 #557 BO2
+  v3/corner 475,443 3x3 a1 r0 #75a BO0
+  v3/corner 475,453 3x16 a1 r0 #75a BO0
+  v3/corner 475,462 3x3 a1 r0 #75a BO0
+  v3/corner 487,436 3x3 a1 r0 #325 BA1
+  v3/corner 487,453 3x32 a1 r0 #325 BA1
+  v3/corner 487,471 3x3 a1 r0 #325 BA1
+window switch 0.12 page 0 a1
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 183x183 a0.3 r0 #a7e AR0
+  v3/corner 438,443 3x3 a1 r0 #96d BO0
+  v3/corner 438,453 3x16 a1 r0 #96d BO0
+  v3/corner 438,462 3x3 a1 r0 #96d BO0
+  v3/corner 456,446 2x2 a1 r0 #324 BO2
+  v3/corner 456,453 2x12 a1 r0 #324 BO2
+  v3/corner 456,453 34x22 a1 r0 #96d BO0
+  v3/corner 456,460 2x2 a1 r0 #324 BO2
+  v3/corner 463,453 12x16 a1 r0 #324 BO2
+  v3/corner 470,446 2x2 a1 r0 #324 BO2
+  v3/corner 470,453 2x12 a1 r0 #324 BO2
+  v3/corner 470,460 2x2 a1 r0 #324 BO2
+  v3/corner 475,443 3x3 a1 r0 #96d BO0
+  v3/corner 475,453 3x16 a1 r0 #96d BO0
+  v3/corner 475,462 3x3 a1 r0 #96d BO0
+window switch 0.18 page 0 a1
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+  RX3Next/ripple 374,454 225x225 a0.3 r0 #a7e AR0
+window switch 0.30 page 0 a1
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+  RX3Next/ripple 374,454 254x254 a0.1 r0 #a7e AR0
+window switch 0.70 page 0 a1
+window press 0.02 page 0 a1
+  "Find drivers" 405,145 160x32 a1 r0 
+  v3/corner 324,130 3x3 a1 r0 #ec5 BA1
+  v3/corner 324,145 3x26 a1 r0 #ec5 BA1
+  v3/corner 324,159 3x3 a1 r0 #eb4 BA1
+  v3/corner 405,145 160x32 a1 r0 #ec5 BA1
+  v3/corner 487,130 3x3 a1 r0 #ec5 BA1
+  v3/corner 487,145 3x26 a1 r0 #ec5 BA1
+  v3/corner 487,159 3x3 a1 r0 #eb4 BA1
+window press 0.05 page 0 a1
+  "Find drivers" 405,145 160x32 a1 r0 
+  v3/corner 324,131 3x3 a1 r0 #ec6 BA1
+  v3/corner 324,145 3x26 a1 r0 #ec6 BA1
+  v3/corner 324,160 3x3 a1 r0 #eb5 BA1
+  v3/corner 405,145 160x32 a1 r0 #ec6 BA1
+  v3/corner 487,131 3x3 a1 r0 #ec6 BA1
+  v3/corner 487,145 3x26 a1 r0 #ec6 BA1
+  v3/corner 487,160 3x3 a1 r0 #eb5 BA1
+window press 0.15 page 0 a1
+  "Find drivers" 405,146 160x32 a1 r0 
+  v3/corner 324,131 3x3 a1 r0 #ec6 BA1
+  v3/corner 324,146 3x26 a1 r0 #eb6 BA1
+  v3/corner 324,160 3x3 a1 r0 #eb5 BA1
+  v3/corner 405,146 160x32 a1 r0 #ec6 BA1
+  v3/corner 487,131 3x3 a1 r0 #ec6 BA1
+  v3/corner 487,146 3x26 a1 r0 #eb6 BA1
+  v3/corner 487,160 3x3 a1 r0 #eb5 BA1
+window press 0.24 page 0 a1
+  "Find drivers" 405,145 160x32 a1 r0 
+  v3/corner 324,131 3x3 a1 r0 #ec6 BA1
+  v3/corner 324,145 3x26 a1 r0 #ec6 BA1
+  v3/corner 324,160 3x3 a1 r0 #ec5 BA1
+  v3/corner 405,145 160x32 a1 r0 #ec6 BA1
+  v3/corner 487,131 3x3 a1 r0 #ec6 BA1
+  v3/corner 487,145 3x26 a1 r0 #ec6 BA1
+  v3/corner 487,160 3x3 a1 r0 #ec5 BA1
+window press 0.30 page 0 a1
+  v3/corner 324,129 3x3 a1 r0 #fc6 BA1
+  v3/corner 324,158 3x3 a1 r0 #fc5 BA1
+  v3/corner 487,129 3x3 a1 r0 #fc6 BA1
+  v3/corner 487,158 3x3 a1 r0 #fc5 BA1
+window press 0.70 page 0 a1

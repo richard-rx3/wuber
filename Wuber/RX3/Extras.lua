@@ -24,7 +24,8 @@ local function add(kind,d)
     if n<0 then U.Message("None left to send back.") return end
     if n>MOST then U.Message("Six stacks is the most you can carry.") return end
     E[kind]=n
-    M.Kick("bob "..kind,nil,d*16,"release",0)
+    M.Kick("bob "..kind,d*.3,d*16,"set",0)
+    M.Kick("tray",d*.2,d*22,"set",0)
     U.Draw()
 end
 local function bag() go("bag") end
@@ -70,9 +71,12 @@ local function listing()
 end
 -- A little hop for the stack you just added.
 local function sample(kind,x,y,size)
-    local t=A.Item(kind,x,y,size)
+    local t=A.Loose(kind,x,y,size)
     local move=K.Mover(t,0,0)
-    M.Bind("bob "..kind,0,"release",function(v) move(x-size/2,y-size/2-math.abs(v)*6) end,.02)
+    M.Bind("bob "..kind,0,"release",function(v)
+        move(x-size/2,y-size/2-math.abs(v)*3)
+        t:SetRotation(-v*.25)
+    end,.02)
 end
 local function order()
     local E=V.eats
@@ -126,9 +130,15 @@ local function order()
         text(n>0 and plural(n,"stack") or "Tap + to conjure something",150,276,200,20,12,"muted",RIGHT)
         card(26,298,324,156,{r=18,flat=true,col=K.Mix("bg","card",.6)})
         K.Group(9,80,358,378,{clip=true},function() A.Tray(44,330,288,110,E,{water={52,170},food={52,236}}) end)
-        if n==0 then A.Imp("imp",188,420,.62,"shrug",{hit=false}) end
-        btn("order",26,466,324,48,n>0 and "Order, "..n*PRICE.." silver" or "Add a stack first","gold",{size=15,off=n==0,act=buy,
-            hint="Practice only. Nothing is sent or spent."})
+        if n==0 then A.Imp("impT",188,420,.62,"shrug",{hit=false}) end
+        btn("order",26,466,324,48,"","gold",{off=n==0,act=buy,hint="Practice only. Nothing is sent or spent.",draw=function(c)
+            if n==0 then text("Add a stack first",30,466,316,45,15,c,BOLDC) return end
+            local wide=K.Width("Order",15,BOLD)
+            local bx=188-(wide+54)/2
+            text("Order",bx,466,wide+4,45,15,c,BOLD)
+            A.Coin(bx+wide+18,488.5,8)
+            K.Num("sumB",n*PRICE,bx+wide+30,466,40,45,15,c,{al="l"})
+        end})
         btn("bagopen",26,521,159,34,"Bag checklist","card",{size=13,act=bag,hint="Your own bags. Separate from this order."})
         btn("clear",191,521,159,34,"Clear tray","card",{size=13,off=n==0,act=clear,hint="Empty the tray."})
     end
@@ -159,14 +169,14 @@ local function done()
     local pose=E.food>0 and "bread" or "water"
     U.Title("Practice done",edit)
     if U.Square() then
-        if A.ImpOn() then A.Imp("imp",82,296,1.25,pose) else pic("gnome",32,180,110,110) end
+        if A.ImpOn() then A.Imp("impD",82,296,1.25,pose) else pic("gnome",32,180,110,110) end
         text("That’s the whole order",168,168,320,30,22,"text",HEAD)
         text("Nothing was sent or spent.",168,198,320,20,13,"muted")
         receipt(168,230,320)
         btn("editOrder",22,494,108,34,"Edit order","card",{size=13,act=edit})
         btn("finish",318,494,170,34,"Done","gold",{act=finish,hint="Clears this practice order."})
     else
-        if A.ImpOn() then A.Imp("imp",188,196,1.06,pose) else pic("gnome",138,92,100,100) end
+        if A.ImpOn() then A.Imp("impD",188,196,1.06,pose) else pic("gnome",138,92,100,100) end
         text("That’s the whole order",26,206,324,32,24,"text",HEADC)
         text("Nothing was sent or spent.",26,236,324,20,13,"muted",CENTRE)
         receipt(26,268,324)
@@ -234,7 +244,7 @@ function pages.Trips()
     local last=math.max(1,math.ceil(#rows/6))
     V.log=math.max(1,math.min(last,V.log or 1))
     if #rows==0 then
-        A.Imp("imp",x+w/2,y+176,1.05,"shrug")
+        A.Imp("impR",x+w/2,y+176,1.05,"wide")
         text("Nothing in the log",x,y+190,w,32,23,"text",HEADC)
         text("Add a note after a real trip. Practice rides and practice orders never write here.",x+w/2-140,y+222,280,42,13,"muted",WRAPC)
     end

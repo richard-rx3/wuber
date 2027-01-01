@@ -152,6 +152,8 @@ local function flight(s,x,y,w,h)
     map:SetPoint("TOPLEFT",U.page.f,"TOPLEFT",x,-y)
     map:Show()
     local function paint(t) W.PickupScene.Booking(scene,s.place.name,s.driver.name,t,h,calm) end
+    -- Before Ember accepts, the drake waits at the start of the route. A still picture.
+    if s.state=="requested" then map:SetScript("OnUpdate",nil) return paint(0) end
     if calm then map:SetScript("OnUpdate",nil) return paint(s.state=="accepted" and 10 or 24) end
     local last
     local function update()
@@ -194,7 +196,7 @@ local function ride(s)
     local h=square and 224 or 188
     local mw=square and 386 or 324
     local mx=x+(w-mw)/2
-    if s.state=="accepted" or s.state=="ready" then flight(s,mx,top,mw,h)
+    if s.state=="accepted" or s.state=="ready" or s.state=="requested" and s.driver.name=="Ember" then flight(s,mx,top,mw,h)
     else
         card(mx,top,mw,h,{flat=true,col=K.Mix("bg","card",.6),r=16})
         if s.state=="requested" then

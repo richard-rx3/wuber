@@ -109,6 +109,8 @@ local function subscribe(event)
     if event then events:RegisterEvent(event) end
 end
 local choice,me,draft,dirty,notice,untilTime
+-- A rider just asked: show it on the next frame, not the next beat.
+local soon
 local page,seen,clocks=1,{},{}
 -- Shift only: when a place on the list came free, who is in the line, and the last row taken off.
 local gaps,lined,leftRow={},{},nil
@@ -268,7 +270,7 @@ events:SetScript("OnEvent",function(_,event,...)
         if W.Plain(body)==S.Line(ask.place) and S.Name(target)==ask.name then
             ask.seen=true
             L.Watch(nil)
-            W.Art.Hop("imp",130)
+            W.Art.Hop("impA",130)
             if U.Visible() and W.view.asked then draw() end
         end
         return
@@ -299,7 +301,8 @@ events:SetScript("OnEvent",function(_,event,...)
         if now>=(dismissed[sender:lower()] or 0) and S.Incoming(now,false,...) then
             dirty=true
             W.Board.Note("asked",sender)
-            W.Art.Hop("imp",190)
+            W.Art.Hop("impI",190)
+            soon=true
             notify("New request. Accept prepares a private reply. You control all invitations.")
         end
     elseif private and not inInbox() and event==whisper and S.PrivateOffer(now,...) then
@@ -580,8 +583,8 @@ local elapsed=0
 events:SetScript("OnUpdate",function(_,dt)
     if not S.Route() and not cleanLimits and #recent==0 and not watch then return end
     elapsed=elapsed+dt
-    if elapsed<.2 then return end
-    elapsed=0
+    if elapsed<.2 and not soon then return end
+    elapsed,soon=0,nil
     local now=GetTime()
     if #recent>0 then expireAds(now) end
     if watch and now>=watch.untilTime then

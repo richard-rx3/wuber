@@ -65,7 +65,7 @@ local function sample(x,y,w,h,p,label,note)
     K.Fill(x+7,ry,w-14,rh,K.Radius(10),p.card,nil,{layer="BACKGROUND",z=3})
     text("~3 min",x+15,ry,54,rh,14,p.accent,BOLD)
     local wide=w>280
-    text("Mira Dusk",x+(wide and 74 or 64),ry,wide and 76 or w-162,rh,13,p.text,{min=11})
+    text("Mira Dusk",x+(wide and 74 or 68),ry,wide and 76 or w-168,rh,13,p.text,{min=11})
     if wide then
         for i=1,3 do W.Art.Person(x+w-134+(i-.5)*8,ry+rh/2,.95,i<3 and p.muted or p.you) end
     end
@@ -183,7 +183,7 @@ local function themes(st,x,y,w,h)
             local d=S.Preset(i)
             swatch("theme"..i,cx,cy,cw,ch,d,(S.presets[i][1]:gsub("-"," ")),{on=same(current(),d),mark=same(W.db.theme,d),
                 act=function() preview(d) U.Draw() end,hint=S.presets[i][1]..(same(W.db.theme,d) and ", applied now" or "")})
-        else btn("make",cx,cy,cw,ch,"Your own","card",{size=12,r=11,act=toTab("colours"),hint="Your own accent and base colours."}) end
+        else btn("make",cx,cy,cw,ch,"Make your own","card",{size=12,r=11,act=toTab("colours"),hint="Your own accent and base colours."}) end
     end
     if square then
         local ty=y+3*(ch+gap)+8

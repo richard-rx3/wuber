@@ -82,8 +82,9 @@ end
 local function into(c,fn,...)
     local keep=cur
     cur=c
-    fn(...)
+    local made=fn(...)
     cur=keep
+    return made
 end
 
 ---------------------------------------------------------------------------
@@ -154,6 +155,7 @@ function K.Hue(t)
     t:SetVertexColor(C.accent[1],C.accent[2],C.accent[3],1)
     t.gray=true
 end
+function K.Here() return cur end
 -- Moves a region or group that was drawn into the current container.
 function K.Mover(o,x,y)
     local c=cur
@@ -293,9 +295,10 @@ local function paint(b)
     local C,kind,hv,pr=W.palette,b.kind,b.hv or 0,b.pr or 0
     if kind=="none" then return end
     if kind=="bare" then
-        if hv<.01 then b.fill:Hide() return end
+        -- What is already chosen has its own mark, so the pointer adds nothing to it.
+        if hv<.01 or b.on then b.fill:Hide() return end
         b.fill:Show()
-        P.Ramp(b.fill,C.hover,C.hover,hv*.8)
+        P.Ramp(b.fill,C.hover,C.hover,hv*(b.calm and .6 or .8))
         return
     end
     local c=b.col
@@ -348,32 +351,59 @@ local function leave(self)
     end
     if U.hover==self then U.hover=nil say() end
 end
--- Light spreads once from where you clicked.
+-- A ring of light spreads once from where you clicked. The cuts are seven strips
+-- that follow the button's round corners, so no light shows outside its shape.
+local STRIPS={{.05,.2,.69},{.2,.45,.4},{.45,.75,.17}}
 local function ripple(b)
-    if not b.tapX or b.kind=="none" then return end
+    if not b.tapX or b.kind=="none" or b.calm then return end
+    local w,h,x,y=b:GetWidth(),b:GetHeight(),b.tapX,b.tapY
+    local face=h-(b.drop or 0)
     if not b.rip then
         b.rip=CreateFrame("Frame",nil,b.face)
         b.rip:SetAllPoints(b.face)
-        b.rip:SetClipsChildren(true)
-        local inner=CreateFrame("Frame",nil,b.rip)
-        inner:SetAllPoints(b.rip)
-        b.glow=inner:CreateTexture(nil,"ARTWORK")
-        P.Icon(b.glow,"glow")
+        b.glows={}
+        for i=1,7 do
+            local cut=CreateFrame("Frame",nil,b.rip)
+            cut:SetClipsChildren(true)
+            local inner=CreateFrame("Frame",nil,cut)
+            inner:SetAllPoints(cut)
+            local glow=inner:CreateTexture(nil,"ARTWORK")
+            glow:SetTexture("Interface\\AddOns\\Wuber\\Media\\RX3Next\\ripple")
+            b.glows[i]={cut,glow}
+        end
     end
-    local w,h,x,y=b:GetWidth(),b:GetHeight(),b.tapX,b.tapY
+    local r=min(b.round or 0,w/2,face/2)
+    for i=1,7 do
+        local a,z,inset
+        if i==4 then a,z,inset=.75*r,face-.75*r,.03*r
+        else
+            local q=STRIPS[i<4 and i or 8-i]
+            if i<4 then a,z=q[1]*r,q[2]*r else a,z=face-q[2]*r,face-q[1]*r end
+            inset=q[3]*r
+        end
+        local cut=b.glows[i][1]
+        cut:ClearAllPoints()
+        cut:SetPoint("TOPLEFT",b.rip,"TOPLEFT",inset,-a)
+        cut:SetSize(max(1,w-2*inset),max(.01,z-a))
+    end
     local reach=math.sqrt(max(x,w-x)^2+max(y,h-y)^2)+6
     local strong=b.strong
     local c=strong and WHITE or W.palette.accent
-    b.glow:SetVertexColor(c[1],c[2],c[3],1)
-    b.glow:SetBlendMode(W.palette.light and "BLEND" or "ADD")
+    for i=1,7 do
+        b.glows[i][2]:SetVertexColor(c[1],c[2],c[3],1)
+        b.glows[i][2]:SetBlendMode(W.palette.light and "BLEND" or "ADD")
+    end
     M.Free("tap "..b.id,.36,function(k)
         b.rip:SetShown(k<1)
         if k>=1 then return end
-        local r=6+reach*M.Out(k)
-        b.glow:ClearAllPoints()
-        b.glow:SetPoint("CENTER",b.rip,"TOPLEFT",x,-y)
-        b.glow:SetSize(r*2,r*2)
-        b.glow:SetAlpha((strong and .7 or .55)*(1-k))
+        local size=6+reach*M.Out(k)
+        for i=1,7 do
+            local glow=b.glows[i][2]
+            glow:ClearAllPoints()
+            glow:SetPoint("CENTER",b.rip,"TOPLEFT",x,-y)
+            glow:SetSize(size*2,size*2)
+            glow:SetAlpha((strong and .7 or b.kind=="bare" and .4 or .5)*(1-k))
+        end
     end)
 end
 local function press(self)
@@ -443,7 +473,8 @@ local function label(b,t,x,y,w,h,s,size,c,o)
 end
 local CENTRE={b=true,al="c"}
 -- kind: card, hover, pick, accent, gold, bare (paints on hover only), none (click area only).
--- o: act, hint, tail, off, offAct, size, r, tc, sub, icon, draw(colour), keep, tab, on
+-- o: act, hint, tail, off, offAct, size, r, tc, sub, icon, draw(colour), keep, tab, on,
+-- calm (no light from a tap, softer hover: the phone's tabs have pictures that move)
 function K.Btn(id,x,y,w,h,words,kind,o)
     o=o or PLAIN
     local C=W.palette
@@ -463,7 +494,7 @@ function K.Btn(id,x,y,w,h,words,kind,o)
     local off=o.off or false
     b.kind,b.off,b.keep,b.tab,b.on=kind,off,o.keep,o.tab,o.on
     b.action=off and (o.offAct or none) or o.act
-    b.hint,b.hintTail=o.hint or (words~="" and L(words) or nil),o.tail
+    b.hint,b.hintTail,b.calm=o.hint,o.tail,o.calm
     b.strong=(kind=="gold" or kind=="accent") and not off
     b.drop=(kind=="bare" or kind=="none" or off or h<30) and 0 or U.Square() and 2 or 3
     b.col=off and mix(C.bg,C.card,.7) or colour(kind=="bare" and "hover" or kind=="none" and "card" or kind)
@@ -473,7 +504,7 @@ function K.Btn(id,x,y,w,h,words,kind,o)
     b.face:ClearAllPoints()
     b.face:SetPoint("TOPLEFT",b.view,"TOPLEFT",0,0)
     local r=K.Radius(o.r or min(h/2,U.Square() and 3 or 17))
-    b.fill.radius,b.lip.radius=r,r
+    b.fill.radius,b.lip.radius,b.round=r,r,r
     if kind=="none" or kind=="bare" then b.lip:Hide()
     elseif b.drop>0 then
         b.lip:Show()
@@ -556,14 +587,18 @@ function K.Num(key,v,x,y,w,h,size,c,o)
         end,.004)
     end)
 end
+-- A check draws itself: down the short stroke, then up the long one.
 function K.Check(key,on,x,y,s,c)
-    local t=K.Pic("check",x,y,s,s,c or "accent",{z=3})
+    local t=K.Pic("tick",x,y,s,s,c or "accent",{z=3})
     local move=K.Mover(t,x,y)
     M.Bind("c:"..key,on and 1 or 0,"pop",function(k)
         if k<.02 then t:SetAlpha(0) return end
-        local z=s*(.6+.4*k)*1.25
+        local z=s*(.6+.4*k)
+        local q=clip01(k*1.1)
+        local part=q<.35 and .27+.22*q/.35 or .49+.51*(q-.35)/.65
+        P.Icon(t,"tick",part)
         t:SetAlpha(clip01(k))
-        move(x+s/2-z/2,y+s/2-z/2,z,z)
+        move(x+s/2-z/2,y+s/2-z/2,z*part,z)
     end,.01)
 end
 -- o: name, lo, hi, size, step(d), less, more, post
@@ -630,9 +665,11 @@ end
 ---------------------------------------------------------------------------
 -- Edit boxes
 ---------------------------------------------------------------------------
+-- The box is painted on the page, under its buttons. Only the words are the EditBox.
 local function edge(a)
+    if not a.edge then return end
     local c=W.palette[a:HasFocus() and "accent" or "line"]
-    a.edge:SetColorTexture(c[1],c[2],c[3],1)
+    P.Ramp(a.edge,c,c)
 end
 local function hintText(a) a.empty:SetShown((a:GetText() or "")=="" and a.empty.words~=nil) end
 local function newEdit(id)
@@ -640,8 +677,6 @@ local function newEdit(id)
     a:SetFrameLevel(f:GetFrameLevel()+9)
     a:SetAutoFocus(false)
     a:ClearFocus()
-    a.edge=P.Round(a,"BACKGROUND",0,12)
-    a.fill=P.Round(a,"BACKGROUND",1,11)
     a.empty=newText(a)
     a.empty:SetJustifyH("LEFT")
     a.empty:SetWordWrap(false)
@@ -669,19 +704,15 @@ function K.Field(id,x,y,w,h,value,o)
     local a=U.fields[id] or newEdit(id)
     local fresh=not a.used and not a.was
     a.used=true
+    a.x,a.y=x,y
     a:ClearAllPoints()
     a:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y)
     a:SetSize(w,h)
     W.Theme.Font(a,false,o.size or 15)
     a:SetTextInsets(o.icon and 34 or 10,(o.pad or 0)+8,0,0)
     local r=K.Radius(12)
-    a.edge.radius,a.fill.radius=r,max(1,r-1)
-    a.edge.w,a.fill.w=nil,nil
-    a.edge:Show() a.fill:Show()
-    a.edge:Move(0,0,w,h)
-    a.fill:Move(1.5,1.5,w-3,h-3)
-    local c=mix(C.bg,C.hover,C.light and .25 or .55)
-    a.fill:SetColorTexture(c[1],c[2],c[3],1)
+    a.edge=K.Fill(x,y,w,h,r,C.line,nil,{layer="BACKGROUND",z=3})
+    K.Fill(x+1.5,y+1.5,w-3,h-3,max(1,r-1),mix(C.bg,C.hover,C.light and .25 or .55),nil,{layer="BACKGROUND",z=4})
     edge(a)
     a:SetTextColor(unpack(C.text))
     a:SetMaxLetters(o.max or 70)
@@ -761,15 +792,24 @@ end
 ---------------------------------------------------------------------------
 -- Title bar, tabs, hint line
 ---------------------------------------------------------------------------
--- A title-bar icon bounces once when tapped.
+-- A title-bar icon bounces once when tapped. The gear turns a quarter, the
+-- question mark shakes its head.
+local function turned(name,k)
+    if k>=1 then return 0 end
+    if name=="turn_gear" then return -(1-math.exp(-6*k)*math.cos(6.2832*k)*(1-k^4))*math.pi/2 end
+    if name=="turn_question" then return -math.sin(k*12.566)*.35*(1-k) end
+    return 0
+end
 local function iconButton(id,x,name,fn,hint,o)
-    return K.Btn(id,x,46,32,32,"","card",{r=16,act=fn,hint=hint,keep=o and o.keep,draw=function(c,b)
+    return into(U.bar,K.Btn,id,x,46,32,32,"","card",{r=16,act=fn,hint=hint,keep=o and o.keep,draw=function(c,b)
         local big=name=="to_window" and 22 or 20
         local t=K.Pic(name,x+16-big/2,46+14.5-big/2,big,big,c)
         local move=K.Mover(t,0,0)
+        t.turned=true
         M.Since(b.tapped,.45,function(k)
-            local z=big*(1+.2*math.sin(k*math.pi))
-            move(x+16-z/2-(name=="back" and 3*math.sin(k*math.pi) or 0),60.5-z/2,z,z)
+            local z=big*(1+(name=="to_window" and .2 or .16)*math.sin(k*math.pi))
+            move(x+16-z/2,60.5-z/2,z,z)
+            t:SetRotation(turned(name,k))
         end)
     end})
 end
@@ -830,15 +870,13 @@ end
 local function badge(x,y,s)
     local n=W.Live and W.Board.OnDuty() and W.Live.Waiting() or 0
     K.Group(x-s/2,y-s/2,s,s,{up=4},function()
-        local disc=K.Fill(x-s/2,y-s/2,s,s,K.Radius(s/2),"you")
+        local disc=K.Pic(nil,x-s/2,y-s/2,s,s,"you",{file="circle",z=1})
+        local move=K.Mover(disc,0,0)
         local t=K.Text(n>0 and n or "",x-s/2,y-s/2,s,s,12,{.11,.1,.17},{b=true,al="c"})
         M.Bind("badge",n>0 and 1 or 0,"pop",function(k)
             k=max(0,k)
-            if k<.05 then disc:Hide() else
-                disc:Show()
-                disc:Move(s/2-s/2*k,s/2-s/2*k,s*k,s*k)
-                P.Ramp(disc,W.palette.you,W.palette.you)
-            end
+            disc:SetAlpha(k<.05 and 0 or 1)
+            if k>=.05 then move(x-s/2*k,y-s/2*k,s*k,s*k) end
             t:SetAlpha(clip01(k))
         end,.01)
     end)
@@ -849,13 +887,18 @@ local function tabPicture(tab,x,y,active)
     local t=b and b.tapped
     if tab=="Eats" then
         local pic=K.Pic("eats",x+5,y+5,80,40)
+        local move=K.Mover(pic,0,0)
         M.Since(t,.9,function(k) pic:SetRotation(k<1 and -math.sin(k*12.566)*.14*(1-k) or 0) end)
         pic.turned=true
+        M.Bind("p:"..tab,0,"release",function(v) local z=1-.05*v move(x+45-40*z,y+25-20*z+2*v,80*z,40*z) end,.01)
         return
     end
     local still=K.Pic("tab_"..tab:lower(),x+33.5,y+5,22,22,active and "accent" or "muted")
-    if W.palette.name~="Classic" then return end
     local film=K.Pic(nil,x+22,y-6.5,45,45,nil,{file="rx3_tabs_anim",z=1,alpha=0})
+    K.Hue(film)
+    -- A finger on the tab pushes its picture down two units.
+    local moveStill,moveFilm=K.Mover(still,0,0),K.Mover(film,0,0)
+    M.Bind("p:"..tab,0,"release",function(v) moveStill(x+33.5,y+5+2*v) moveFilm(x+22,y-6.5+2*v) end,.01)
     M.Since(t,28/30,function(k)
         if k>=1 then film:SetAlpha(0) still:SetAlpha(1) return end
         local n=ANIM[tab]+floor(k*28)
@@ -869,10 +912,12 @@ local function phoneTabs()
     K.Slab("tab",10+(ORDER[here]-1)*89,89,582,50,13,10,366,C.pick,mix(C.pick,C.accent,C.light and 0 or .16))
     for tab,i in pairs(ORDER) do
         local x,active=10+(i-1)*89,tab==here
-        tabPicture(tab,x,581,active)
-        if tab~="Eats" then K.Text(tab,x+4,610,81,20,13,active and "accent" or "muted",{b=active,al="c"}) end
-        K.Btn(tab,x,581,89,51,"","bare",{act=function() goTab(tab) end,tab=true,r=13,
-            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or tab=="Eats" and "Wuber Eats" or L(tab)})
+        K.Btn(tab,x,581,89,51,"","bare",{act=function() goTab(tab) end,tab=true,r=13,on=active,calm=true,
+            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or tab=="Eats" and "Wuber Eats" or nil,
+            draw=function()
+                tabPicture(tab,x,581,active)
+                if tab~="Eats" then K.Text(tab,x+4,610,81,20,13,active and "accent" or "muted",{b=active,al="c"}) end
+            end})
     end
     badge(10+2*89+62,590,18)
 end
@@ -884,7 +929,7 @@ local function windowTabs()
         if tab=="Studio" then active=U.sheet=="Studio" else active=not U.sheet and here==tab end
         K.Btn(tab,x,86,90,32,tab,active and "accent" or "card",{size=13,tab=tab~="Studio",on=active,
             act=tab=="Studio" and function() U.Sheet("Studio",true) end or function() goTab(tab) end,
-            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or tab=="Eats" and "Wuber Eats" or L(tab),
+            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or tab=="Eats" and "Wuber Eats" or nil,
             draw=tab=="Eats" and function() K.Pic("eats",x+15,86,60,30) end or nil})
     end
     badge(22+94+78,97,17)
@@ -913,8 +958,8 @@ local function bars()
     if U.view=="First" then return end
     K.Rect(8,578,360,1,"line",{layer="BACKGROUND",z=3,alpha=.8})
     iconButton("layout",202,"to_window",switch,"Switch to the Window layout",{keep=true})
-    iconButton("help",242,"question",function() U.Sheet("Help",true) end,"Help and commands")
-    iconButton("Studio",282,"gear",function() U.Sheet("Studio",true) end,"Theme Studio")
+    iconButton("help",242,"turn_question",function() U.Sheet("Help",true) end,"Help and commands")
+    iconButton("Studio",282,"turn_gear",function() U.Sheet("Studio",true) end,"Theme Studio")
     iconButton("close",322,"close",U.Close,"Close Wuber")
     phoneTabs()
 end
@@ -941,8 +986,8 @@ local function clear()
     if W.Request then W.Request.Clear() end
     M.Stop()
     cur=U.page
-    begin(U.page)
-    finish(U.page)
+    begin(U.page) begin(U.bar)
+    finish(U.page) finish(U.bar)
     U.controls,U.ticks={},{}
     for _,b in pairs(U.buttons) do
         b.used,b.action,b.hint,b.hintTail,b.tapped=nil,nil,nil,nil,nil
@@ -951,7 +996,7 @@ local function clear()
         b:Hide() b.view:Hide()
     end
     for _,a in pairs(U.fields) do
-        a.changed,a.submit,a.hint,a.used,a.was,a.given=nil,nil,nil,nil,nil,nil
+        a.changed,a.submit,a.hint,a.used,a.was,a.given,a.edge=nil,nil,nil,nil,nil,nil,nil
         a:ClearFocus()
         a:SetText("")
         a:Hide()
@@ -1029,7 +1074,11 @@ local function make()
     local page=CreateFrame("Frame",nil,cut)
     page:SetFrameLevel(f:GetFrameLevel()+3)
     U.page=container(page)
-    U.status=page:CreateFontString(nil,"OVERLAY")
+    -- Title-bar icons, tabs and the hint line. They stay put while the page slides.
+    local bar=CreateFrame("Frame",nil,cut)
+    bar:SetFrameLevel(f:GetFrameLevel()+3)
+    U.bar=container(bar)
+    U.status=bar:CreateFontString(nil,"OVERLAY")
     W.Theme.Font(U.status,false,12)
     local clock=CreateFrame("Frame",nil,f)
     clock:Hide()
@@ -1058,7 +1107,7 @@ local function hintLine()
     t:ClearAllPoints()
     t:SetJustifyV("MIDDLE")
     local function at(x,y,w,h,al,wrap,size)
-        t:SetPoint("TOPLEFT",U.page.f,"TOPLEFT",x,-y)
+        t:SetPoint("TOPLEFT",U.bar.f,"TOPLEFT",x,-y)
         t:SetSize(w,h)
         t:SetJustifyH(al)
         t:SetWordWrap(wrap)
@@ -1082,9 +1131,9 @@ function U.Draw(msg,tail)
     local last=U.view
     M.Begin()
     cur=U.page
-    begin(U.page)
+    begin(U.page) begin(U.bar)
     for _,b in pairs(U.buttons) do b.used=nil end
-    for _,a in pairs(U.fields) do a.was,a.used=a.used,nil end
+    for _,a in pairs(U.fields) do a.was,a.used,a.edge=a.used,nil,nil end
     U.controls,U.ticks,U.wheel,U.back,U.foot={},{},nil,nil,""
     U.timer,U.started,U.seconds=nil,nil,nil
     U.sceneUsed,U.foldOn,U.again=nil,nil,nil
@@ -1107,12 +1156,18 @@ function U.Draw(msg,tail)
     U.cut:SetSize(width-(square and 0 or 16),size[2])
     U.page.x,U.page.y=0,0
     U.page.f:SetSize(width,size[2])
+    U.bar.x,U.bar.y=0,0
+    U.bar.f:SetSize(width,size[2])
+    U.bar.f:ClearAllPoints()
+    U.bar.f:SetPoint("TOPLEFT",U.cut,"TOPLEFT",square and 0 or -8,0)
     hintLine()
     W.Pages[tab]()
-    bars()
-    if not msg and (U.legacy or U.view~=last) then U.note=nil end
+    into(U.bar,bars)
+    local at=tab..(U.tab or "")..U.view
+    if not msg and (U.legacy or U.at~=at) then U.note=nil end
+    U.at=at
     drawing=false
-    finish(U.page)
+    finish(U.page) finish(U.bar)
     for _,b in pairs(U.buttons) do
         if not b.used and b:IsShown() then
             b.action,b.hint,b.hintTail,b.tapped=nil,nil,nil,nil
@@ -1140,6 +1195,9 @@ function U.Draw(msg,tail)
     M.Bind("page x",0,"page",function(v)
         U.page.f:ClearAllPoints()
         U.page.f:SetPoint("TOPLEFT",U.cut,"TOPLEFT",v-slideX,0)
+        for _,a in pairs(U.fields) do
+            if a.used then a:ClearAllPoints() a:SetPoint("TOPLEFT",f,"TOPLEFT",a.x+v,-a.y) end
+        end
     end,.05)
     M.Bind("page a",1,"page",function(v)
         v=clip01(v)
@@ -1147,8 +1205,8 @@ function U.Draw(msg,tail)
         for _,a in pairs(U.fields) do if a.used then a:SetAlpha(v) end end
     end,.01)
     if last and last~=U.view then
-        if not square then M.Kick("page x",(U.dir or 1)*20,0,"page",0) end
-        M.Kick("page a",.72,0,"page",1)
+        if not square then M.Kick("page x",(U.dir or 1)*20,0,"set",0) end
+        M.Kick("page a",square and .7 or .72,0,"set",1)
     end
     U.dir=nil
     if msg then U.Message(msg,tail) else say() end

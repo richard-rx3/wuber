@@ -57,8 +57,9 @@ function A.Seal(cx,cy,r,o)
 end
 -- Sixty short bars around a ring. set(k,colour) lights the first k of the turn.
 -- thick is the dial, otherwise the thin time line. track: colour of the unlit ones.
+-- Third result: place(cy,r), for a ring that travels with its seal.
 function A.Arc(cx,cy,r,thick,track,z)
-    local bars={}
+    local bars,home={},K.Here()
     local w=thick and 13.4*r/61 or 10.9*r/69
     for i=1,60 do
         local a=(i-.5)*pi/30
@@ -76,7 +77,15 @@ function A.Arc(cx,cy,r,thick,track,z)
             local q=i<=n and on or off
             if q then bars[i]:SetVertexColor(q[1],q[2],q[3],1) bars[i]:Show() else bars[i]:Hide() end
         end
-    end,bars
+    end,bars,function(ny,nr)
+        local size=w*nr/r
+        for i=1,60 do
+            local x,y=A.On(cx,ny,nr,(i-.5)*pi/30)
+            bars[i]:ClearAllPoints()
+            bars[i]:SetPoint("CENTER",home.f,"TOPLEFT",x-home.x,home.y-y)
+            bars[i]:SetSize(size,size)
+        end
+    end
 end
 -- The clock hand. The imp points, so his hand is only light. Without him it's a bar.
 function A.Hand(key,cx,cy,r,angle,plain,c,alpha)
@@ -85,6 +94,11 @@ function A.Hand(key,cx,cy,r,angle,plain,c,alpha)
     if key then M.Bind(key,angle,"slide",function(a) t:SetRotation(-a) end,.004) end
     t.turned=true
     return t
+end
+-- The still hand on Your request: thicker, with a hub.
+function A.SmallHand(cx,cy,angle)
+    local t=K.Pic(nil,cx-32,cy-32,64,64,"warn",{z=-2,file=DIR.."hand_small",turn=-angle})
+    t.turned=true
 end
 -- Two markers closer than about 30 degrees would overlap, so step 3 degrees
 -- either way until one fits. The number on it stays the real wait.
@@ -116,7 +130,8 @@ function A.Beads(x,y,queue,z,c,right)
 end
 function A.LineColour() local C=W.palette return K.Mix(C.accent,C.bg,C.light and .35 or .42) end
 -- The same queue to scale: one block per rider ahead, then your own summon in gold.
-function A.Line(key,x,y,w,h,queue,minutes,most)
+-- key: a new line grows once. slide: a changed line runs on from where it was.
+function A.Line(key,x,y,w,h,queue,minutes,most,slide)
     local u,total=w/most,(queue+1)*minutes
     local blocks={}
     for i=0,queue do
@@ -135,10 +150,15 @@ function A.Line(key,x,y,w,h,queue,minutes,most)
         end
         if arrow then arrow:SetShown(k>.95) end
     end
+    if slide then
+        local full=min(total,most)/most
+        M.Bind(slide,full,"slide",function(v) show(clip01(v/full)) end,.002)
+        return
+    end
     if not key then show(1) return end
     local fresh=not M.Has(key)
     M.Bind(key,1,"soft",show,.004)
-    if fresh then M.Kick(key,0,0,"soft",1) end
+    if fresh then M.Kick(key,0,0,"set",1) end
 end
 
 ---------------------------------------------------------------------------
@@ -146,11 +166,21 @@ end
 ---------------------------------------------------------------------------
 function A.Coin(x,y,r) return K.Pic("silver",x-r*1.14,y-r*1.14,r*2.28,r*2.28) end
 function A.Item(kind,x,y,size) return K.Pic(kind,x-size/2,y-size/2,size,size,nil,{z=2}) end
+-- A bottle or a roll in a file of its own, so it can turn.
+function A.Loose(kind,x,y,size)
+    local t=K.Pic(nil,x-size/2,y-size/2,size,size,nil,{z=2,file=DIR.."spin_"..kind})
+    t.turned=true
+    return t
+end
 -- Every stack has its own spring, so + + + then - - just sends the last two back.
+-- The whole tray tips a little with each one.
 function A.Tray(x,y,w,h,counts,from)
     local base=y+h-16
-    K.Pic(nil,x-4,base-15,w+8,(w+8)*64/512,nil,{file=DIR.."tray"})
+    local wood=K.Pic(nil,x-4,base-15,w+8,(w+8)*64/512,nil,{file=DIR.."tray"})
+    wood.turned=true
     local half=w/2
+    local mid,tip=x+half,0
+    local places={}
     local cell=half/3.35
     for _,kind in ipairs({"water","food"}) do
         local left=kind=="water" and x+cell*.62 or x+half+cell*.55
@@ -158,64 +188,96 @@ function A.Tray(x,y,w,h,counts,from)
             local on=i<counts[kind]
             local row=floor(i/3)
             local tx,ty=left+(i%3)*cell+(row>0 and cell*.18 or 0),base-19-row*27
-            local t=A.Item(kind,tx,ty,1)
+            local t=A.Loose(kind,tx,ty,1)
             local move=K.Mover(t,0,0)
             local sx,sy=from[kind][1],from[kind][2]
-            M.Bind("stack "..kind..i,on and 1 or 0,on and "throw" or "slide",function(k)
+            local spin=kind=="food" and 3 or -2.2
+            local k=0
+            local function place()
                 if k<.01 then t:SetAlpha(0) return end
                 local q=min(k,1)
                 local size=32+(50-32)*q
                 local px=sx+(tx-sx)*k
                 local py=sy+(ty-sy)*k-sin(q*pi)*34
                 t:SetAlpha(1)
-                move(px-size/2,py-size/2,size,size)
-            end,.004)
+                t:SetRotation(-(1-min(k,1.3))*spin-tip)
+                move(px-(py-base)*tip-size/2,py+(px-mid)*tip-size/2,size,size)
+            end
+            places[#places+1]=place
+            M.Bind("stack "..kind..i,on and 1 or 0,on and "throw" or "slide",function(v) k=v place() end,.004)
         end
     end
+    M.Bind("tray",0,"release",function(v)
+        tip=v*.03
+        wood:SetRotation(-tip)
+        for i=1,#places do places[i]() end
+    end,.02)
 end
 
 ---------------------------------------------------------------------------
 -- The imp. A pose is a picture cell. Springs only move and squash him.
 ---------------------------------------------------------------------------
-A.ACT={stand=0,blink=1,left=2,right=3,up=4,down=5,wave=6,crouch=8,jump=9,cheer=11,letter=13,shrug=14,sit=16,sleep=17,
-    bread=19,water=20,chat=21,wide=22,seal=23}
+A.ACT={stand=0,blink=1,left=2,right=3,up=4,down=5,wave=6,crouch=8,jump=9,cheer=11,cheer2=12,letter=13,shrug=14,sit=16,sleep=17,
+    bread=19,water=20,chat=21,wide=22,seal=23,seal_left=25,seal_right=26,seal_up=27,seal_down=28}
 function A.ImpOn() return not W.db or W.db.imp~=false end
 -- pose: a name from ACT, or a number of minutes on the clock to point at.
--- o: hit (false for no click area), hint
+-- o: hit (false for no click area), hint, letter, move (spring for his walk),
+-- spin (he turns as he shrinks), eyes (his eyes follow the mouse, returns the check)
 function A.Imp(key,x,y,z,pose,o)
     if not A.ImpOn() then return end
     local shade=K.Pic(nil,0,0,1,1,nil,{z=3,file=DIR.."imp_acts",cell={0,.125,.75,1},alpha=.9})
     local t=K.Pic(nil,0,0,1,1,nil,{z=4,file=DIR.."imp_acts"})
-    local showing
+    local spin=o and o.spin and not M.Still()
+    local showing,busy
     local function cell(p)
+        local sheet,i="imp_acts",A.ACT[p]
+        if type(p)=="number" then sheet,i="imp_point",max(0,min(29,floor(p*2+.5))) p="point"..i end
         if p==showing then return end
         showing=p
-        local sheet,i="imp_acts",A.ACT[p]
-        if type(p)=="number" then sheet,i="imp_point",max(0,min(29,floor(p*2+.5))) end
-        t:SetTexture("Interface\\AddOns\\Wuber\\Media\\"..DIR..sheet)
+        t:SetTexture("Interface\\AddOns\\Wuber\\Media\\"..DIR..(spin and "imp_jump" or sheet))
+        if spin then t:SetTexCoord(0,1,0,1) return end
         t:SetTexCoord(i%8/8,(i%8+1)/8,floor(i/8)/4,(floor(i/8)+1)/4)
     end
     cell(pose)
+    -- From one driver to the next his arm sweeps through the minutes between.
+    if type(pose)=="number" then
+        M.Bind(key.." aim",pose,"slide",function(v) pose=v if not busy then cell(v) end end,.05)
+    else M.Forget(key.." aim") end
     local X,Y,Z,hop=x,y,z,0
     local move,under=K.Mover(t,0,0),K.Mover(shade,0,0)
     local function place()
         local s=122*max(Z,0)
         if s<2 then t:SetAlpha(0) shade:SetAlpha(0) return end
-        local up=max(0,hop)
-        local squash=max(-.12,min(.2,-hop*.012))
+        local up=max(0,hop)*Z
+        local squash=max(-.3,min(.45,-hop*.002))
         t:SetAlpha(1)
-        move(X-s/2*(1+squash*.5),Y-up-s*.84375*(1-squash),s*(1+squash*.5),s*(1-squash))
+        if spin then
+            local a=(1-clip01(Z))*2.0944
+            local reach=.34375*s
+            t.turned=true
+            t:SetRotation(-a)
+            move(X+sin(a)*reach-s/2,Y-up-cos(a)*reach-s/2,s,s)
+        else move(X-s/2*(1+squash*.5),Y-up-s*.84375*(1-squash),s*(1+squash*.5),s*(1-squash)) end
         shade:SetAlpha(.9*(1-min(.75,up/60)))
         under(X-s/2,Y-s*.84375,s,s)
     end
-    M.Bind(key.." x",x,"page",function(v) X=v place() end,.05)
-    M.Bind(key.." y",y,"page",function(v) Y=v place() end,.05)
+    local walk=o and o.move or "page"
+    M.Bind(key.." x",x,walk,function(v) X=v place() end,.05)
+    M.Bind(key.." y",y,walk,function(v) Y=v place() end,.05)
     M.Bind(key.." z",z,"pop",function(v) Z=v place() end,.004)
     M.Bind(key.." hop",0,"hop",function(v) hop=v place() end,.1)
     place()
-    M.Run("imp letter",.34,0,function(k) if o and o.letter then cell(k<1 and "letter" or pose) end end)
+    local letter,cheer=false,false
+    local function rest() busy=letter or cheer if not busy then cell(pose) end end
+    M.Run("imp letter",.34,0,function(k)
+        letter=o and o.letter and k<1 or false
+        if letter then cell("letter") end
+        rest()
+    end)
     M.Run("imp cheer",.6,0,function(k)
-        if k<1 then cell(floor(k*6)%2==0 and "cheer" or "wide") elseif showing~=pose then cell(pose) end
+        cheer=k<1
+        if cheer then cell((k<.14 or k>.9) and "cheer2" or "cheer") end
+        rest()
     end)
     if not o or o.hit~=false then
         K.Hit("imp",x-26,y-76*z,52,70*z,function()
@@ -223,6 +285,21 @@ function A.Imp(key,x,y,z,pose,o)
             M.Kick(key.." hop",nil,210,"hop",0)
             U.Draw()
         end,o and o.hint or "Your familiar. He runs the errands.")
+    end
+    if not (o and o.eyes) then return end
+    -- Called from the page's own tick, five times a second. No loop of its own.
+    return function()
+        if busy or M.Still() then return end
+        local mx,my=GetCursorPosition()
+        mx,my=W.Plain(mx),W.Plain(my)
+        local f=U.frame
+        local scale,left,top=f:GetEffectiveScale(),f:GetLeft(),f:GetTop()
+        if not (mx and my and left and top and scale>0) then return end
+        local dx,dy=mx/scale-left-x,top-my/scale-(y-44*z)
+        local far=max(abs(dx),abs(dy))
+        local look=(far<26 or far>420) and pose or
+            (pose=="seal" and "seal_" or "")..(abs(dx)>abs(dy) and (dx<0 and "left" or "right") or (dy<0 and "up" or "down"))
+        cell(look)
     end
 end
 function A.Hop(key,v) if A.ImpOn() then M.Kick(key.." hop",nil,v,"hop",0) end end

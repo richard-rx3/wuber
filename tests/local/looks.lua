@@ -106,7 +106,10 @@ for _,layout in ipairs({"phone","window"}) do
         click("mage")
         for _,id in ipairs({"foodMore","foodMore","foodMore","foodLess","foodLess"}) do click(id) end
         w:advance(.6)
-        assert(E().water==1 and E().food==1 and W.UI.controls.order.caption:GetText()=="Order, 30 silver")
+        assert(E().water==1 and E().food==1)
+        -- The phone's button has a coin and a rolling number, the window's has words.
+        if layout=="phone" then assert(#r:findText("^30$")==2)
+        else assert(W.UI.controls.order.caption:GetText()=="Order, 30 silver") end
         for i=1,9 do click("waterMore") end
         assert(E().water==6,"The tray holds six of each")
         click("clear")

@@ -41,18 +41,27 @@ local function confirm(s,x,y,w,h)
         act=function()
             if able then B.Confirm() else U.Message(s.ready.shards==0 and "You need a Soul Shard in your bags." or s.ready.reason) end
         end,draw=function(_,b)
-            local fill=K.Fill(x,y,w,h-b.drop,K.Radius(14),K.Mix(C.pick,C.accent,C.light and 0 or .1),nil,{layer="BACKGROUND",z=4})
-            local from=b.tapX or 26
+            local lit=K.Mix(C.pick,C.accent,C.light and 0 or .1)
+            local face=h-b.drop
+            local fill=K.Fill(x,y,w,face,K.Radius(14),lit,nil,{layer="BACKGROUND",z=4})
+            local fx,fy=x+(b.tapX or 28),y+(b.tapY or h/2)
+            local disc,move
+            K.Group(x+2,y+2,w-4,face-4,{clip=true},function()
+                disc=pic(nil,fx,fy,1,1,lit,{file="circle",layer="BACKGROUND"})
+                move=K.Mover(disc,0,0)
+            end)
+            -- A disc spreads from the tap. Once it covers the button the shape itself is lit.
             M.Bind("confirmed",on and 1 or 0,"slide",function(k)
                 k=math.max(0,math.min(1,k))
-                if k<.02 then fill:Hide() return end
-                fill:Show()
-                fill:Move(from*(1-k),0,w*k,h-b.drop)
-                W.Phone.Ramp(fill,K.Mix(C.pick,C.accent,C.light and 0 or .1),K.Mix(C.pick,C.accent,C.light and 0 or .1))
+                fill:SetShown(k>=.97)
+                if k>=.97 then W.Phone.Ramp(fill,lit,lit) end
+                if k<.02 or k>=.97 then disc:SetAlpha(0) return end
+                local r=(w+20)*k
+                disc:SetAlpha(1)
+                move(fx-r,fy-r,2*r,2*r)
             end,.004)
-            local cy=y+(h-b.drop)/2
-            pic(nil,x+15,cy-11,22,22,on and "accent" or "muted",{file="circle"})
-            pic(nil,x+17,cy-9,18,18,on and K.Mix(C.pick,C.accent,C.light and 0 or .1) or C.card,{file="circle",z=1})
+            local cy=y+face/2
+            pic("ring",x+13,cy-13,26,26,on and "accent" or "muted")
             K.Check("confirm",on,x+18,cy-8,16)
             text(on and "Ready confirmed" or "I’m ready to summon",x+50,cy-20,w-60,21,16,not able and "muted" or on and "accent" or "text",BOLD)
             text("Ritual ready, right spot, 2 helpers with me",x+50,cy+1,w-58,18,12,"muted")
@@ -64,23 +73,42 @@ local function dial(s)
     local cx,cy,r=188,206,61
     A.Seal(cx,cy,60,{lit=.45,clock=1})
     local _,bars=A.Arc(cx,cy,r,true)
-    local per=s.minutes*(s.eta>15 and 15/s.eta or 1)*A.MINUTE/(math.pi/30)
-    local ahead,mine=A.LineColour(),K.Colour("you")
+    local fit=(s.eta>15 and 15/s.eta or 1)*A.MINUTE/(math.pi/30)
     local C=W.palette
-    for i=1,60 do
-        local block=math.floor((i-.5)/per)
-        if block>s.queue then bars[i]:Hide()
-        else
-            local c=block<s.queue and ahead or mine
-            bars[i]:SetVertexColor(c[1],c[2],c[3],1)
-            bars[i]:Show()
+    local ahead,mine=K.Mix(C.accent,C.bg,C.light and .2 or .22),K.Colour("you")
+    local gaps,was={},{}
+    for i=0,9 do
+        local t=pic(nil,0,0,13.4,13.4,C.bg,{z=-2,alpha=0,file="RX3Next\\arc_gap"})
+        t.turned=true
+        gaps[i]={t,K.Mover(t,0,0)}
+    end
+    -- Riders and minutes are two springs, so the arcs sweep to a new wait.
+    local queue,minutes=s.queue,s.minutes
+    local function sweep()
+        local per=minutes*fit
+        local last=(queue+1)*per
+        for i=1,60 do
+            local at=i-.5
+            local state=at>last and 0 or math.floor(at/per)<queue-.001 and 1 or 2
+            if was[i]~=state then
+                was[i]=state
+                local c=state==1 and ahead or mine
+                bars[i]:SetVertexColor(c[1],c[2],c[3],1)
+                bars[i]:SetShown(state>0)
+            end
+        end
+        for i=0,9 do
+            local a=i*per*math.pi/30
+            gaps[i][1]:SetAlpha(i<=queue+.5 and 1 or 0)
+            if i<=queue+.5 then
+                local x,y=A.On(cx,cy,r,a)
+                gaps[i][2](x-6.7,y-6.7)
+                gaps[i][1]:SetRotation(-a)
+            end
         end
     end
-    for i=0,s.queue do
-        local a=i*per*math.pi/30
-        local x,y=A.On(cx,cy,r,a)
-        pic(nil,x-6.7,y-6.7,13.4,13.4,C.bg,{z=-2,file="RX3Next\\arc_gap",turn=-a})
-    end
+    M.Bind("dial q",s.queue,"slide",function(v) queue=v sweep() end,.004)
+    M.Bind("dial m",s.minutes,"slide",function(v) minutes=v sweep() end,.004)
     K.Num("eta",s.eta,cx-40,cy-30,80,42,36,"text",HEAD)
     text("min for the",cx-45,cy+9,90,16,12,"muted",CENTRE)
     text("next rider",cx-45,cy+23,90,16,12,"muted",CENTRE)
@@ -135,7 +163,7 @@ local function windowSetup(s)
     end
     local most=math.max(15,math.ceil(s.eta/5)*5)
     local step=most>50 and 20 or most>25 and 10 or 5
-    A.Line(nil,30,318,446,20,s.queue,s.minutes,most)
+    A.Line(nil,30,318,446,20,s.queue,s.minutes,most,"line w")
     for q=0,most,step do text(q,30+q/most*446-15,341,30,16,12,"muted",CENTRE) end
     K.Rect(30,363,9,9,A.LineColour(),{layer="ARTWORK"})
     text("Riders in line",44,359,90,16,12,"muted")
@@ -211,9 +239,15 @@ local function windowRider(slot,r,lines)
     M.Since(r.at,.28,function(k) g.Move(22,y,.5+.5*k) end)
     buttons(slot,r,330,412,y+4,76,76,30)
 end
-local function leaving(q,y,h)
-    local g=K.Group(26,y,200,h,nil,function() text(q.label,38,y+5,146,22,14,"muted",{b=true,min=12,name=true}) end)
-    M.Since(q.at,.18,function(k) g.Move(26,y,1-k) end)
+-- A dismissed row fades where it was. The others never move.
+local function leaving(q,square)
+    local y=square and 282+(q.slot-1)*38 or 284+(q.slot-1)*58
+    local x=square and 22 or 26
+    local g=K.Group(x,y,square and 466 or 324,square and 38 or 52,nil,function()
+        if not square then card(26,y,324,51,{r=13}) end
+        text(q.label,square and 30 or 38,square and y or y+5,square and 154 or 146,square and 37 or 22,14,"text",{b=true,min=12,name=true})
+    end)
+    M.Since(q.at,.18,function(k) g.Move(x,y,1-k) end)
 end
 function pages.Shift()
     local s,riders=B.Setup(),L.Riders()
@@ -230,6 +264,7 @@ function pages.Shift()
     local many=pagesN>1
     local function turn(d) L.TurnPage(d) end
     if many then U.wheel=turn end
+    local eyes
     if square then
         text(place,22,126,276,30,21,"text",{d=true,min=14,name=true})
         text(mins.." min left in your shift",300,126,188,30,13,left(now)<120 and "warn" or "muted",RIGHT)
@@ -250,8 +285,9 @@ function pages.Shift()
         for _,c in ipairs({{"Rider",30},{"Asked",190},{"Status",256}}) do text(c[1],c[2],262,100,18,12,"muted") end
         K.Rule(22,281,466)
         for slot,r in pairs(riders.rows) do windowRider(slot,r,lines) end
+        if riders.left and not riders.rows[riders.left.slot] then leaving(riders.left,true) end
         if riders.count==0 then
-            A.Imp("imp",92,412,1,paused and "sleep" or "stand",{hint=paused and "Resting while you’re paused." or "He’ll hop when a rider asks."})
+            eyes=A.Imp("impI",92,412,1,paused and "sleep" or "stand",{eyes=not paused,hint=paused and "Resting while you’re paused." or "He’ll hop when a rider asks."})
             text(paused and "You’re paused" or "Waiting for riders",164,340,320,30,21,"text",HEAD)
             text(paused and "New searches skip you and your list is cleared. Your shift clock keeps running."
                 or "A rider’s whisper shows up here: “"..W.Services.Line(s.place).."”",164,372,310,44,13,"muted",WRAP)
@@ -265,8 +301,10 @@ function pages.Shift()
     else
         U.Title("Your shift")
         card(26,90,324,84,{r=18})
-        local k=left(now)/B.SHIFT
-        A.Arc(70,131,28,true,"line")(k,left(now)<120 and "warn" or "accent")
+        local ring=A.Arc(70,131,28,true,"line")
+        local new=now-s.started<.5 and not M.Has("ring")
+        M.Bind("ring",1,"soft",function(v) ring(v*left(now)/B.SHIFT,left(now)<120 and "warn" or "accent") end,.004)
+        if new then M.Kick("ring",0,0,"soft",1) end
         text(mins,46,106,48,26,21,"text",HEADC)
         text("min left",40,129,60,16,12,"muted",CENTRE)
         text(place,112,96,226,24,17,"text",{b=true,min=13,name=true})
@@ -287,10 +325,10 @@ function pages.Shift()
         end
         K.Segment("duty",26,234,324,40,duties(),L.ShiftDuty())
         for slot,r in pairs(riders.rows) do phoneRider(slot,r,lines) end
-        if riders.left and not riders.rows[riders.left.slot] then leaving(riders.left,284+(riders.left.slot-1)*58,52) end
+        if riders.left and not riders.rows[riders.left.slot] then leaving(riders.left) end
         if riders.count==0 then
             if A.ImpOn() then
-                A.Imp("imp",188,382,.92,paused and "sleep" or "stand",{hint=paused and "Resting while you’re paused." or "He’ll hop when a rider asks."})
+                eyes=A.Imp("impI",188,382,.92,paused and "sleep" or "stand",{eyes=not paused,hint=paused and "Resting while you’re paused." or "He’ll hop when a rider asks."})
             else pic(paused and "pause" or "clock",168,322,40,40,"muted") end
             text(paused and "You’re paused" or "Waiting for riders",26,392,324,28,20,"text",HEADC)
             text(paused and "New searches skip you. Your shift clock keeps running." or "A rider’s whisper shows up here.",16,420,344,20,13,"muted",CENTRE)
@@ -307,6 +345,7 @@ function pages.Shift()
     U.Tick(function(t)
         if math.ceil(left(t)/60)~=mins or left(t)<120 and left(now)>=120 then return true end
         for _,fn in ipairs(lines) do fn(t) end
+        if eyes then eyes() end
     end)
 end
 
@@ -341,7 +380,7 @@ local function endedPage(e)
     local function again() B.ClearEnded() U.dir=-1 U.Draw("Same place, queue and pace. Confirm you’re ready again.") end
     if square then
         card(22,168,466,74)
-        if A.ImpOn() then A.Imp("imp",64,236,.74,e.why=="time" and "cheer" or "stand") else pic("clock",48,188,32,32,"accent") end
+        if A.ImpOn() then A.Imp("impE",64,236,.74,e.why=="time" and "cheer" or "stand") else pic("clock",48,188,32,32,"accent") end
         text(r[1],110,178,360,30,20,"text",HEAD)
         text(r[2],110,208,360,20,13,"muted")
         for i,q in ipairs(stats) do
@@ -361,8 +400,10 @@ local function endedPage(e)
         btn("endAgain",318,494,170,34,"Check in again","gold",{act=again,hint="Same place, queue and pace. You confirm again."})
     else
         card(26,90,324,148,{r=18})
-        A.Arc(188,136,34,true,"line")(e.left,"accent")
-        if A.ImpOn() then A.Imp("imp",188,168,.66,e.why=="time" and "cheer" or "stand") else pic("clock",172,120,32,32,"accent") end
+        -- What was left of the shift runs out while the totals count up.
+        local ring=A.Arc(188,136,34,true,"line")
+        M.Run("ended",.6,.1,function(k) ring(e.left*(1-M.Smooth(k)),"accent") end)
+        if A.ImpOn() then A.Imp("impE",188,168,.66,e.why=="time" and "cheer" or "stand") else pic("clock",172,120,32,32,"accent") end
         text(r[1],36,176,304,28,20,"text",HEADC)
         text(r[2],36,204,304,20,13,"muted",CENTRE)
         for i,q in ipairs(stats) do

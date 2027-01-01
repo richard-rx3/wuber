@@ -40,7 +40,7 @@ function W.PlaceField(x,y,w,h,pad,label)
 end
 -- Joining is its own click and never starts a search.
 function W.NeedJoin()
-    M.Kick("nudge",0,260,"release",0)
+    M.Kick("nudge",0,260,"set",0)
     U.Message("Join the test channel first. It’s its own click.")
 end
 function W.JoinRow(connected,x,y,w,h)
@@ -106,11 +106,13 @@ local function phoneHome(state)
     M.Bind("seal y",272,"page",function(v) y=v seal.Place(y,r) end,.05)
     M.Bind("seal r",74,"page",function(v) r=v seal.Place(y,r) end,.05)
     M.Forget("clock")
-    if ready then pic("glow",104,188,168,168,"gold",{z=-4,alpha=.3,add=true}) end
+    M.Forget("portal")
+    local glow=ready and pic("glow",104,188,168,168,"gold",{z=-4,alpha=.3,add=true})
     local big,small
-    btn("findLive",143,227,90,93,"",ready and "gold" or "hover",{r=45,act=function() find(state) end,
+    local find_=btn("findLive",143,227,90,93,"",ready and "gold" or "hover",{r=45,act=function() find(state) end,
         hint=state.connected and (p and "Send one search for "..p.name.."." or "Pick a place first.") or "Join the test channel below first.",
         draw=function(c)
+            if ready then K.Fill(143,227,90,90,45,K.Mix("gold",{1,1,1},.3),"gold",{layer="BACKGROUND",z=3}) end
             if wait>0 and state.connected then
                 big=text(wait.."s",148,246,80,30,24,c,HEADC)
                 small=text("then find",148,274,80,18,12,c,CENTRE)
@@ -119,6 +121,7 @@ local function phoneHome(state)
                 text(state.connected and "drivers" or "first",148,269,80,26,21,c,HEADC)
             end
         end})
+    if glow then M.Bind("h:findLive",U.hover==find_ and 1 or 0,"press",function(v) glow:SetAlpha(.26+.24*v) end,.01) end
     local line="One search asks every driver at "..(p and p.name or "your place").."."
     if K.Width(line,12,BOLD)>318 then line="One search asks every driver there." end
     text(line,26,352,324,20,14,"text",BOLDC)
@@ -133,12 +136,12 @@ local function phoneHome(state)
     btn("goLive",26,516,159,36,"Whispers","card",{size=13,act=W.Whispers,hint="Private offers. Listening starts only when you turn it on."})
     btn("quiet",191,516,159,36,"Quiet tools","card",{size=13,act=function() U.Sheet("Quiet") end,
         hint="Do not disturb, quiet mode and ignored players."})
-    A.Imp("imp",66,344,.74,state.connected and "seal" or "down")
-    return big,small
+    return big,small,A.Imp("imp",66,344,.74,state.connected and "seal" or "down",{eyes=state.connected})
 end
 -- Redraw only when something changes shape. A countdown just changes its words.
-local function watchIdle(state,put)
+local function watchIdle(state,put,eyes)
     U.Tick(function()
+        if eyes then eyes() end
         local now=B.State()
         if now.connected~=state.connected or (now.remaining==0)~=(state.remaining==0) then return true end
         if now.remaining>0 and put then put(now.remaining) end
@@ -159,7 +162,8 @@ local function clockFace(state,cy,fresh)
     for _,m in ipairs({3,6,9,12}) do
         if not covered(A.Angle(m)) then
             local x,y=A.On(188,cy,55,A.Angle(m))
-            text(m,x-12,y-9,24,18,12,"muted",CENTRE)
+            local t=text(m,x-12,y-9,24,18,12,"muted",CENTRE)
+            M.Bind("clock",1,"slide",function(k) t:SetAlpha(clip(k,0,1)*.9) end)
         end
     end
     local pick=state.pick
@@ -176,20 +180,21 @@ local function clockFace(state,cy,fresh)
             local t=text(row.eta,x-14,y-9,28,18,row.eta>99 and 12 or 14,on and "ink" or "text",{b=true,al="c",min=10})
             local key="marker "..row.name
             local new=not M.Has(key)
-            local grow,pickSize=1,1
+            local grow,pickSize,over=1,1,0
             local function size()
-                local z=math.max(.01,grow*pickSize)
+                local z=math.max(.01,grow*pickSize*(1+.08*over))
                 a(x-15*z,y-15*z,30*z,30*z)
                 b(x-13*z,y-13*z,26*z,26*z)
                 t:SetAlpha(clip(grow,0,1)*(fresh and 1 or .6))
             end
             M.Bind(key,1,"pop",function(v) grow=v size() end,.01)
-            if new then M.Kick(key,0,0,"pop",1) end
-            M.Bind("big "..row.name,on and 1.16 or 1,"pop",function(v) pickSize=v size() end,.01)
+            if new then M.Kick(key,0,0,"set",1) end
+            M.Bind("big "..row.name,on and 1.18 or 1,"pop",function(v) pickSize=v size() end,.01)
             A.Burst(i,x,y,row.at)
             if fresh then
-                K.Hit("rune"..i,x-12.5,y-12.5,25,25,function() B.Pick(row) end,
+                local b=K.Hit("rune"..i,x-12.5,y-12.5,25,25,function() B.Pick(row) end,
                     row.label..": "..row.queue.." ahead, "..row.minutes.." min each")
+                M.Bind("h:rune"..i,U.hover==b and 1 or 0,"press",function(v) over=v size() end,.01)
             end
         end
     end
@@ -211,14 +216,15 @@ local function phoneRows(state,fresh)
     local pick=state.pick
     if pick and math.ceil(pick.index/4)==state.page then
         local top=324+(pick.slot-1)*34
-        local mark=K.Fill(26,top,324,32,11,K.Mix(C.pick,C.accent,C.light and 0 or .08),nil,{z=1})
+        -- The mark slides under the other rows, so it never covers a name on its way.
+        local mark=K.Fill(26,top,324,32,11,K.Mix(C.pick,C.accent,C.light and 0 or .08),nil,{z=0})
         M.Bind("pick y",top,"slide",function(y) mark:Move(26,y,324,32) end,.05)
     end
     for slot,row in ipairs(state.all) do
         if row then
             local y=324+(slot-1)*34
             local on=row==pick
-            K.Fill(26,y,324,32,11,"card",nil,{z=0})
+            if not on then K.Fill(26,y,324,32,11,"card",nil,{z=1}) end
             local hint=row.label..": "..rider(row)
             btn("row"..slot,26,y,324,32,"","bare",{r=11,on=on,hint=fresh and row.label or "Search again to see who is still ready.",
                 tail=fresh and ": "..rider(row)..(row.eta==shortest and ". Shortest wait" or "") or nil,
@@ -247,27 +253,35 @@ local function phoneDrivers(state)
         text("Change",176,88,50,33,12,"accent",BOLDR)
     end})
     local seal=A.Seal(188,cy,68,{lit=dead and .1 or asking and 1 or .55})
-    local sy,sr=cy,68
-    M.Bind("seal y",cy,"page",function(v) sy=v seal.Place(sy,sr) end,.05)
-    M.Bind("seal r",68,"page",function(v) sr=v seal.Place(sy,sr) end,.05)
     if not M.Has("clock") then M.Bind("clock",any and 1 or 0,"slide",function() end) end
     M.Bind("clock",any and 1 or 0,"slide",seal.Clock)
-    local line,bars=A.Arc(188,cy,69)
-    -- The time line waits for the seal to rise into it.
-    M.Run("find",.25,.12,function(k) for _,t in ipairs(bars) do t:SetAlpha(k) end end)
+    local line,_,carry=A.Arc(188,cy,69)
     local function left(t)
         if any then return fresh and 1-t/B.TTL or 0 end
         return asking and 1-t/B.WINDOW or 0
     end
     local function warn(t) return any and t>34 and "warn" or "accent" end
     line(left(age),warn(age))
+    -- The portal opens while nobody has answered, and shuts behind the first reply.
+    -- It rides up inside the seal, and so does the time line around it.
     local count
-    if asking and not any then
-        local swirl=pic("swirl",142,cy-46,92,92,nil,{z=-2,alpha=.85,turn=0})
-        K.Hue(swirl)
+    local waiting=asking and not any
+    local swirl=pic("swirl",142,cy-46,92,92,nil,{z=-2,alpha=0,turn=age*2.4})
+    K.Hue(swirl)
+    do
         local move=K.Mover(swirl,0,0)
-        if not M.Has("portal") then M.Bind("portal",0,"pop",function() end) end
-        M.Bind("portal",1,"pop",function(v) move(188-46*v,cy-46*v,92*math.max(.01,v),92*math.max(.01,v)) end,.01)
+        local sy,sr,wide=cy,68,waiting and 1 or 0
+        local function portal()
+            if wide<.02 then swirl:SetAlpha(0) return end
+            swirl:SetAlpha(.85*math.min(1,wide))
+            move(188-46*wide,sy-46*wide,92*wide,92*wide)
+        end
+        local function ring() seal.Place(sy,sr) carry(sy,sr+1) portal() end
+        M.Bind("seal y",cy,"page",function(v) sy=v ring() end,.05)
+        M.Bind("seal r",68,"page",function(v) sr=v ring() end,.05)
+        M.Bind("portal",wide,"pop",function(v) wide=v portal() end,.01)
+    end
+    if waiting then
         count=text(math.max(1,math.ceil(B.WINDOW-age)),148,cy-27,80,54,42,W.palette.light and "text" or {1,1,1},HEADC)
         M.Since(state.sent+.3,.25,function(k) count:SetAlpha(k) end)
         M.Every(function(now)
@@ -277,7 +291,7 @@ local function phoneDrivers(state)
             line(left(t),"accent")
             return t<B.WINDOW
         end)
-    else M.Forget("portal") end
+    end
     if any then clockFace(state,cy,fresh) end
     -- The line over the list: who answered, and how long it stays true.
     local timer
@@ -324,7 +338,7 @@ local function phoneDrivers(state)
     if any and fresh then
         A.Imp("imp",188,cy+38,.78,pick and pick.angle/A.MINUTE or "stand",{letter=true})
     elseif any then A.Imp("imp",188,cy+36,.78,"sleep")
-    elseif asking then A.Imp("imp",188,cy+8,0,"jump",{hit=false})
+    elseif asking then A.Imp("imp",188,cy+8,0,"jump",{hit=false,spin=true,move="slide"})
     else A.Imp("imp",188,cy+40,.92,"shrug") end
     local cooling=pick and math.ceil(W.Live.Cooling(pick.name,GetTime())) or 0
     U.Tick(function(now)
@@ -443,7 +457,7 @@ local function windowRide(state)
         text("Ready Warlocks have 10 seconds to answer. Nobody is booked.",164,350,310,40,13,"muted",WRAP)
         U.Tick(function(now) arc(1-(now-state.sent)/B.WINDOW) end)
     elseif searched then
-        if A.ImpOn() then A.Imp("imp",92,392,1,"shrug") else A.Seal(92,350,44,{lit=.15}) end
+        if A.ImpOn() then A.Imp("impW",92,392,1,"shrug") else A.Seal(92,350,44,{lit=.15}) end
         text("No one answered",164,316,320,30,21,"text",HEAD)
         text("Nobody is ready at "..p.." right now. Try again in a moment, or pick a busier place.",164,348,310,46,13,"muted",WRAP)
     else
@@ -538,7 +552,7 @@ local function asked()
     else
         card(26,90,324,132,{r=18})
         A.Seal(76,140,36,{lit=.6,clock=1,z=-8})
-        A.Hand(nil,76,140,26,A.Angle(a.eta),true,"warn")
+        A.SmallHand(76,140,A.Angle(a.eta))
         text(draft and "DRAFT FOR" or "YOU ASKED",126,98,200,18,12,"accent",BOLD)
         text(a.label,126,115,214,30,23,"text",{d=true,min=15,name=true})
         text("for a summon to "..a.place.name,126,145,214,18,13,"muted",{name=true})
@@ -559,7 +573,7 @@ local function asked()
             text(s[1],66,y+1,i>1 and 216 or 280,20,14,"text",{b=true,name=true})
             text(s[2],66,y+20,i>1 and 224 or 280,18,12,"muted")
         end
-        A.Imp("imp",318,452,.72,"chat",{hint="He’s pointing at your WoW chat."})
+        A.Imp("impA",318,452,.72,"chat",{hint="He’s pointing at your WoW chat."})
         btn("askDone",26,466,108,48,"Done","card",{act=done,hint="Clears this page. It cancels nothing in WoW."})
         btn("askBack",146,466,204,48,"Back to drivers","accent",{act=back,hint="See the other drivers, or search again."})
     end
@@ -579,17 +593,19 @@ function pages.Home()
     if V.asked and B.Ask() then return asked() end
     V.asked=nil
     local state=B.State()
+    U.View("Where to")
     if U.Square() then windowRide(state) return end
-    local big=phoneHome(state)
+    local big,_,eyes=phoneHome(state)
     U.Message("Wuber RX3 "..W.VERSION..". Private test.")
-    watchIdle(state,big and function(s) big:SetText(s.."s") end)
+    watchIdle(state,big and function(s) big:SetText(s.."s") end,eyes)
 end
 function pages.Board()
     if V.asked and B.Ask() then return asked() end
     V.asked=nil
     local state=B.State()
     if not state.searched then return pages.Home() end
-    if U.Square() then U.View("Home") windowRide(state) else phoneDrivers(state) end
+    U.View("Where to")
+    if U.Square() then windowRide(state) else phoneDrivers(state) end
 end
 -- All places. Picking one sends nothing and goes back to where you were.
 function pages.Ride()
@@ -631,7 +647,7 @@ function pages.Ride()
                 end})
         end
     end
-    if #list==0 then A.Imp("imp",x+w/2,y+200,.9,"shrug") end
+    if #list==0 then A.Imp("impP",x+w/2,y+200,.9,"shrug") end
     local function turn(d) V.page=clip(V.page+d,1,last) U.Draw() end
     if last>1 then U.wheel=turn end
     local half=(w-12)/2

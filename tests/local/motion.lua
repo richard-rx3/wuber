@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Motion may only paint. Nothing runs at rest or while hidden, Motion off is
--- still from the first frame, and no click area or Request ever moves with it.
+-- still from the first frame, and no button or Request ever moves with it.
 local path=arg[0]
 arg[0]="tests/run.lua"
 local H=dofile("tests/harness.lua")
@@ -125,10 +125,20 @@ do
     for id,b in pairs(U.controls) do first[id]=box(b) end
     w:advance(.04)
     local slid=H.rect(U.page.f)
-    for id,b in pairs(U.controls) do assert(box(b)==first[id],id.." moved with the page") end
+    -- An edit box goes along with the page it is painted on. Everything you click stays.
+    for id,b in pairs(U.controls) do
+        if U.fields[id]==b then assert(box(b)~=first[id] and math.abs(H.rect(b).l-H.rect(U.page.f).l-b.x*b:GetEffectiveScale())<.01)
+        else assert(box(b)==first[id],id.." moved with the page") end
+    end
+    -- So do the title-bar icons, the tabs and the hint line.
+    local bar=H.rect(U.bar.f).l
+    assert(U.controls.Studio.view:GetParent()==U.bar.f and U.controls.Ride.view:GetParent()==U.bar.f)
     w:advance(1)
     assert(math.abs(H.rect(U.page.f).l-slid.l)>1,"The page never slid")
-    for id,b in pairs(U.controls) do assert(box(b)==first[id],id.." moved with the page") end
+    assert(H.rect(U.bar.f).l==bar,"The title bar or the tabs slid")
+    for id,b in pairs(U.controls) do
+        if U.fields[id]~=b then assert(box(b)==first[id],id.." moved with the page") end
+    end
     -- Press: the face drops, the button under it does not.
     local b=U.controls.online
     local at,face=box(b),H.rect(b.face).b

@@ -664,6 +664,7 @@ local function layout(locale,width,height)
     check("dnd")
     click(r,"stopLive")
     r:slash("/wuber quiet")
+    w:advance(.5) -- a page slides under the title bar, which stays still
     check("empty ignore list")
     for _,name in ipairs({"Shadowfang Spellbound","Aurora Dawn","River Run"}) do
         assert(r.W.Services.Ignore(name))

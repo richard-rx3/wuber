@@ -81,8 +81,8 @@ test below if needed. Practice can be used solo with no messages.
 WATCH A BOOKING
 
 Use /wuber drivers Ironforge or /wuber drivers Kharanos and click Book
-next to Ember. The flight appears when the fictional driver accepts.
-You can cancel or switch tabs. Return to Ride for the recap. Other
+next to Ember. The drake waits, then flies when the fictional driver
+accepts. You can cancel or switch tabs. Return to Ride for the recap. Other
 destinations use a diagram. Wuber never tracks real players.
 
 PICKUP PRACTICE
@@ -229,9 +229,9 @@ Drivers can answer up to eight riders in ten seconds, once per rider in
 that interval. The channel is shared. Verify each identity independently.
 
 Up to 20 regular chat matches stay in memory. Posts expire 90 seconds after
-their latest match. Inbox requests expire 90 seconds after first receipt. Live names,
-raw messages, requests and simulation results are never written to the
-journal or saved variables by this build. Existing WoW chat, screenshots,
+their latest match. Inbox requests expire 90 seconds after first receipt.
+Live names, raw messages, requests and simulation results are never written
+to the journal or saved variables by this build. Existing WoW chat, screenshots,
 other addons and Discord operate independently. Nothing is sent to RX3.
 
 MORE COMMANDS

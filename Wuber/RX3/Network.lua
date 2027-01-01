@@ -212,6 +212,7 @@ function B.Online()
     if not ok then Wire.Stop() ctx=nil U.Draw(reason) return end
     ctx.me,ctx.started=me:lower(),GetTime()
     ended=nil
+    W.Motion.Forget("ring")
     W.Motion.Mark("island")
     W.Show("Live")
     Art.Fly(188,490,188,22,90)
@@ -222,6 +223,7 @@ function B.End(key,words)
     B.Why(key,words)
     L.Stop()
     W.Motion.Mark("ended")
+    U.dir=0
     W.Show("Drive")
 end
 
@@ -258,7 +260,7 @@ local function onReply(sender,payload)
     if not ctx.pick then choose(row,now) end
     W.Motion.Mark("imp letter")
     Art.Hop("imp",150)
-    ctx.dirty=true
+    ctx.dirty,ctx.soon=true,true
 end
 local function clearSearch()
     Wire.Stop()
@@ -292,6 +294,7 @@ function B.Find()
     W.view.asked=nil
     W.Motion.Mark("find")
     W.Motion.Mark("island")
+    Art.Hop("imp",260)
     W.Motion.Unmark("imp letter")
     W.Show("Board")
 end
@@ -485,8 +488,10 @@ local elapsed=0
 ticker:SetScript("OnUpdate",function(_,dt)
     if not ctx and not next(replies) then return end
     elapsed=elapsed+dt
-    if elapsed<.25 then return end
+    -- A reply shows on the next frame. Everything else can wait for the beat.
+    if elapsed<.25 and not (ctx and ctx.soon) then return end
     elapsed=0
+    if ctx then ctx.soon=nil end
     local now=GetTime()
     prune(now)
     if not ctx or not U.Visible() or InCombatLockdown() then return end
