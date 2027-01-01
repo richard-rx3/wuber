@@ -10,7 +10,7 @@ local TL = dofile("tools/preview/textlayout.lua")
 local E = assert(loadfile("tests/layout/engine.lua"))(H)
 local tag = E.tag({ Wuber = H.ADDONS.Wuber })
 -- Isolate the lesson itself. The synthetic bootstrap has no gameplay methods.
-H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Studio.lua\nRX3\\Phone.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
+H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Studio.lua\nRX3\\Motion.lua\nRX3\\Phone.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
 local function run(width, height, scale, still, locale)
     H.textMetrics=TL
     H.localeFonts=TL.LF
@@ -270,6 +270,6 @@ end
 run(1280, 720, 1, false)
 run(1024, 768, 1.2, true)
 run(390, 412, 1.2, false)
-H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Labels.lua\nRX3\\Studio.lua\nRX3\\Phone.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
+H.memFiles[H.ADDONS.Wuber .. "/Wuber.toc"] = "## Interface: 16001\nCore\\Registry.lua\nTheme\\Tokens.lua\nRX3\\Labels.lua\nRX3\\Studio.lua\nRX3\\Motion.lua\nRX3\\Phone.lua\nRX3\\PickupData.lua\nRX3\\PickupScene.lua\nRX3\\Practice.lua\n"
 for _, locale in ipairs(TL.LF.LOCALES) do run(1280, 720, 1, false, locale) end
 tag()

@@ -7,6 +7,8 @@ Check it with `lua5.1 tests/local/film.lua`. It replays 18 moments in both layou
 compares every moving picture, number, colour and turn with `tests/local/film.txt`. If it
 fails, put the motion back. `--write` accepts a new look and is the owner's decision.
 `lua5.1 tests/local/covered.lua` then checks that no word ends up under a shape.
+`lua5.1 tests/local/pictures.lua` checks that pictures keep their light in every theme and
+are loaded before they move.
 
 ## The tools
 
@@ -19,6 +21,8 @@ fails, put the motion back. `--write` accepts a new look and is the owner's deci
 | `M.Free(key,seconds,fn)` | Light that outlives a redraw. |
 | `M.Every(fn)` | Each frame while `fn` returns true. Only for the turning seal and the time line. |
 | `K.Mover(region,x,y)` | Moves a region in page units. |
+| `M.Warm(frame,files)` | Loads pictures before a move needs them. WoW leaves a new picture blank for its first frame. |
+| `K.Portal(region)` | The portal in the theme's colour. |
 | `K.Num`, `K.Check`, `K.Slab`, `K.Toggle`, `K.Btn` | Rolling number, self-drawing check, stretching mark, switch, and a button that already presses, lights and hovers. |
 
 `M` is `RX3/Motion.lua`, `K` is in `RX3/Interface.lua`, and the imp, seal, clock, tray and
@@ -65,6 +69,8 @@ flying light are in `RX3/Art.lua`.
 - Nothing runs at rest, while hidden or in combat. `M.Stop()` ends everything.
 - Never scale a frame that holds text. Grow the picture, fade the words.
 - A picture that turns needs a file of its own, with clear space around it.
+- Colour a white copy of a picture. WoW's grey filter (`SetDesaturated`) loses half the light.
+  The tab films and the portal have `tabs_tint`, `tabs_glow` and `portal_tint` for this.
 - Times that must not change: 8 s ride, 24 s flight, 6 s replay, 1.6 s portal, 0.65 s guard.
 
 ## If something looks wrong in the real game
@@ -78,4 +84,5 @@ The offline tests can't see how WoW draws. Fix the one place below and leave tim
 | Tap light shows past a round corner | `STRIPS` in `Interface.lua` |
 | A number is cut while it rests | The height given to that `K.Num` |
 | Everything stutters in a city | `A.Arc`, which has 60 bars, first |
+| A picture blinks out for a moment | Add its file to the `M.Warm` list |
 | A picture is missing or green | Exit WoW fully. New files need a restart |

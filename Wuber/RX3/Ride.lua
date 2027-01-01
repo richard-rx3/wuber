@@ -267,7 +267,7 @@ local function phoneDrivers(state)
     local count
     local waiting=asking and not any
     local swirl=pic("swirl",142,cy-46,92,92,nil,{z=-2,alpha=0,turn=age*2.4})
-    K.Hue(swirl)
+    K.Portal(swirl)
     do
         local move=K.Mover(swirl,0,0)
         local sy,sr,wide=cy,68,waiting and 1 or 0
@@ -639,7 +639,7 @@ function pages.Ride()
             local top=y+70+(i-1)*step
             local on=p==V.place
             btn("route"..i,x,top,w,step-3,"",on and "pick" or "bare",{r=10,on=on,act=function() W.Pick(p) end,
-                hint=p.name..": "..(p.kind or "place").." in "..(p.zone or p.name),draw=function()
+                hint=p.name..": "..(p.kind or "place")..(p.zone and p.zone~=p.name and " in "..p.zone or ""),draw=function()
                     local cy=top+(step-3)/2-12
                     local kind=(p.kind or "place"):gsub("^%l",string.upper)
                     text(p.name,x+12,cy,w*.56,22,14,on and "accent" or "text",{b=true,name=true})

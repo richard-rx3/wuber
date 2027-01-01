@@ -400,6 +400,7 @@ local function make()
     table.insert(UISpecialFrames, "WuberPractice")
     f.phone = P.Build(f)
     f.phone.home:SetScript("OnClick",leave)
+    W.PickupScene.Warm(f)
     f.status = words(f, LEFT, 49, SPACE, 20, 12, true)
     f.bars = {}
     for i = 1, 6 do f.bars[i] = block(f, "ARTWORK", LEFT+(i-1)*55, 75, 49, 3) end

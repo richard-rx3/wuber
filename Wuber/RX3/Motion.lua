@@ -17,6 +17,21 @@ local awake=false
 -- Motion off in Theme Studio, or Quiet mode. Both show each change at once.
 function M.Still() return W.ReduceMotion() end
 
+-- WoW reads a picture from disk the first time it is painted, so a new sheet is blank
+-- for a frame: the drake blinked out in mid-air. One unseen unit of each keeps them ready.
+function M.Warm(parent,files)
+    local f=CreateFrame("Frame",nil,parent)
+    f:SetSize(1,1)
+    f:SetPoint("CENTER")
+    for _,name in ipairs(files) do
+        local t=f:CreateTexture(nil,"BACKGROUND")
+        t:SetAllPoints(f)
+        t:SetTexture("Interface\\AddOns\\Wuber\\Media\\"..name)
+        t:SetAlpha(.003)
+    end
+    return f
+end
+
 local function at(o,t)
     local d=t-o.t
     if d<0 then d=0 end

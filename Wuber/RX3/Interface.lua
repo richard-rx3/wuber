@@ -18,6 +18,7 @@ local K={}
 W.Kit=K
 local L,P,M=W.L,W.Phone,W.Motion
 local WHITE,BLACK={1,1,1},{0,0,0}
+local DIR="RX3Next\\"
 local floor,min,max,abs=math.floor,math.min,math.max,math.abs
 local f,cur,drawing
 local function none() end
@@ -132,7 +133,6 @@ function K.Pic(name,x,y,w,h,c,o)
     local t=take(cur.pics,newPic)
     t:SetDrawLayer(o and o.layer or "ARTWORK",o and o.z or 0)
     if t.turned then t:SetRotation(0) t.turned=nil end
-    if t.gray then t:SetDesaturated(false) t.gray=nil end
     if o and o.file then
         t:SetTexture("Interface\\AddOns\\Wuber\\Media\\"..o.file)
         local e=o.cell
@@ -147,13 +147,18 @@ function K.Pic(name,x,y,w,h,c,o)
     t:Show()
     return t
 end
--- The portal picture is purple. Other themes take its light and their own colour.
-function K.Hue(t)
-    local C=W.palette
-    if C.name=="Classic" or C.name=="Arcane Plasma" then return end
-    t:SetDesaturated(true)
-    t:SetVertexColor(C.accent[1],C.accent[2],C.accent[3],1)
-    t.gray=true
+-- The portal and the tab films are painted purple, for Classic and Arcane Plasma.
+-- Every other theme colours a white copy of them. WoW's own grey filter loses
+-- more than half the light, so never use SetDesaturated here.
+function K.Purple()
+    local n=W.palette.name
+    return n=="Classic" or n=="Arcane Plasma"
+end
+function K.Portal(t)
+    local C,own=W.palette,K.Purple()
+    t:SetTexture("Interface\\AddOns\\Wuber\\Media\\"..(own and "portal_still" or "RX3Next\\portal_tint"))
+    local c=own and WHITE or mix(C.accent,WHITE,C.light and 0 or .2)
+    t:SetVertexColor(c[1],c[2],c[3],1)
 end
 function K.Here() return cur end
 -- Moves a region or group that was drawn into the current container.
@@ -736,6 +741,8 @@ function K.Field(id,x,y,w,h,value,o)
     if a:GetText()~=value and (fresh or a.given~=value) then
         a.changed=nil
         a:SetText(value)
+        -- A long line shows its start, not its end.
+        if not a:HasFocus() then a:SetCursorPosition(0) end
     end
     a.given=value
     a.changed,a.submit,a.hint=o.changed,o.submit,o.hint
@@ -894,17 +901,26 @@ local function tabPicture(tab,x,y,active)
         return
     end
     local still=K.Pic("tab_"..tab:lower(),x+33.5,y+5,22,22,active and "accent" or "muted")
-    local film=K.Pic(nil,x+22,y-6.5,45,45,nil,{file="rx3_tabs_anim",z=1,alpha=0})
-    K.Hue(film)
+    -- Away from the purple themes the film is two layers: the theme's colour, and
+    -- over it the green eyes, the gold mark and the sparks.
+    local own=K.Purple()
+    local film=K.Pic(nil,x+22,y-6.5,45,45,not own and "accent" or nil,{file=own and "rx3_tabs_anim" or DIR.."tabs_tint",z=1,alpha=0})
+    local glow=not own and K.Pic(nil,x+22,y-6.5,45,45,nil,{file=DIR.."tabs_glow",z=2,alpha=0,add=true})
     -- A finger on the tab pushes its picture down two units.
-    local moveStill,moveFilm=K.Mover(still,0,0),K.Mover(film,0,0)
-    M.Bind("p:"..tab,0,"release",function(v) moveStill(x+33.5,y+5+2*v) moveFilm(x+22,y-6.5+2*v) end,.01)
+    local moveStill,moveFilm,moveGlow=K.Mover(still,0,0),K.Mover(film,0,0),glow and K.Mover(glow,0,0)
+    M.Bind("p:"..tab,0,"release",function(v)
+        moveStill(x+33.5,y+5+2*v) moveFilm(x+22,y-6.5+2*v)
+        if glow then moveGlow(x+22,y-6.5+2*v) end
+    end,.01)
     M.Since(t,28/30,function(k)
-        if k>=1 then film:SetAlpha(0) still:SetAlpha(1) return end
+        local on=k<1 and 1 or 0
+        film:SetAlpha(on) still:SetAlpha(1-on)
+        if glow then glow:SetAlpha(on) end
+        if k>=1 then return end
         local n=ANIM[tab]+floor(k*28)
         local l,top=(n%10)*102+3,floor(n/10)*102+3
         film:SetTexCoord(l/1024,(l+96)/1024,top/1024,(top+96)/1024)
-        film:SetAlpha(1) still:SetAlpha(0)
+        if glow then glow:SetTexCoord(l/1024,(l+96)/1024,top/1024,(top+96)/1024) end
     end)
 end
 local function phoneTabs()
@@ -1066,6 +1082,8 @@ local function make()
     f.phone.home:SetScript("OnClick",function() if not InCombatLockdown() then U.Close() end end)
     U.phone=f.phone
     U.window=shell(function(s) s:SetSize(510,570) return W.Window.Build(s) end)
+    -- Pictures that first show up in the middle of a move.
+    M.Warm(f,{DIR.."imp_acts",DIR.."imp_point",DIR.."imp_jump",DIR.."spin_food",DIR.."spin_water",DIR.."ripple",DIR.."star"})
     -- The page is cut off at the phone's edge while it slides.
     local cut=CreateFrame("Frame",nil,f)
     cut:SetFrameLevel(f:GetFrameLevel()+2)

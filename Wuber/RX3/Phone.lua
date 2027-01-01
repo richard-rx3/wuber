@@ -303,22 +303,24 @@ function P.Paint(p,stage)
     p.signal:SetAlpha(stage=="LIVE" and 1 or .46)
     p.portal:SetAlpha(stage=="OFF" and .48 or 1)
 end
+local BOLD={b=true}
 -- The island in the RX3 Next pages. stage: words, width, on (something is running), paused.
 function P.Stage(p,stage)
     local c,w,M=W.palette,p.frame:GetWidth(),W.Motion
     p.mode:SetText(stage[1])
     if stage.paused then p.mode:SetTextColor(.976,.773,.243) else p.mode:SetTextColor(.95,.93,1) end
+    -- The words keep their full width while the island grows, so they never end in dots.
+    local need=math.ceil(W.Kit.Width(stage[1],11,BOLD))+2
     M.Bind("island",stage[2],"pop",function(iw)
         place(p.island,p.status,(w-iw)/2,9,iw,25)
         p.pill.width,p.pill.height=iw,25
         fill(p.pill,.012,.008,.031,1)
-        place(p.mode,p.island,26,0,iw-34,25)
+        local room=math.max(iw-34,need)
+        place(p.mode,p.island,26+(iw-34-room)/2,0,room,25)
     end,.05)
     place(p.portal,p.island,5,1.5,22,22)
     M.Run("island",.8,0,function(k) p.portal:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0) end)
-    p.portal:SetDesaturated(false)
-    p.portal:SetVertexColor(1,1,1,1)
-    W.Kit.Hue(p.portal)
+    W.Kit.Portal(p.portal)
     p.portal:SetAlpha(stage.on and 1 or .5)
     p.signal:SetVertexColor(unpack(c.text))
     p.signal:SetAlpha(stage.on and 1 or .42)

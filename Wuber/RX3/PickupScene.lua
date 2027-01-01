@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Read-only renderer for two fictional flights and the simulated booking strip.
 local _,W=...
-local M=W.Module("RX3.PickupScene",{"RX3.PickupData","Theme.Tokens"})
+local M=W.Module("RX3.PickupScene",{"RX3.PickupData","RX3.Motion","Theme.Tokens"})
 W.PickupScene=M
 local P=W.PickupData
 local ROOT="Interface\\AddOns\\Wuber\\Media\\"
@@ -64,6 +64,10 @@ local function move(t,x,y,value)
     end
     if not t:IsShown() then t:Show() end
 end
+-- The terrain and every drake sheet, loaded before the flight needs them.
+local SHEETS={"Pickup\\map"}
+for i=1,5 do SHEETS[i+1]="Pickup\\sheet"..i end
+function M.Warm(parent) return W.Motion.Warm(parent,SHEETS) end
 function M.New(parent,width)
     local map=CreateFrame("Frame",nil,parent)
     map:SetPoint("TOPLEFT",parent,"TOPLEFT",0,0)
@@ -73,6 +77,7 @@ function M.New(parent,width)
         drake=tex(0),fx=tex(1),warp=tex(2),dest=tag(map,94,"dest"),driver=tag(map,76,"driver"),
         you=tag(map,146,"you")}
     s.land:SetAllPoints(map)
+    M.Warm(map)
     for i=1,101 do
         local t=tex(-4)
         t:SetTexture(ROOT.."circle")
