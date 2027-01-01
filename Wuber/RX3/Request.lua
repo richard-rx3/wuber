@@ -2,7 +2,7 @@
 -- Dedicated, login-created secure controls. No protected children of the
 -- movable window. The only macro is a fixed whisper to a validated sender.
 -- A bound button stays shown, in place, while the page under it is redrawn.
--- Hold marks every button unproven, Bind proves it again, Sweep clears the rest.
+-- Hold disarms it. Bind stages a check. Only a finished draw arms it in Sweep.
 local _, W = ...
 local R = W.Module("RX3.Request", {"RX3.Services", "RX3.Interface"})
 W.Request=R
@@ -35,7 +35,7 @@ local function erase(b)
     b:SetAttribute("type1",nil)
     b:SetAttribute("macrotext1",nil)
     b.action,b.check,b.hint=nil,nil,nil
-    b.msg,b.box,b.kept=nil,nil,nil
+    b.msg,b.box,b.pending=nil,nil,nil
 end
 function R.Clear()
     if InCombatLockdown() then return end
@@ -46,12 +46,13 @@ end
 -- Without its check a held button sends nothing, even if a page fails to draw.
 function R.Hold()
     if InCombatLockdown() then return end
-    for _,b in ipairs(pool) do b.check,b.kept=nil,nil end
+    for _,b in ipairs(pool) do b.check,b.pending=nil,nil end
 end
 function R.Sweep()
     if InCombatLockdown() then return end
     for _,b in ipairs(pool) do
-        if (b.bound or b.action) and not b.kept then erase(b) end
+        if b.bound and b.pending then b.check,b.pending=b.pending,nil
+        elseif b.bound or b.action then erase(b) end
     end
 end
 local function before(b)
@@ -84,7 +85,12 @@ local function make()
     b:SetScript("PreClick",before)
     b:SetScript("PostClick",after)
     b:SetScript("OnEnter",function(self)
-        if self.hint and U.status then U.status:SetText(self.hint) end
+        if not self.hint or not U.status then return end
+        U.status:SetText(self.hint)
+        -- Keep the request instructions instead of showing a partial command.
+        if U.tab=="Board" and U.status:GetStringWidth()>U.status:GetWidth() then
+            U.status:SetText(U.last or "")
+        end
     end)
     b:SetScript("OnLeave",function()
         if U.status then U.status:SetText(U.last or "") end
@@ -140,8 +146,9 @@ function R.Bind(i,x,y,w,h,row,check,action,native,look)
         b.box=box
     end
     paint(b,w,h,look)
-    b.check,b.action,b.hint,b.kept=check,action,msg,true
+    b.action,b.hint=action,msg
     if b.msg~=msg then
+        b.msg=nil
         b:SetAttribute("macrotext1",msg)
         b:SetAttribute("type1","macro")
         b.msg=msg
@@ -155,6 +162,7 @@ function R.Bind(i,x,y,w,h,row,check,action,native,look)
         b.bound=true
         b:Show()
     end
+    b.pending=check
     U.controls["request"..i]=b
     return b
 end

@@ -95,26 +95,26 @@ local function offer(row,picked)
     local n=row.slot
     local name=row.name:gsub("-"," ")
     local b=pill("row"..n,26,324+(n-1)*34,324,32,"",function() B.Pick(row) end,picked and "pick" or "card",
-        name..": "..row.queue.." ahead, "..row.minutes.." min each")
+        name,": "..row.queue.." ahead, "..row.minutes.." min each")
     U.Row(b,"~"..row.eta.." min",name,row.queue.." ahead",picked)
 end
 -- The wait clock goes here in step 4. Until then the pick is spelled out.
 local function readout(row)
     label(26,140,324,24,"YOUR PICK",12,"accent",true,"CENTER")
     label(26,166,324,54,"~"..row.eta.." min",40,"text",true,"CENTER")
-    label(26,222,324,28,(row.name:gsub("-"," ")),18,"text",true,"CENTER")
+    label(26,222,324,28,(row.name:gsub("-"," ")),18,"text",true,"CENTER",true)
     label(26,250,324,22,row.queue.." ahead, "..row.minutes.." min each",13,"muted",false,"CENTER")
 end
 local function empty(state)
     local waiting=state.age<10
     if not state.pick then U.Pic(164,190,48,48,"summon","accent") end
     local title,body
-    if waiting then
-        title="Asking drivers"
-        body="Ready Warlocks have 10 seconds to answer. Nobody is booked."
-    elseif state.found>0 then
+    if state.found>0 then
         title="This page is empty"
         body="Every driver here is hidden. See the next page."
+    elseif waiting then
+        title="Asking drivers"
+        body="Ready Warlocks have 10 seconds to answer. Nobody is booked."
     elseif state.age>=45 then
         title="Results expired"
         body="Search again to see who is still ready."
@@ -122,15 +122,14 @@ local function empty(state)
         title="No one answered"
         body="Nobody is ready here right now. Try again in a moment, or pick a busier place."
     end
-    label(26,312,324,32,title,20,"text",true,"CENTER")
-    label(46,346,284,46,body,13,"muted",false,"CENTER",true)
+    local y=state.found>0 and 340 or 312
+    label(26,y,324,32,title,20,"text",true,"CENTER")
+    label(46,y+34,284,46,body,13,"muted",false,"CENTER",true)
 end
 local function results(state)
     local place=state.place.name
     label(26,88,126,36,place,15,"accent",true,"LEFT",true)
     pill("changeBoard",158,88,78,36,"Change",function() B.Open(place,false) end,"card","Pick another place. This ends the search.")
-    pill("mode",244,88,106,36,state.draft and "Draft" or "One click",B.Mode,
-        state.draft and "pick" or "card",state.draft and "Draft: you press Enter to send." or "One click sends one whisper.")
     if state.pick then readout(state.pick) end
     if state.found>0 then
         label(30,300,170,20,state.found==1 and "1 driver answered" or state.found.." drivers answered",13,"text",true)
@@ -146,15 +145,18 @@ local function results(state)
     if #state.rows==0 then empty(state) end
     local row=state.pick
     local ignore=pill("ignore",26,466,74,48,"Ignore",function() if row then B.Ignore(row) end end,"card",
-        row and "Hide "..(row.name:gsub("-"," ")).." until you undo it in Quiet tools." or "Pick a driver first.")
+        row and "Hide "..(row.name:gsub("-"," ")) or "Pick a driver first.",
+        row and " until you undo it in Quiet tools.")
     if not row then ignore.caption:SetTextColor(unpack(W.palette.muted)) end
-    B.Request(112,466,238,48)
+    local draft=B.Request(112,466,238,48)
+    pill("mode",244,88,106,36,draft and "Draft" or "One click",B.Mode,
+        draft and "pick" or "card",draft and "Draft: you press Enter to send." or "One click sends one whisper.")
     local again=state.remaining>0 and "Search again in "..state.remaining.."s" or "Search again"
     pill("findLive",26,521,216,34,again,B.Find,state.remaining==0 and state.found==0 and "gold" or "card",
         "Clear these results and send one new search.")
     pill("boardStop",250,521,100,34,"Stop",function() W.Show("Home") end,"card","Clear the results and go back.")
     U.LowHint()
-    tell(state.draft and "Draft opens a whisper in chat. Enter sends it." or "Request sends one real whisper. It isn’t a booking.")
+    tell(draft and "Draft opens a whisper in chat. Enter sends it." or "Request sends one real whisper. It isn’t a booking.")
 end
 
 function W.Pages.Board()

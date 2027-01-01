@@ -234,6 +234,7 @@ local function picked(now)
 end
 function B.Pick(row)
     if not active(row,GetTime()) then U.Draw("Result expired.") return end
+    if ctx.pick==row.index then return end
     ctx.pick,ctx.hold=row.index,nil
     U.Draw(ctx.notice)
 end
@@ -291,6 +292,7 @@ function B.Page(delta)
     U.Draw()
 end
 -- One Request for the page. It always names the driver it will whisper.
+-- Return the actual mode so even a failed secure bind shows Draft instructions.
 function B.Request(x,y,w,h)
     local now=GetTime()
     local row=picked(now)
@@ -303,7 +305,7 @@ function B.Request(x,y,w,h)
     if not row then
         face("Request",now-ctx.sent<WINDOW and "No driver picked yet" or "Search again below","card",
             nil,nil,"Pick a driver first.")
-        return
+        return ctx.draft
     end
     local tail=", about "..row.eta.." min"
     local function named(t) return U.Shorten(t,(row.name:gsub("-"," ")),tail,w-15) end
@@ -312,7 +314,7 @@ function B.Request(x,y,w,h)
         local b=face(wait>0 and "Wait "..wait.."s" or "Request a summon","","card",nil,nil,
             "One whisper at a time. This opens again by itself.")
         b.sub:SetText(named(b.sub))
-        return
+        return ctx.draft
     end
     local function valid()
         local t=GetTime()
@@ -328,7 +330,9 @@ function B.Request(x,y,w,h)
     if not ctx.draft then
         local b=R.Bind(1,x,y,w,h,row,valid,function() asked(false) end,true,
             {title="Request a summon",sub=" ",fill="gold",ink="ink"})
-        if b then b.sub:SetText(named(b.sub)) return end
+        if b then b.sub:SetText(named(b.sub)) return false end
+        -- A timer must never turn a visible draft into a one-click action.
+        ctx.draft=true
     end
     local b=face("Draft a whisper","","gold","request1",function()
         if not valid() then U.Draw("Result unavailable. Search again.") return end
@@ -336,6 +340,7 @@ function B.Request(x,y,w,h)
         else U.Message("Chat unavailable. Check your chat settings.") end
     end,"Opens a whisper in chat. Enter sends it.")
     b.sub:SetText(named(b.sub))
+    return true
 end
 
 -- Local clock only. No retries, passive polling of players or heartbeats.

@@ -61,6 +61,13 @@ do
     b.Hide=nil
     assert(hides==0,"Request was hidden "..hides.." times while the seconds ticked")
     assert(request(r)==b and place(b)==at and r.env.registered==shown)
+    reply("Mira Dusk",1,4) -- the page redraws with a second row during the press
+    local q=H.rect(b)
+    assert(r:hold(q.l+q.w/2,q.b+q.h/2,2,"LeftButton",function()
+        assert(request(r)==b and place(b)==at and #r.W.Board.State().rows==2)
+        assert(#w.whispers==0 and #w.macros==0,"Request fired before release")
+    end)==b)
+    assert(#w.macros==1 and #w.whispers==1 and w.whispers[1].to=="Ash Ember" and w.whispers[1].text==line)
     check(w)
 end
 
@@ -119,7 +126,10 @@ do
     reply("Ash Ember",0,3)
     w:advance(1)
     local b=assert(request(r))
-    w:advance(45)
+    w:advance(43)
+    local q=H.rect(b)
+    assert(r:hold(q.l+q.w/2,q.b+q.h/2,2)==b)
+    assert(#w.macros==0 and #w.whispers==0,"A hold released after expiry sent a whisper")
     assert(not request(r) and not b:GetAttribute("macrotext1") and not b:IsVisible())
     check(w)
 end
@@ -153,6 +163,73 @@ for _,name in ipairs({"Wwwwwwwwwwwwwwww Mmmmmmmmmmmmmmmm",("\197\181"):rep(16)..
     local words=assert(request(r)).sub:GetText()
     local cut=assert(words:match("^(.-)\226\128\166, about 100 min$"),words)
     assert(#cut>8 and name:sub(1,#cut)==cut and not name:sub(#cut+1,#cut+1):find("[\128-\191]"),"Cut through a letter: "..words)
+    check(w)
+end
+-- A redraw that stops after binding never arms a partial or unnamed button.
+do
+    local w,r,reply=searching()
+    reply("Ash Ember",0,3)
+    reply("Mira Dusk",1,4)
+    w:advance(1)
+    local b,ui=assert(request(r)),r.W.UI
+    local shorten=ui.Shorten
+    ui.Shorten=function(t,...)
+        if t==b.sub then error("interrupted label") end
+        return shorten(t,...)
+    end
+    local ok,reason=pcall(r.W.Board.Pick,r.W.Board.State().rows[2])
+    ui.Shorten=shorten
+    assert(not ok and tostring(reason):find("interrupted label",1,true))
+    if b:IsVisible() then r:click(b) end
+    assert(#w.macros==0 and #w.whispers==0,"An incomplete redraw armed Request")
+    ui.Draw()
+    assert(target(r)=="/w Mira-Dusk "..line)
+    click(r,"request1")
+    assert(#w.whispers==1 and w.whispers[1].to=="Mira Dusk")
+    check(w)
+end
+
+-- Re-selecting the automatic pick must not shorten its guard.
+do
+    local w,r,reply=searching()
+    reply("Ash Ember",0,3)
+    reply("Mira Dusk",1,4)
+    w:advance(.3)
+    click(r,"row1")
+    assert(not request(r),"Tapping the current row bypassed the guard")
+    click(r,"ignore")
+    assert(r.W.Board.State().found==2 and #w.whispers==0)
+    w:advance(.7)
+    assert(target(r)=="/w Ash-Ember "..line)
+    click(r,"ignore")
+    click(r,"row2")
+    click(r,"ignore")
+    assert(not request(r) and r.W.Board.State().found==1)
+    w:advance(1)
+    assert(target(r)=="/w Mira-Dusk "..line)
+    check(w)
+end
+
+-- If a client rejects the secure control, the mode and instructions must
+-- agree with the actual Draft button. A later tick cannot switch it to send.
+for _,failure in ipairs({"error","false"}) do
+    local w,r,reply=searching()
+    local register=r.env.RegisterStateDriver
+    r.env.RegisterStateDriver=function()
+        if failure=="error" then error("state driver unavailable") end
+        return false
+    end
+    reply("Ash Ember",0,3)
+    w:advance(1)
+    local ui=r.W.UI
+    assert(request(r) and not request(r):IsProtected())
+    assert(ui.controls.mode.caption:GetText()=="Draft" and ui.last:find("Enter",1,true),
+        "One-click instructions shown for a draft")
+    r.env.RegisterStateDriver=register
+    w:advance(1)
+    assert(r.W.Board.State().draft and not request(r):IsProtected() and not target(r))
+    click(r,"request1")
+    assert(r.chatBox=="/w Ash-Ember "..line and #w.macros==0 and #w.whispers==0)
     check(w)
 end
 print("PASS one Request button: stays put, follows the pick, waits .65s, keeps every cooldown and fails closed")

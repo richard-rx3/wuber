@@ -77,7 +77,8 @@ local function enter(self)
     if self.tint then self.fill:SetColorTexture(unpack(W.palette[self.tint])) end
     if U.status and self.hint and self.hint~="" then
         U.hover=self
-        U.status:SetText(self.hint)
+        if self.hintTail then U.Shorten(U.status,self.hint,self.hintTail,U.status:GetWidth())
+        else U.status:SetText(self.hint) end
     end
 end
 local function leave(self)
@@ -115,10 +116,10 @@ local function face(t,x,y,w,h,label,size,colour,bold,align)
     t:SetTextColor(unpack(W.palette[colour]))
     fit(t,L(label),size,bold,w,h,false)
 end
-function U.Pill(id,x,y,w,h,label,fn,style,hint)
+function U.Pill(id,x,y,w,h,label,fn,style,hint,hintTail)
     local b=pool(U.buttons,newButton)
     place(b,x,y,w,h)
-    b.action,b.hint=fn,hint or L(label)
+    b.action,b.hint,b.hintTail=fn,hint or L(label),hintTail
     b.bg=style or "card"
     b.tint=b.bg=="gold" and "gold" or b.bg=="accent" and "accent" or "hover"
     b.fill:SetRadius(math.min(h/2,20))
@@ -245,7 +246,7 @@ local function recycle(keep)
                 a:ClearFocus()
                 a:SetText("")
             elseif items==U.buttons then
-                a.action,a.hint=nil,nil
+                a.action,a.hint,a.hintTail=nil,nil,nil
                 a.caption:SetText("")
             elseif items==U.labels then
                 a:SetText("")
@@ -361,9 +362,9 @@ function U.Draw(msg)
         U.status=U.Label(26,525,324,49,"",11,"muted",false,"LEFT",true)
     end
     W.Pages[U.tab]()
-    if W.Request then W.Request.Sweep() end
     if expanded then W.Pages.Fold() end
     if msg then U.Message(msg) end
+    if W.Request then W.Request.Sweep() end
 end
 function U.Open(tab,msg)
     if not f then make() end

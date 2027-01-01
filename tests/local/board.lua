@@ -185,4 +185,44 @@ end
 run("enUS",1280,720)
 run("enUS",390,412)
 run("deDE",1024,768)
+
+-- The pick identifies even two drivers with the same shortened first name.
+-- A page emptied by Ignore must still fit its heading below the pager.
+do
+    local w=H.NewWorld({frameStep=.1})
+    local r=w:addClient("Emil Rider",{class="ROGUE",spot="Ratchet",faction="Horde",
+        screenW=390,screenH=412,prepare=visibility})
+    w:advance(4)
+    r.env.JoinChannelByName("WuberRX3PvE")
+    w:advance(1)
+    r:slash("/wuber network Ratchet")
+    click(r,"findLive")
+    w:advance(.2)
+    local first=("W"):rep(16).." "
+    local wide,other=first..("M"):rep(16),first..("N"):rep(16)
+    local query=assert(w.addonLog[1]).text
+    for _,name in ipairs({"Mira Dusk","Ash Ember","Osric Vane",other,wide}) do
+        r:fire("CHAT_MSG_ADDON","RX3PV460",query..":9:10","WHISPER",name)
+    end
+    w:advance(1)
+    click(r,"row4")
+    assert(#r:findText(other,false,true)==1)
+    click(r,"more")
+    click(r,"row1")
+    assert(#r:findText(wide,false,true)==1 and #r:findText(other,false,true)==0)
+    assert(r.W.Board.State().pick.eta==100)
+    for _,id in ipairs({"row1","ignore","request1"}) do
+        local b=assert(r.W.UI.controls[id])
+        assert(r:hoverOn(b)==b)
+        check(r)
+        r:moveMouse(32,32)
+    end
+    click(r,"ignore")
+    click(r,"more")
+    assert(#r:findText("This page is empty")==1 and r.W.Board.State().found==4)
+    w:advance(10)
+    check(r)
+    click(r,"more")
+    assert(#r.W.Board.State().rows==4 and r.W.UI.controls.request1)
+end
 print("PASS live board, driver checks, phone controls, pagination and secure hit areas")
