@@ -1,350 +1,323 @@
-// Text, highlight rectangles and timestamps for the offline wiki guide.
+// Highlights use 4.7.0 Phone coordinates. Timed transcripts belong to the archived 4.6.0 films.
 const walkthrough = {
   "steps": {
     "rider": [
       [
         "home",
-        "Find a live driver",
-        "Open /wuber home and choose Ratchet. The gold button opens the search screen.",
+        "Join at Ratchet",
+        "Open /wuber network Ratchet. Join makes your name visible to channel members. It starts no search.",
         [
-          26,
-          298,
-          324,
-          62
-        ]
-      ],
-      [
-        "join",
-        "Join the test channel",
-        "Others in the channel can see your name. Joining alone starts no search.",
-        [
-          268,
-          179,
-          74,
-          34
+          272,
+          404,
+          72,
+          35
         ]
       ],
       [
         "ready",
         "Find drivers",
-        "Share your destination with the channel. Ready drivers have ten seconds to answer.",
+        "Tap the seal to share your character and destination with the channel. The driver must be online at the same place.",
         [
-          134,
-          466,
-          216,
-          46
+          143,
+          227,
+          90,
+          93
         ]
       ],
       [
         "search",
         "Wait for replies",
-        "Results appear as drivers answer. Use Stop to end the search.",
+        "Ready drivers have 10 seconds to respond. You can search again after 12 seconds.",
         [
-          122,
-          239,
-          132,
-          132
+          114,
+          133,
+          148,
+          152
         ]
       ],
       [
-        "results",
-        "Compare the waits",
-        "Brenna has two riders ahead of you. At three minutes each, your summon is about nine minutes away.",
+        "drivers",
+        "Compare wait times",
+        "Brenna has two riders ahead at three minutes each. Including your summon, that’s about nine minutes. Select her row.",
         [
           26,
-          186,
+          358,
           324,
-          70
+          32
         ]
       ],
       [
-        "results",
-        "Switch to Draft mode",
-        "Request attempts a real whisper in one-click mode. Tap One-click mode to review before sending.",
+        "drivers",
+        "Choose Draft",
+        "One click attempts a real whisper. Switch to Draft if you want to review the message first.",
         [
-          222,
-          136,
-          128,
-          35
+          244,
+          88,
+          106,
+          36
         ]
       ],
       [
         "draft-mode",
-        "Draft your whisper",
-        "Check the character and the destination. Only ask a tester who agreed to take part.",
+        "Check the name",
+        "Choose Draft a whisper for Brenna. Opening the draft starts the request cooldown.",
         [
-          256,
-          200,
-          87,
-          42
+          112,
+          466,
+          238,
+          48
         ]
       ],
       [
         "draft",
-        "Send from WoW chat",
-        "Press Enter to send the draft or Escape to discard it. Opening a draft starts the cooldown.",
+        "Review your whisper",
+        "Use Enter to send in WoW or Escape to cancel. We’ll follow the sent message.",
         [
-          26,
-          329,
+          25,
+          323,
           324,
-          42
+          54
         ]
       ],
       [
         "asked",
-        "Read the tick",
-        "Wuber saw the matching outgoing whisper. Check chat for a reply and handle the invite and summon in WoW.",
+        "Check the outgoing message",
+        "The tick means your game saw a matching outgoing whisper. Look for the reply in chat. The driver still needs to invite you.",
         [
-          26,
-          329,
+          25,
+          316,
           324,
-          42
-        ]
-      ],
-      [
-        "asked",
-        "Back to drivers",
-        "The list expires 45 seconds after the search. Done clears the receipt. Neither action recalls a whisper.",
-        [
-          134,
-          466,
-          216,
-          46
+          62
         ]
       ],
       [
         "updated",
-        "Check the new wait",
-        "Brenna changed the queue to one. A fresh search now shows about six minutes. Stop the search when finished.",
+        "Refresh the estimate",
+        "After one rider finishes, a new search shows about six minutes. A search never reserves a place.",
         [
           26,
-          186,
+          358,
           324,
-          70
+          32
         ]
       ]
     ],
     "driver": [
       [
         "duty",
-        "Join as a driver",
-        "Type /wuber duty Ratchet and check your summon point. Join makes your name visible to channel members.",
+        "Join as a Warlock",
+        "Open /wuber duty Ratchet. Check your class, Soul Shards and combat state. Choose Join to enter the shared channel.",
         [
-          268,
-          160,
-          74,
-          34
-        ]
-      ],
-      [
-        "shard",
-        "Check your Soul Shards",
-        "A Warlock needs a shard, a usable Ritual and a clear combat check. Get ready before confirming.",
-        [
-          136,
-          209,
-          104,
-          48
+          272,
+          406,
+          72,
+          35
         ]
       ],
       [
         "joined",
-        "Count riders ahead",
-        "Tap plus twice for two riders already waiting. Update the queue yourself as it changes.",
+        "Set the queue",
+        "Use the plus button twice to record two riders ahead. Only count actual riders in a real shift.",
         [
-          136,
-          298,
-          40,
-          36
+          74,
+          220,
+          38,
+          42
         ]
       ],
       [
         "queue-two",
-        "Set minutes per summon",
-        "Raise the pace to three minutes. Include your setup time. The next rider will see about nine minutes.",
+        "Set your pace",
+        "Raise the time per summon to three minutes. The next rider’s estimate changes from six to nine minutes.",
         [
-          302,
-          298,
-          40,
-          36
+          306,
+          220,
+          38,
+          42
         ]
       ],
       [
         "pace",
-        "Confirm the pickup",
-        "Check the actual location, Ritual and two willing helpers. Wuber cannot verify your helpers.",
+        "Confirm readiness",
+        "Check the Ritual, your location and both willing helpers before you confirm.",
         [
           26,
-          382,
+          334,
           324,
-          66
+          58
         ]
       ],
       [
         "confirmed",
         "Go online",
-        "For up to 15 minutes your add-on can answer matching searches with your wait. Keep this screen open.",
+        "Keep the inbox open. An available Warlock replies to matching searches for up to 15 minutes.",
         [
-          134,
+          26,
           466,
-          216,
-          46
+          324,
+          48
         ]
       ],
       [
         "waiting",
-        "Watch the inbox",
-        "The ring shows time left. A matching rider whisper appears here while you are available.",
+        "Wait for a request",
+        "Stay Available. The next step shows a fictional rider asking for a summon.",
         [
           26,
-          90,
+          233,
           324,
-          74
-        ]
-      ],
-      [
-        "incoming",
-        "Accept opens a draft",
-        "Check the reply in WoW chat. Press Enter to send it or Escape to discard it. You invite the rider yourself.",
-        [
-          186,
-          221,
-          78,
-          36
-        ]
-      ],
-      [
-        "replied",
-        "Edit the wait",
-        "Replied means Wuber saw the matching outgoing line. Edit wait keeps your shift running.",
-        [
-          262,
-          108,
-          78,
-          38
-        ]
-      ],
-      [
-        "edit",
-        "Reduce the queue",
-        "Tap minus to change two riders ahead to one. Drivers update this count manually.",
-        [
-          192,
-          200,
-          44,
           42
         ]
       ],
       [
-        "change",
-        "Save the new wait",
-        "New searches will show about six minutes. Existing results keep their original estimate.",
+        "incoming",
+        "Draft the reply",
+        "Accept opens your reply in WoW chat. It leaves invitations and summons in your hands.",
         [
-          134,
-          466,
-          216,
-          46
-        ]
-      ],
-      [
-        "saved",
-        "Pause with Busy",
-        "Busy, Away and DND clear the inbox. The shift clock continues. Choose Available with DND off to resume.",
-        [
-          107,
-          477,
-          81,
+          188,
+          290,
+          80,
           36
         ]
       ],
       [
-        "paused",
-        "Stop live",
-        "End the shift and check the summary. Leave the channel separately with /leave WuberRX3PvE.",
+        "reply",
+        "Send or cancel",
+        "Escape discards the draft. Send it unchanged with Enter and check both chat windows.",
         [
-          249,
-          172,
-          101,
+          26,
+          282,
+          321,
+          60
+        ]
+      ],
+      [
+        "replied",
+        "Count the rider",
+        "Add to line increases the queue by one. A reply alone leaves it unchanged.",
+        [
+          188,
+          290,
+          80,
+          36
+        ]
+      ],
+      [
+        "added",
+        "Finish a pickup",
+        "One rider done lowers the count by one. New searches see the changed estimate.",
+        [
+          142,
+          466,
+          208,
+          48
+        ]
+      ],
+      [
+        "reduced",
+        "Finish the second pickup",
+        "Two riders remain. Use One rider done again when the next summon is complete. New searches will show about six minutes.",
+        [142, 466, 208, 48]
+      ],
+      [
+        "saved",
+        "Pause the shift",
+        "Here one rider remains ahead. Busy, Away and DND clear the inbox and pause matching. The clock keeps running.",
+        [
+          110,
+          237,
+          75,
           34
         ]
       ],
       [
-        "ended",
-        "Check in again",
-        "The last place and wait are kept. Confirm your pickup and helpers again before a new shift.",
+        "paused",
+        "End the shift",
+        "Available resumes matching. End shift takes you offline and opens your summary.",
         [
-          134,
+          26,
           466,
-          216,
-          46
+          104,
+          48
+        ]
+      ],
+      [
+        "summary",
+        "Leave the channel",
+        "Check the totals and choose Done. Use /leave WuberRX3PvE separately to leave the shared channel.",
+        [
+          26,
+          466,
+          104,
+          48
         ]
       ]
     ],
     "eats": [
       [
         "eats",
-        "Choose the practice Mage",
-        "Tap Order beside Miarosalind. In WoW, open this page from the Eats tab or type /wuber eats.",
+        "Meet the practice Mage",
+        "Tap Miarosalind’s row. The entire order is simulated in 4.7.0.",
         [
-          267,
-          352,
-          74,
-          37
+          26,
+          360,
+          324,
+          64
         ]
       ],
       [
         "eats-order",
-        "Add a stack of food",
-        "Water starts at one stack. Tap plus beside Conjured Cinnamon Roll to add a second stack.",
+        "Add food to the water",
+        "One stack of water is already selected. Add one stack of cinnamon rolls.",
         [
-          309,
-          241,
-          32,
-          34
+          306,
+          216,
+          38,
+          40
         ]
       ],
       [
         "eats-both",
-        "Check the practice total",
-        "Two stacks at 15 silver each add up to 30 silver. Tap Order for the recap. Your position stays private.",
+        "Check the total",
+        "Two stacks at 15 silver each come to 30 simulated silver. Choose Order for a recap.",
         [
           26,
           466,
           324,
-          46
+          48
         ]
       ],
       [
         "eats-receipt",
-        "Clear the order",
-        "Done clears the cart. No messages, trades, gold or Trip history entries are involved.",
+        "Review both items",
+        "Check the separate quantities. Done resets the tray. No whisper, gold or Trips entry was created.",
         [
-          149,
+          156,
           466,
-          201,
-          46
+          194,
+          48
         ]
       ],
       [
         "eats",
-        "Check your own bags",
-        "Open Bag checklist to count your own food and water. You can pick a meeting point here.",
+        "Open the separate checklist",
+        "Bag checklist is for your own supplies. It does not import the practice order.",
         [
           26,
           466,
           324,
-          46
+          48
         ]
       ],
       [
-        "eats-bags",
-        "Return to Eats",
-        "The back arrow returns to the Mage list. You arrange any real handoff yourself in WoW.",
+        "bags",
+        "Check conjured supplies",
+        "Refresh recounts supported conjured items individually. This checklist uses one category at a time. Arrange any real handoff yourself.",
         [
           26,
-          46,
-          32,
-          32
+          466,
+          156,
+          48
         ]
       ]
     ]

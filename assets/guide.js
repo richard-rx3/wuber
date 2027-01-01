@@ -6,7 +6,7 @@ const guide=(()=>{
  const roles=all('[data-role]'), handset=byId('handset'), target=byId('guide-target')
  const movie=byId('movie'), player=byId('player'), cues=byId('cues'), chapters=byId('chapters')
  const assets='assets/videos/Wuber-RX3-4.6.0-'
- const version='?v=460ls3'
+ const version='?v=470guide1'
  const roleNames={rider:'Rider',driver:'Driver',eats:'Eats'}
  const cuts={
   eats:{file:'Eats',title:'Wuber Eats practice',detail:'24 seconds · Vertical · Silent with captions',lines:walkthrough.eats},
@@ -28,15 +28,15 @@ const guide=(()=>{
   const last=step===steps.length-1
   roles.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.role===role)))
   const watch=byId('watch-guide')
-  watch.href=role==='eats'?'#videos/eats':role==='driver'?'#videos/tour/3':'#videos'
-  watch.textContent=role==='eats'?'Watch the Eats guide':role==='driver'?'Watch the driver guide':'Watch the rider guide'
+  watch.href='#screens/'+role
+  watch.textContent='Compare Phone and Window'
   byId('guide-step').textContent=title
   byId('guide-caption').textContent=body
   byId('guide-back').disabled=step===0
   byId('guide-next').textContent=last?'Restart':'Next'
   byId('guide-count').textContent=(step+1)+' / '+steps.length
   handset.alt=roleNames[role]+' screen. '+title+'.'
-  handset.src='assets/guide/'+image+'.webp'+version
+  handset.src='assets/470/offline/'+image+'.webp'+version
   Object.assign(target.style,{
    left:100*x/376+'%',top:100*y/657+'%',width:100*w/376+'%',height:100*h/657+'%',
    borderRadius:(h<62?40:14)+'px'
@@ -44,7 +44,7 @@ const guide=(()=>{
   target.setAttribute('aria-label',title+'. '+(last?'Restart the demo':'Continue the demo'))
   if(!last){
    const upcoming=new Image()
-   upcoming.src='assets/guide/'+steps[step+1][0]+'.webp'+version
+   upcoming.src='assets/470/offline/'+steps[step+1][0]+'.webp'+version
   }
  }
  function move(nextRole,index){
@@ -145,7 +145,7 @@ const guide=(()=>{
  function results(){
   const rows=[]
   for(const [id,info] of Object.entries(cuts)){
-   rows.push({section:'videos',path:routeFor(id),title:info.title,summary:info.detail,keywords:id+' '+info.file+' video clip '+(id==='eats'?'animated tabs mage food water bag checklist':id==='tour'?'full walkthrough driver rider':'request whisper accept')})
+   rows.push({section:'videos',path:routeFor(id),title:info.title+' · 4.6.0',summary:info.detail,keywords:id+' '+info.file+' video clip '+(id==='eats'?'animated tabs mage food water bag checklist':id==='tour'?'full walkthrough driver rider':'request whisper accept')})
   }
   for(const [at,summary] of walkthrough.eats){
    const label=chapterList.eats.find(pair=>pair[0]===at)?.[1]||''
@@ -163,7 +163,8 @@ const guide=(()=>{
   for(const [name,steps] of Object.entries(walkthrough.steps)){
    steps.forEach(([,title,summary],i)=>rows.push({section:'quick-setup',path:'quick-setup/'+name+'/'+(i+1),title:roleNames[name]+' · '+title,summary,keywords:'phone live screens walkthrough'}))
   }
-  return rows
+  return rows.sort((a,b)=>Number(a.section==="videos")-Number(b.section==="videos"))
  }
  return {open,results,pause:()=>movie.pause()}
 })()
+

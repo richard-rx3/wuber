@@ -1,9 +1,16 @@
 Wuber RX3 player wiki and video credits
 
-Original Wuber interface by Anita Lift and contributors. Guide and
-offline test renders by RX3 Labs. Player names are fictional.
-The Mage, order screens and animated tabs are from the RX3 phone designs.
-The short guides reuse the instrumental track from the RX3 launch kit.
+Original Wuber interface by Anita Lift and contributors. RX3 Labs created
+the guide, 4.7.0 offline examples and cropped in-game captures.
+Player names in the offline examples are fictional.
+The 4.6.0 videos are archived simulations. The short guides reuse
+the instrumental track from the RX3 launch kit.
+
+4.7.0 interface and artwork
+https://github.com/richard-rx3/wuber/tree/release/4.7.0/Wuber
+Texturina font license
+https://github.com/richard-rx3/wuber/blob/release/4.7.0/Wuber/Media/RX3Next/Texturina-OFL.txt
+
 See font-licenses.txt for the Inter and Barlow Condensed licenses.
 World of Warcraft and Blizzard are trademarks of Blizzard Entertainment, Inc.
 This independent project has no affiliation with or endorsement from Blizzard.
@@ -29,3 +36,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
