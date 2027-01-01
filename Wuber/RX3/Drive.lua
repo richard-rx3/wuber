@@ -60,11 +60,14 @@ local function confirm(s,x,y,w,h)
                 disc:SetAlpha(1)
                 move(fx-r,fy-r,2*r,2*r)
             end,.004)
-            local cy=y+face/2
-            pic("ring",x+13,cy-13,26,26,on and "accent" or "muted")
-            K.Check("confirm",on,x+18,cy-8,16)
-            text(on and "Ready confirmed" or "I’m ready to summon",x+50,cy-20,w-60,21,16,not able and "muted" or on and "accent" or "text",BOLD)
-            text("Ritual ready, right spot, 2 helpers with me",x+50,cy+1,w-58,18,12,"muted")
+            -- One step above the disc, so the words stay readable while it spreads.
+            K.Group(x,y,w,face,{up=2},function()
+                local cy=y+face/2
+                pic("ring",x+13,cy-13,26,26,on and "accent" or "muted")
+                K.Check("confirm",on,x+18,cy-8,16)
+                text(on and "Ready confirmed" or "I’m ready to summon",x+50,cy-20,w-60,21,16,not able and "muted" or on and "accent" or "text",BOLD)
+                text("Ritual ready, right spot, 2 helpers with me",x+50,cy+1,w-58,18,12,"muted")
+            end)
         end})
 end
 local function checklist() V.eats.page="bag" V.kind=V.kind=="summon" and "water" or V.kind W.Show("Eats") end

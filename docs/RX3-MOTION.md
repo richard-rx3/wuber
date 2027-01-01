@@ -6,6 +6,7 @@ tools. Don't redraw it, and don't rebuild it from a picture or an older design p
 Check it with `lua5.1 tests/local/film.lua`. It replays 18 moments in both layouts and
 compares every moving picture, number, colour and turn with `tests/local/film.txt`. If it
 fails, put the motion back. `--write` accepts a new look and is the owner's decision.
+`lua5.1 tests/local/covered.lua` then checks that no word ends up under a shape.
 
 ## The tools
 

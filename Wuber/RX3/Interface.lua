@@ -913,7 +913,7 @@ local function phoneTabs()
     for tab,i in pairs(ORDER) do
         local x,active=10+(i-1)*89,tab==here
         K.Btn(tab,x,581,89,51,"","bare",{act=function() goTab(tab) end,tab=true,r=13,on=active,calm=true,
-            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or tab=="Eats" and "Wuber Eats" or nil,
+            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or nil,
             draw=function()
                 tabPicture(tab,x,581,active)
                 if tab~="Eats" then K.Text(tab,x+4,610,81,20,13,active and "accent" or "muted",{b=active,al="c"}) end
@@ -929,7 +929,7 @@ local function windowTabs()
         if tab=="Studio" then active=U.sheet=="Studio" else active=not U.sheet and here==tab end
         K.Btn(tab,x,86,90,32,tab,active and "accent" or "card",{size=13,tab=tab~="Studio",on=active,
             act=tab=="Studio" and function() U.Sheet("Studio",true) end or function() goTab(tab) end,
-            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or tab=="Eats" and "Wuber Eats" or nil,
+            hint=tab=="Drive" and W.Board.OnDuty() and "Back to your shift" or nil,
             draw=tab=="Eats" and function() K.Pic("eats",x+15,86,60,30) end or nil})
     end
     badge(22+94+78,97,17)

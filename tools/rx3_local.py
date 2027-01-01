@@ -21,7 +21,7 @@ MODULES = ('Core/Registry Theme/Tokens RX3/Labels RX3/Places RX3/Travel RX3/Stud
 SKINS = ('arcane_plasma colorblind_safe daylight_deluxe fel_fire frost liquid_gold '
          'midnight_neon molten shadow').split()
 CASES = ['discovery', 'services', 'simulation_world', 'live_world', 'practice', 'screens', 'travel', 'upgrade',
-         'readiness', 'wire', 'network', 'board', 'request', 'motion', 'film', 'layouts', 'drive', 'looks']
+         'readiness', 'wire', 'network', 'board', 'request', 'motion', 'film', 'covered', 'layouts', 'drive', 'looks']
 STATIC = {'Wuber.toc', 'Bindings.xml', 'LICENSE', 'NOTICE.txt', 'RX3-GUIDE.txt',
           'Media/fonts/Inter-Medium.ttf', 'Media/fonts/Inter-Regular.ttf',
           'Media/fonts/Inter-Bold.ttf', 'Media/fonts/OFL.txt',

@@ -47,7 +47,7 @@ local function look(U)
                 if ok and q and q.w>0 and a>.004 then
                     if g:GetObjectType()=="FontString" then
                         local s=g:GetText() or ""
-                        if s~="" and not s:find("^%d+:%d%d$") then put(g,'"'..s:gsub("\n"," ")..'"',q,a,0,onPage) end
+                        if s~="" and not s:find("^%d+:%d%d$") then put(g,'"'..s:gsub("\n"," ")..'"',q,a,0,onPage,"L"..(frame:GetFrameLevel()-f:GetFrameLevel())) end
                     else
                         local s=H.state[g]
                         local name=s.texture=="color" and "shape" or short(s.texture)
@@ -57,7 +57,7 @@ local function look(U)
                             local l,r,t=g:GetTexCoord()
                             name=("%s[%.3f,%.3f,%.3f]"):format(name,l,r,t)
                         end
-                        put(g,name,q,a,s.rotation,onPage,dress(g,s))
+                        put(g,name,q,a,s.rotation,onPage,dress(g,s).." L"..(frame:GetFrameLevel()-f:GetFrameLevel()))
                     end
                 end
             end
