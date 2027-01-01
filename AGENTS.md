@@ -31,6 +31,7 @@ Wuber is a World of Warcraft addon for WoW Forever (Interface 16001, Lua 5.1) th
 - **Mages get only Wuber Eats deliveries:** no Mage portals. The Scroll of Liminal Passage (item 213548, spell 434752) is allowed only as (a) driver protection, on by default, and (b) an opt-in Wuber-to-Wuber hop route behind `W.SCROLL_HOP_ON` (off); neither lets a Mage sell portals.
 - **Public names never change** (`W.*`, `UI.*`, `DR.*`, `D.*`, `T.*`, `FX.*`, `W.Map.*`, `WuberAPI.*`): they keep name and behaviour even if you move the code.
 - **New files need a full game restart** (a `/reload` does not find them); say so in the pull request. The other steps for a new file: `CODE-RULES.md`, "Add a new module".
+- **The RX3 animations are finished.** Read `docs/RX3-MOTION.md` before you touch anything that draws in `Wuber/RX3/`. Never redraw, retime, simplify or rebuild a move from a picture, a prototype or an older design pack; build new screens with the motion tools listed there. Before every commit there, `python3 tools/rx3_local.py` passes. If `tests/local/film.lua` or `tests/local/covered.lua` fails, fix your change, not the test. Only the maintainer's yes allows `film.lua --write`.
 - **Generated files** (`ARCHITECTURE.md`, the seed and flight blocks) are regenerated only by the maintainer or lead after the last merge, never on a feature branch.
 
 ## Where things are
