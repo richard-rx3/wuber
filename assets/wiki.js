@@ -1,48 +1,70 @@
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s)),icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>'
-const names={'quick-setup':'Quick setup',commands:'Commands',faq:'FAQ','beta-testing':'Beta testing'}
+const names={'quick-setup':'Quick setup',videos:'Video guides',commands:'Commands',faq:'FAQ','beta-testing':'Test plan'}
 const steps={
 setup:[
- ['Back up your current addon','Exit WoW and pause automatic Wuber updates. Move the old <code>Wuber</code> folder outside AddOns. Back up <code>Wuber.lua</code> and <code>Wuber.lua.bak</code> if present.',String.raw`_forever_\WTF\Account\<account>\SavedVariables`],
- ['Install the test build','Extract <code>Wuber-RX3-4.3.0-test.zip</code> into <code>_forever_\\Interface\\AddOns\\</code>. Make sure the path contains only one Wuber folder.',String.raw`AddOns\Wuber\Wuber.toc`],
- ['Enable Wuber in WoW','Restart WoW Forever. At character selection, enable <strong>Wuber (RX3 Test)</strong>. Log in and verify region, realm type and faction in setup.'],
- ['Practice a pickup','Type <code>/wuber practice</code> and select <strong>Try sample pickup</strong>. Look for <strong>Practice complete</strong>. The sample ride sends no booking, whisper or invite. For a longer walkthrough, try the <button class="labText" id="practiceStep" aria-haspopup="dialog">wiki simulator</button>.','/wuber practice']
+ ['Back up the old folder','Exit WoW completely and pause automatic Wuber updates. Move the entire old <code>Wuber</code> folder outside <code>AddOns</code>. Keep your saved variables and a backup for rollback.'],
+ ['Install the private build','Use the Live Screens LS2 ZIP from your test host. Extract its single <code>Wuber</code> folder into the active Forever installation. Check that the file below is one folder deep. The GitHub base branch predates these screens.','_forever_\\Interface\\AddOns\\Wuber\\Wuber.toc'],
+ ['Check the gold button','Restart WoW. At character selection, enable <strong>Wuber RX3 Live Screens LS2 (Private Test)</strong>. Log in and run the command below outside combat. Look for <strong>Where to?</strong> and <strong>Find a live driver</strong> above the Practice row.','/wuber home'],
+ ['Choose a role','<a href="#quick-setup/rider">Riders</a> pick Ratchet and tap <strong>Find a live driver</strong>. <a href="#quick-setup/driver">Warlocks</a> open <strong>Drive → Drive live</strong>. Wait for your test partner before you join the shared channel. For a solo run, tap <strong>Quick ride</strong>. <button id="practiceStep" class="labText" aria-haspopup="dialog">Try the lesson here</button>']
 ],
 beta:[
- ['Prepare the group','The Warlock groups with both helpers and records the shard count. Choose <strong>Quiet</strong>. Turn off <strong>Invite riders who whisper me</strong> and <strong>Guild rides on the house</strong>, then open a <strong>1g</strong> listing. The rider starts solo in a different zone with 1g available for the fare check.'],
- ['Check without casting','Open <strong>Summon me</strong> and cancel after five seconds. Let a second review expire after 30 seconds. Open <strong>Summon me</strong> a third time and choose <strong>Practice instead</strong>. Stop if you see an order, buyer whisper, invite, cast or shard loss.'],
- ['Confirm one gift ride','All four say <strong>READY</strong>. Helper 1 calls <strong>GO</strong>. The rider opens a fresh review, checks the landing and fare, then confirms once. The Warlock checks for one order, invites the rider, verifies all four are grouped and chooses <strong>Gift ride</strong>. Allow five seconds for Undo. Wait for the rider to confirm they see <strong>Gift</strong> before calling <strong>CAST</strong>. Stop if the gift is missing. No fare trade.'],
- ['Cast once and record the result','Only the rider calls <strong>CAST</strong>. The Warlock checks the target and casts once. Both helpers click once. The rider checks the destination before accepting. Close the listing. Helper 2 records the landing, shard count and the rider’s confirmation of one Gift in Trips with zero fare due.']
+ ['Agree on a pickup','Use Ratchet for this example. Both players check for <strong>Live Screens LS2</strong> on Ride. Agree on names and a time. Anyone in the shared channel can see its members. Joining alone starts no search.'],
+ ['Driver · Check in','Open Drive live and tap <strong>Join</strong>. Set two riders ahead and three minutes per summon. Check your Soul Shards and combat state. Verify the spot, Ritual and both helpers before confirming readiness. Tap <strong>Go online</strong>. Keep the driver inbox open.','/wuber duty Ratchet'],
+ ['Rider · Find the driver','Open Live drivers and tap <strong>Join</strong>. Once joined, tap <strong>Find drivers</strong>. This shares your character and destination with the test channel. Check for your partner within ten seconds and an estimate of about nine minutes, including your own summon.','/wuber network Ratchet'],
+ ['Both · Compare chat windows','Choose <strong>Request</strong> once to attempt one real whisper, or switch to <strong>Draft</strong> and press Enter in WoW chat. Check both windows. The driver taps <strong>Accept</strong>, tests Escape, taps Accept again and sends the unchanged draft with Enter. Look for <strong>Replied</strong>.'],
+ ['Driver · Change the wait','Choose <strong>Edit wait</strong>, lower riders ahead to one and tap <strong>Save wait</strong>. Check that the inbox stays open. The rider can tap <strong>Back to drivers</strong> and search again after the 12-second cooldown. Expect about six minutes.'],
+ ['Both · Finish the test','The rider taps <strong>Stop</strong>. On Ride, use <strong>Your request → Done</strong> to clear the receipt. The driver taps <strong>Stop live</strong> and checks the shift totals. Both players can leave the channel with the command below.','/leave WuberRX3PvE']
 ]}
 const commands=[
-['/wuber','Toggle the main window.',['/ride']],
-['/wuber setup','Reopen first-time setup.'],
-['/wuber practice','Try a fictional pickup without sending a booking.'],
-['/wuber drive','Open the Warlock’s driver controls.'],
-['/wuber eats','Check Wuber Eats status. Use on or off to change it.',['/wuber eats on','/wuber eats off']],
-['/wuber studio','Preview, save and share themes.'],
-['/wuber status','Check the version, network and visible drivers.'],
-['/wuber test','Run local diagnostic checks.'],
-['/wuber bug','Open a local bug report. You choose what to share.']]
+['/wuber home','Open Ride directly, including from the solo lesson. Check for Live Screens LS2.',['/wuber ride']],
+['/wuber network Ratchet','Open live driver search. Join and Find drivers are separate steps.'],
+['/wuber duty Ratchet','Open the Warlock readiness and queue controls. Confirm before going online.'],
+['/leave WuberRX3PvE','Leave the shared test channel using WoW chat. Closing Wuber alone keeps your membership.'],
+['/wuber','Toggle the phone. A pending shift summary can appear when you reopen it.',['/ride']],
+['/wuber drivers Ratchet','See simulated drivers and practice a decline or timeout.',['/wuber discover SM']],
+['/wuber practice','Open the six-step solo lesson. All players and fares are simulated.',['/wuber pickup']],
+['/wuber flight','Watch or scrub through the Ironforge practice flight.'],
+['/wuber drive','Review Warlock shards and Mage supplies. Choose Drive live to check in.',['/wuber driver']],
+['/wuber private SM','Open the separate private whisper test for Scarlet Monastery. Only enable with a willing partner.'],
+['/wuber live SM','Preview matching English Services offers. Listening is opt-in. Keep private testing with your own group.'],
+['/wuber quiet','Adjust notices, DND, repeat filtering and ignored players. Opening Quiet tools ends live activity.'],
+['/wuber find DM','Resolve an ambiguous destination or browse places.'],
+['/wuber map Ratchet','Preview a personal map pin when available.'],
+['/wuber eats','Plan food and water quantities and check your bags locally.'],
+['/wuber trips','Enter a personal trip note or amount manually.',['/wuber history']],
+['/wuber studio','Change size, motion, colors and the minimap launcher.',['/wuber theme','/wuber settings']],
+['/wuber privacy','Copy a journal export or review older saved data.'],
+['/wuber help','Open the in-game guide.',['/wuber setup','/wuber welcome']],
+['/wuber reset','Center the window and open Ride.'],
+['/wuber close','Close the phone and end live activity. An enabled repeat filter stays on.']]
 const faq=[
-['Where can I get help or join the Discord?','<a href="https://discord.gg/tBtGrssFT2" target="_blank" rel="noopener noreferrer"><strong>Join the RX3 Labs Discord ↗</strong></a> for Wuber updates, beta sessions and support. To test, share your role, realm, faction and availability. For bugs, include your build, the step, what you expected and what happened. Hide player names and private chat.'],
-['When does the Warlock get pinged?','<strong>Summon me</strong> opens a 30-second review. Check the driver, landing and fare. Cancel or let the review expire to send no request. <strong>Confirm pickup</strong> contacts the selected driver immediately.'],
-['Does the wiki send a real request?','No. The wiki simulates a full trip in your browser. The in-game <code>/wuber practice</code> command uses a shorter fictional ride. Both let you learn without contacting a driver. A real listing in WoW is different. Only confirm it when you’re ready.'],
-['How do I pay?','After landing, check the agreed fare and enter the gold yourself in WoW’s Trade window. The group beta uses a gift ride, so no fare changes hands.'],
-['Is Wuber Eats still available?','Yes. Open <strong>Eats</strong> and choose <strong>Order food</strong> or <strong>Order water</strong> when a Mage is delivering. Use <code>/wuber eats</code> to check whether Eats is enabled.'],
-['Can I keep both versions installed?','Use one at a time. Both versions use the same <code>Wuber</code> folder and saved data. To roll back, exit WoW, remove the test folder, restore the old folder and saved files, then restart.'],
-['Why does my build say 4.3.0-dev?','The test package lists version 4.3.0 locally. It identifies itself as <code>4.3.0-dev</code> to other clients so they won’t mistake it for a public release.'],
-['What if Wuber doesn’t appear?','Check for <code>AddOns\\Wuber\\Wuber.toc</code> in the active Forever installation. A nested <code>Wuber\\Wuber</code> folder prevents loading. Exit fully and restart, then check the AddOns list again.']]
+['Why do I still see “Summon me”?','The solo lesson still uses that button. Run <code>/wuber home</code> out of combat and look for <strong>Live Screens LS2</strong>. If that label is missing, check that you installed the private ZIP in the active Forever folder. A version number of 4.6.0 alone cannot identify this update. <a href="#quick-setup">Check the installation</a>.'],
+['Where do I get the private build?','Ask your test host for the Live Screens LS2 build. This public guide contains videos and simulations. The public 4.6.0 base source predates the new screens. Live delivery and Blizzard approval remain unconfirmed.'],
+['When does Wuber send a message?','Opening the phone sends nothing. <strong>Join</strong> makes your channel membership visible. <strong>Find drivers</strong> shares your name and destination with members. Ready drivers return queue and pace directly. <strong>Request</strong> attempts one real whisper. <strong>Draft</strong> opens it in WoW chat for you to send or discard.'],
+['What does the tick on Your request mean?','Wuber saw your next outgoing whisper match the driver and request text. Delivery, a reply and a booking are still unconfirmed. Read chat before trying again. <strong>Done</strong> clears your local receipt. It cannot recall a message.'],
+['Why is Go online unavailable?','Join the channel, check the summon point and make sure your Warlock is alive, out of combat and has a Soul Shard. Confirm your Ritual, location and two willing helpers yourself. The add-on cannot check the helpers for you.'],
+['Nobody answered. What should I check?','Use the same version, faction, realm and exact destination. Check <strong>Test channel joined</strong> on both phones. If Join failed, try <code>/join WuberRX3PvE</code> in WoW chat. The driver must stay Available with DND off. WoW may restrict channel traffic. Avoid repeated requests.'],
+['How long is a wait estimate valid?','The wait includes your own summon. Two ahead at three minutes each means about nine minutes. Drivers have ten seconds to respond. Search again after 12 seconds for a fresh estimate. Results expire 45 seconds after the search.'],
+['Why does the button say Wait?','Request and Draft start a five-second pause across drivers and a 30-second pause for the same driver. Check your chat before retrying. Wuber never retries automatically.'],
+['What does Accept do in the driver inbox?','<strong>Accept</strong> opens an editable reply. Enter sends it and Escape discards it. <strong>Replied</strong> needs an exact match on the next outgoing whisper. If you edited the draft, check chat. Invite and summon the rider manually after agreeing.'],
+['How do I update or pause my queue?','Choose <strong>Edit wait</strong>. Set 0–9 riders ahead and 1–10 minutes per summon, then save. Busy, Away and DND clear the inbox and pause replies while the clock runs. To resume, select Available with DND off.'],
+['Why did my shift end?','A shift lasts up to 15 minutes. Combat, leaving the area, losing readiness, closing the phone or switching tabs can end it sooner. Reopen Wuber or return to Drive to see why. Expired or cleared requests count as unanswered unless replied to or dismissed. Check in again keeps your place and wait and asks for a fresh confirmation.'],
+['Do I need a party, a code or Discord?','Discovery works without a pre-existing party, booking code or Discord account. Arrange the actual group, Ritual and helpers in WoW. You can also <a href="https://discord.gg/tBtGrssFT2" target="_blank" rel="noopener noreferrer">ask RX3 Labs for help</a>.'],
+['Does the wiki contact other players?','The phone guide and practice ride use fictional players. Only checklist progress is saved in this browser. The report form copies text locally. Review it before sharing.'],
+['How do I leave the test channel?','Stop discovery or your shift, then type <code>/leave WuberRX3PvE</code>. Membership is separate from the phone. Ignore affects Wuber for the session. Normal WoW chat and the game’s ignore list stay unchanged.'],
+['How do fares and Wuber Eats work?','The solo lesson uses sample fares. Arrange any real trade yourself in WoW. <strong>Eats</strong> helps you plan food and water locally. It never sends an order or starts a trade.'],
+['Can I roll back or keep both builds?','Use a single <code>AddOns\\Wuber\\Wuber.toc</code> in the active client. To roll back, exit WoW, move the current folder out of AddOns and restore the previous one from your backup. Preserve your saved variables.']]
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const copyBtn=v=>'<button class="copy" title="Copy '+esc(v)+'" aria-label="Copy '+esc(v)+'" data-copy="'+esc(v)+'">'+icon('dup')+'</button>'
-const key='wuber-rx3-wiki-430-v1'
-let state={setup:[false,false,false,false],beta:[false,false,false,false]}
-try{const stored=JSON.parse(localStorage.getItem(key));if(stored) for(const kind of ['setup','beta']) if(Array.isArray(stored[kind])&&stored[kind].length===4)state[kind]=stored[kind].map(Boolean)}catch{}
+const key='wuber-rx3-wiki-460-v1'
+const state={setup:steps.setup.map(()=>false),beta:steps.beta.map(()=>false)}
+try{const stored=JSON.parse(localStorage.getItem(key));if(stored) for(const kind of ['setup','beta']) if(Array.isArray(stored[kind])&&stored[kind].length===steps[kind].length)state[kind]=stored[kind].map(Boolean)}catch{}
 function progress(kind){
  const values=state[kind],n=values.filter(Boolean).length
  const meter=$('[data-progress="'+kind+'"]')
  meter.setAttribute('aria-live','polite')
- meter.innerHTML='<span>'+n+' of 4 complete</span><span class="track" aria-hidden="true">'+values.map((_,j)=>'<i class="'+(j<n?'done':'')+'"></i>').join('')+'</span>'
+ meter.innerHTML='<span>'+n+' of '+values.length+' complete</span><span class="track" aria-hidden="true">'+values.map((_,j)=>'<i class="'+(j<n?'done':'')+'"></i>').join('')+'</span>'
  values.forEach((checked,i)=>{let el=$('#'+kind+i);el.classList.toggle('complete',checked);el.querySelector('button').setAttribute('aria-pressed',String(checked))})
  const reset=$('[data-reset="'+kind+'"]');reset.disabled=!n;reset.style.opacity=n?'1':'.6';reset.style.cursor=n?'pointer':'default'
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
@@ -102,11 +124,11 @@ function review(index){
  facts([['Driver',o.driver],['From','Stormwind'],['Landing',o.place],['Fare',o.fare+'g']])+
  '<p class="lesson">'+(o===offers[0]?'This lands outside Ironforge. Cancel to choose the city, or save 1g and walk from Kharanos.':'This lands inside Ironforge. Check the fare and driver before you confirm.')+'</p><div class="labTime" id="seconds"></div>'+
  buttons(action('cancel','Cancel',false),action('confirm','Confirm pickup'))+
- '<p class="hint">In WoW, confirmation contacts the driver. They may spend a Soul Shard right away.</p>',
+ '<p class="hint">This exercise stays in your browser. Live requests use the separate Find a live driver screen.</p>',
  'Check the landing, driver and fare. Cancelling now leaves the inbox empty.')
  const confirm=view.querySelector('[data-action="confirm"]')
  confirm.disabled=true;unlock=setTimeout(()=>{confirm.disabled=false},650)
- if(untimed){$('#seconds').textContent='Untimed preview · In-game reviews expire in 30 seconds.';return}
+ if(untimed){$('#seconds').textContent='Untimed practice · You can also turn off the timer in the solo lesson.';return}
  expiry=Date.now()+30000
  function tick(){
   const left=Math.ceil((expiry-Date.now())/1000)
@@ -119,12 +141,12 @@ function invitation(){
  if(phase!=='review'||!selected||view.querySelector('[data-action="confirm"]').disabled)return
  if(expiry&&Date.now()>=expiry){showOffers('The review expired. No request went out.');return}
  phase='invite'
- showLesson(2,'Request sent',
- '<p class="lesson">This is the click that pings the Warlock. <strong>'+selected.driver+'</strong> received one simulated request.</p>'+
+ showLesson(2,'Practice request',
+ '<p class="lesson">This is a simulation. <strong>'+selected.driver+'</strong> received one simulated request.</p>'+
  '<p>In this scenario, you have a group invite. Check who sent it before joining.</p>'+
  facts([['Invited by',selected.driver],['Agreed landing',selected.place],['Agreed fare',selected.fare+'g']])+
  buttons(action('invite','Accept invite')),
- 'You already confirmed. The Warlock may have spent a shard.',true)
+ 'This sample costs no Soul Shards. In a live test, the driver sends the invitation manually.',true)
 }
 function summon(){
  phase='summon'
@@ -154,7 +176,7 @@ function trade(){
   showLesson(4,'Practice complete',
    '<p class="lesson">You checked the driver, accepted the summon and entered the correct fare.</p>'+
    facts([['Landing',selected.place],['Sample fare',selected.fare+'g'],['Real gold spent','0g']])+
-   '<p>'+(selected===offers[0]?'You saved 1g and still need to walk into Ironforge.':'You landed in the city with your group.')+'</p><p class="hint">The in-game <code>/wuber practice</code> command runs a shorter sample. This wiki walks through the full sequence.</p>'+
+   '<p>'+(selected===offers[0]?'You saved 1g and still need to walk into Ironforge.':'You landed in the city with your group.')+'</p><p class="hint">Use <code>/wuber practice</code> to try the in-game lesson with its own simulated flight.</p>'+
    buttons(action('again','Try again',false),action('finish','Done')),
    'Reviewing was free. Only Confirm pickup sent the simulated request.',true)
  }
@@ -179,7 +201,7 @@ view.addEventListener('click',e=>{
  if(phase==='summon'&&a==='land'){trade();return}
  if(phase==='summon'&&a==='decline'){
   phase='declined'
-  showLesson(2,'Summon declined','<p>You stayed in Stormwind. Your earlier request already reached the Warlock. In game, contact them before asking for another summon.</p>'+buttons(action('again','Try again',false),action('finish','Done')),'Declining a summon can’t recover a spent Soul Shard.',true)
+  showLesson(2,'Summon declined','<p>You stayed in Stormwind. Your sample request is still in the practice inbox. Check with a real driver before asking again.</p>'+buttons(action('again','Try again',false),action('finish','Done')),'Declining a summon can’t recover a spent Soul Shard.',true)
  }
 })
 let toastTimer
@@ -201,61 +223,88 @@ $('#report').onsubmit=async e=>{
  e.preventDefault()
  const data=Object.fromEntries(new FormData(e.target))
  if(!data.expected.trim()||!data.actual.trim()){$('#reportStatus').textContent='Enter both expected and actual results.';return}
- const lines=['Wuber RX3 4.3.0 beta • WoW Forever 1.60.1','US Normal (PvE) • '+data.role+' • '+data.result,'Step — '+data.step,'Expected — '+data.expected.trim(),'Actual — '+data.actual.trim()]
+ const lines=['Wuber RX3 4.6.0 Live Screens LS2 private test • WoW Forever 1.60.1','US Normal (PvE) • '+data.role+' • '+data.result,'Step — '+data.step,'Expected — '+data.expected.trim(),'Actual — '+data.actual.trim()]
  const ok=await copyText(lines.join('\n'),'Report copied')
- $('#reportStatus').textContent=ok?'Copied locally. Review before sharing in Discord.':'Copy the report manually. Nothing has been sent.'
+ $('#reportStatus').textContent=ok?'Copied locally. Review before sharing with your group.':'Copy the report manually. Nothing has been sent.'
 }
 const idx=[],query=$('#query')
 for(const section in names){
  $('#'+section).querySelectorAll('.step,.command,.question,[data-keywords],.report').forEach(el=>{
+ if(el.id==='phone-guide'||el.hasAttribute('data-cut'))return
  const title=el.querySelector('h3,summary,code')?.textContent||'Group requirements'
  const summary=[...el.querySelectorAll('p, .path code, .extra button, .notice')].map(t=>t.textContent.trim()).join(' ')
  idx.push({section,el,title,summary,words:[names[section],title,summary,el.dataset.keywords||''].join(' ').toLowerCase()})
  })
 }
-let active='quick-setup'
+for(const row of guide.results()){
+ row.words=[names[row.section],row.title,row.summary,row.keywords].join(' ').toLowerCase()
+ idx.push(row)
+}
+let active='quick-setup',route=active
 function select(target){
- active=Object.hasOwn(names,target)?target:'quick-setup'
- query.value='';$('#clear').hidden=true;$('#shortcut').hidden=false;$('#results').hidden=true
+ const section=target.split('/')[0]
+ route=Object.hasOwn(names,section)?target:'quick-setup'
+ active=route.split('/')[0]
+ query.value=''
+ $('#clear').hidden=true
+ $('#shortcut').hidden=false
+ $('#results').hidden=true
  $$('.layout').forEach(e=>e.hidden=e.id!==active)
  $$('.navbtn').forEach(b=>b.setAttribute('aria-current',String(b.dataset.for===active)))
+ guide.open(route)
+}
+function scrollToPage(el,clicked){
+ if(el){
+  if(el.matches('details'))el.open=true
+  el.tabIndex=-1
+  el.focus({preventScroll:true})
+  el.scrollIntoView({block:'center'})
+  el.classList.remove('highlight')
+  void el.offsetWidth
+  el.classList.add('highlight')
+ }else if(route.startsWith('quick-setup/')){
+  $('#phone-guide').scrollIntoView({block:'start'})
+ }else if(clicked||location.hash){
+  $('main').scrollIntoView({block:'start'})
+ }
 }
 function navigate(target,el){
- const wasDown=$('main').getBoundingClientRect().top<70
  select(target)
- if(location.hash!=='#'+active)try{history.pushState(null,'','#'+active)}catch{location.hash=active}
- if(el){
- if(el.matches('details'))el.open=true
- el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})
- el.classList.remove('highlight');void el.offsetWidth;el.classList.add('highlight')
- }else if(wasDown||window.innerWidth<601)$('main').scrollIntoView({block:'start'})
+ if(location.hash!=='#'+route)try{history.pushState(null,'','#'+route)}catch{location.hash=route}
+ scrollToPage(el,true)
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]')
- if(!a||e.metaKey||e.ctrlKey)return
- e.preventDefault();navigate(a.hash.slice(1))
+ if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ navigate(a.hash.slice(1))
  if(a.classList.contains('brand'))window.scrollTo(0,0)
 })
-window.addEventListener('hashchange',()=>select(location.hash.slice(1)))
-select(location.hash.slice(1))
-function resetSearch(){select(active);query.focus()}
+function restorePage(){
+ select(location.hash.slice(1))
+ scrollToPage(null,false)
+}
+window.addEventListener('hashchange',restorePage)
+restorePage()
+function resetSearch(){select(location.hash.slice(1)||route);query.focus()}
 $('#clear').onclick=resetSearch;$('#back').onclick=resetSearch
 query.oninput=()=>{
  const value=query.value.trim().toLowerCase(),words=value.split(/\s+/)
- if(!value){select(active);return}
+ if(!value){select(location.hash.slice(1)||route);return}
+ guide.pause()
  $('#clear').hidden=false;$('#shortcut').hidden=true;$('#results').hidden=false
  $$('.layout').forEach(p=>p.hidden=true);$$('.navbtn').forEach(a=>a.setAttribute('aria-current','false'))
  const list=$('#matches');list.replaceChildren()
  const matches=idx.filter(item=>words.every(w=>item.words.includes(w))).sort((a,b)=>Number(b.title.toLowerCase().includes(value))-Number(a.title.toLowerCase().includes(value)))
- $('#found').textContent=matches.length?matches.length+' matching '+(matches.length===1?'entry':'entries'):'No match. Try “pickup”, “food”, “gift” or “/wuber”.'
+ $('#found').textContent=matches.length?matches.length+' matching '+(matches.length===1?'entry':'entries'):'No match. Try “Ratchet”, “Edit wait”, “Soul Shard” or “/wuber”.'
  matches.forEach(item=>{
  const b=document.createElement('button');b.className='hit';b.innerHTML='<small>'+names[item.section]+'</small><b>'+esc(item.title)+'</b><span>'+esc(item.summary.slice(0,144))+(item.summary.length>144?'…':'')+'</span>'
- b.onclick=()=>navigate(item.section,item.el);list.appendChild(b)
+ b.onclick=()=>navigate(item.path||item.section,item.el);list.appendChild(b)
  })
 }
 $('#report').oninput=()=>$('#reportStatus').textContent='This form doesn’t send or save your report.'
 document.addEventListener('keydown',e=>{
- if(lab.open)return
+ if(lab.open||$('#manual').open)return
  if(e.key==='Escape'&&query.value&&!$('#manual').open){resetSearch();return}
  if(e.key==='Enter'&&e.target===query&&!$('#results').hidden){e.preventDefault();$('.hit')?.click();return}
  if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('textarea,select,input,dialog')){e.preventDefault();query.focus();query.select()}
