@@ -659,7 +659,7 @@ function pages.Ride()
             local p=T.Here()
             if p then W.Pick(p) else U.Message("Your position is unavailable. Pick a place from the list.") end
         end,"Uses your zone. It’s never sent."},
-        {"map","Map",function() local _,msg=T.Pin(place) U.Message(msg) end,place and "A small private map of "..place.name.."." or "Pick a place first."},
+        {"map","Map",function() W.ShowMap(place) end,place and "A small private map of "..place.name.."." or "Pick a place first."},
         {"star",saved and "Unstar" or "Star",function()
             if not place then U.Message("Pick a place first.") return end
             W.db.favourites[place.name]=not saved or nil

@@ -3,13 +3,15 @@
 -- The fictional ride, timer, choices and practice amount exist only while open.
 local _, W = ...
 local L = W.L or function(text) return text end
-local Mod = W.Module("RX3.Practice", {"Theme.Tokens", "RX3.Phone", "RX3.PickupScene"})
+local Mod = W.Module("RX3.Practice", {"Theme.Tokens", "RX3.Motion", "RX3.Phone", "RX3.PickupScene"})
 W.Practice = Mod
 
 local f, pending
 local WIDTH, HEIGHT, LEFT, SPACE = 376, 657, 26, 324
 local HALF, BUTTON, MAP = (SPACE-8)/2, 46, 211
-local P = W.Phone
+local P, M = W.Phone, W.Motion
+local WHITE, BLACK = {1,1,1}, {0,0,0}
+local buttons = {}
 local MEDIA = "Interface\\AddOns\\Wuber\\Media\\"
 local city = { name = "Ember", place = "Ironforge", fare = 2 }
 local village = { name = "Ashveil", place = "Kharanos", fare = 1 }
@@ -35,6 +37,7 @@ local function reset()
     f.gold.edit:ClearFocus()
     f.gold.edit:SetText("")
     f.flight:Hide()
+    M.Stop()
 end
 
 function Mod.Close()
@@ -66,32 +69,118 @@ local function words(parent, x, y, width, height, size, bold, center)
     return t
 end
 
-local function buttonColour(b,hover)
+local function mix(a,b,k) return {a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k} end
+-- The same button as on the other pages: a face that drops onto its lip. Only paint moves.
+local function buttonPaint(b)
     local c=W.palette
-    b.fill:SetColorTexture(unpack(b.primary and c.gold or hover and c.hover or c.card))
+    local col=b.primary and c.gold or c.card
+    col=mix(col,b.primary and WHITE or c.accent,(b.hv or 0)*(b.primary and .13 or .16))
+    col=mix(col,BLACK,math.max(0,math.min(1,b.pr or 0))*.08)
+    P.Ramp(b.fill,b.primary and mix(col,WHITE,.12) or col,col)
+    b.lip:SetColorTexture(unpack(mix(col,BLACK,b.primary and .42 or c.light and .2 or .5)))
     b.label:SetTextColor(unpack(b.primary and c.ink or c.text))
-    b:SetAlpha(not b:IsEnabled() and .48 or b.primary and hover and .9 or 1)
+    b.face:ClearAllPoints()
+    b.face:SetPoint("TOPLEFT",b,"TOPLEFT",0,-2*(b.pr or 0))
+    b:SetAlpha(.48+.52*(b.lit or 1))
 end
-
+local function shape(b,width)
+    b:SetWidth(width)
+    b.face:SetSize(width,BUTTON-3)
+    b.label:SetWidth(width)
+    b.fill.w,b.lip.w=nil,nil
+    b.fill:Move(0,0,width,BUTTON-3)
+    b.lip:Move(0,2,width,BUTTON-2)
+end
 local function button(parent, x, y, width, title, action, primary)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(width, BUTTON)
     b:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
-    b.fill = P.Round(b,"BACKGROUND",1,20)
+    b.lip = P.Round(b,"BACKGROUND",0,17,0,2,1,1)
+    b.face = CreateFrame("Frame",nil,b)
+    b.fill = P.Round(b.face,"BACKGROUND",1,17,0,0,1,1)
     b.primary = primary
-    b.label = words(b, 0, 0, width, BUTTON, width==HALF and 12 or 14, true, true)
+    b.id = "lesson"..#buttons+1
+    b.kind, b.strong, b.drop, b.round = primary and "gold" or "card", primary, 0, 17
+    b.label = words(b.face, 0, 0, width, BUTTON-3, width==HALF and 12 or 14, true, true)
     b.label:SetText(L(title))
-    b:SetScript("OnEnter", function() if b:IsEnabled() then buttonColour(b,true) end end)
-    b:SetScript("OnLeave", function() buttonColour(b,false) end)
+    shape(b,width)
+    b:SetScript("OnEnter", function() if b:IsEnabled() then M.To("h:"..b.id,1,"press") end end)
+    b:SetScript("OnLeave", function() M.To("h:"..b.id,0,"press") M.To("p:"..b.id,0,"release") end)
+    b:SetScript("OnMouseDown", function() if b:IsEnabled() then M.To("p:"..b.id,1,"press") end end)
+    b:SetScript("OnMouseUp", function() M.To("p:"..b.id,0,"release") end)
     b:SetScript("OnClick", function()
-        if pending and b:IsVisible() and b:IsEnabled() then action() end
+        if not (pending and b:IsVisible() and b:IsEnabled()) then return end
+        if W.Kit then W.Kit.Tap(b) end
+        action()
     end)
+    buttons[#buttons+1] = b
     return b
 end
 
 local function active(b, enabled)
     b:SetEnabled(enabled)
-    buttonColour(b,false)
+    M.To("l:"..b.id,enabled and 1 or 0,"press")
+end
+
+-- The familiar acts out each step beside the words. He hops once as it opens.
+local POSE={offers=6,review=22,invite=13,summon=23,trade=0,done=11,declined=14}
+local function picture(stage)
+    local cell=POSE[stage]
+    local on=cell and not (W.db and W.db.imp==false)
+    f.imp:SetShown(on or false) f.shade:SetShown(on or false)
+    f.swirl:SetShown(stage=="summon")
+    if stage=="summon" then
+        P.Portal(f.swirl)
+        M.Mark("lesson portal")
+        M.Run("lesson portal",1.1,0,function(k)
+            local s=104*math.min(1,M.Out(k*1.6))
+            f.swirl:SetSize(math.max(1,s),math.max(1,s))
+            f.swirl:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0)
+        end)
+    end
+    if not on then return end
+    f.imp:SetTexCoord(cell%8/8,(cell%8+1)/8,math.floor(cell/8)/4,(math.floor(cell/8)+1)/4)
+    M.Bind("lesson hop",0,"hop",function(v)
+        local up=math.max(0,v)
+        local squash=math.max(-.3,math.min(.45,-v*.002))
+        f.imp:SetSize(106*(1+squash*.5),106*(1-squash))
+        f.imp:ClearAllPoints()
+        f.imp:SetPoint("BOTTOM",f.body,"TOPLEFT",298,-274+up)
+        f.shade:SetAlpha(.9*(1-math.min(.75,up/60)))
+    end,.1)
+    M.Kick("lesson hop",nil,stage=="done" and 460 or 250,"hop",0)
+end
+-- Every spring this page uses, tied to what it paints now.
+local function rig(step,dir)
+    M.Begin()
+    for _,b in ipairs(buttons) do
+        M.Bind("h:"..b.id,b:IsMouseOver() and b:IsEnabled() and 1 or 0,"press",function(v) b.hv=v buttonPaint(b) end,.01)
+        M.Bind("p:"..b.id,0,"release",function(v) b.pr=v buttonPaint(b) end,.01)
+        M.Bind("l:"..b.id,b:IsEnabled() and 1 or 0,"press",function(v) b.lit=v buttonPaint(b) end,.01)
+    end
+    for i,bar in ipairs(f.bars) do
+        M.Bind("bar"..i,i<=step and 1 or 0,"page",function(v)
+            if v<.03 then bar:Hide() return end
+            bar:Show()
+            bar.w=nil
+            bar:Move(LEFT+(i-1)*55,75,49*math.min(1,v),4)
+            bar:SetColorTexture(unpack(W.palette.accent))
+        end,.004)
+    end
+    -- The words slide in like a page. The buttons stay where they are.
+    M.Bind("lesson x",0,"page",function(v)
+        f.body:ClearAllPoints()
+        f.body:SetPoint("TOPLEFT",f,"TOPLEFT",v,0)
+    end,.05)
+    M.Bind("lesson a",1,"page",function(v) f.body:SetAlpha(math.max(0,math.min(1,v))) end,.01)
+    if dir then
+        M.Kick("lesson x",dir*20,0,"set",0)
+        M.Kick("lesson a",.35,0,"set",1)
+    end
+end
+local function title(s)
+    W.Theme.Heading(f.title,24,s)
+    f.title:SetText(s)
 end
 
 -- Motion is confined to the fourth step and the brief portal transition.
@@ -155,7 +244,7 @@ local function paint(p)
         strip.sync = false
         strip.fill:SetWidth(math.max(.5, (SPACE-12)*t/24))
         if p.last~=value then
-            f.title:SetText(t<20 and (o.name.."   ·   "..value) or value)
+            title(t<20 and (o.name.."   ·   "..value) or value)
         end
     elseif p.last~=value then
         strip.caption:SetText(o.name.."   ·   "..o.place.."   ·   "..value)
@@ -209,17 +298,16 @@ tick = function(self,dt)
     paint(p)
 end
 
-local function lesson(p, stage, step, title, route, driver, warning, primary, secondary, hint)
+local function lesson(p, stage, step, heading, route, driver, warning, primary, secondary, hint)
     release(p)
-    p.stage, f.stage = stage, stage
+    local dir = p.stage~=stage and ((p.step or 0)>step and -1 or 1) or nil
+    p.stage, f.stage, p.step = stage, stage, step
     local animated = stage=="flight" or stage=="warp"
     f.card:SetShown(not animated)
+    f.edge:SetShown(not animated)
     for _,label in ipairs({f.route, f.driver, f.warning}) do label:SetShown(not animated) end
     f.status:SetText(L("PRACTICE") .. "   " .. step .. "/6   ·   " .. L(p.sent and "1 simulated request" or "0 requests"))
-    for i, bar in ipairs(f.bars) do
-        bar:SetColorTexture(unpack(i <= step and W.palette.accent or W.palette.line))
-    end
-    f.title:SetText(L(title))
+    title(L(heading))
     f.route:SetText(route)
     f.driver:SetText(driver)
     f.warning:SetText(warning)
@@ -237,11 +325,12 @@ local function lesson(p, stage, step, title, route, driver, warning, primary, se
     local restart = stage ~= "offers" and stage ~= "done" and stage ~= "declined"
     f.restart:SetShown(restart)
     local width = restart and HALF or SPACE
-    f.cancel:SetWidth(width)
-    f.cancel.label:SetWidth(width)
+    shape(f.cancel,width)
     W.Theme.Font(f.cancel.label,true,restart and 12 or 14)
-    buttonColour(f.cancel,false)
     f.cancel.label:SetText(L(stage == "done" and "Done" or "Leave practice"))
+    f.left:Hide()
+    rig(step,dir)
+    picture(stage)
 end
 
 local function offers(p, feedback)
@@ -264,9 +353,12 @@ local function review(p, offer)
         "Confirm pickup", "Cancel", p.slow and "Untimed practice" or "30s left to review")
     if not p.slow then
         local remaining = 300
+        f.left:SetWidth(SPACE)
+        f.left:SetShown(not p.calm) -- the seconds are in words too
         p.timer = C_Timer.NewTicker(.1, function()
             if p~=pending or p.stage~="review" or not f:IsVisible() then return end
             remaining = remaining-1
+            f.left:SetWidth(math.max(1,SPACE*remaining/300))
             if remaining<=0 then
                 offers(p, "Review expired. No request went out. Choose an offer to try again.")
             elseif remaining%10==0 then f.hint:SetText(math.ceil(remaining/10).."s left to review") end
@@ -303,7 +395,7 @@ local function portal(p)
     if p.calm then return trade(p) end
     p.warp, p.acc = 0, 0
     lesson(p, "warp", 5, "Check the summon", "", "", "", "Accept summon", "Decline")
-    f.title:SetText("Summoning to "..p.offer.place)
+    title("Summoning to "..p.offer.place)
     active(f.simulate, false)
     active(f.alternate, false)
     paint(p)
@@ -401,15 +493,36 @@ local function make()
     f.phone = P.Build(f)
     f.phone.home:SetScript("OnClick",leave)
     W.PickupScene.Warm(f)
+    -- Everything that slides between steps. The buttons sit outside it.
+    f.body = CreateFrame("Frame",nil,f)
+    f.body:SetSize(WIDTH,HEIGHT)
+    f.body:SetPoint("TOPLEFT",f,"TOPLEFT",0,0)
     f.status = words(f, LEFT, 49, SPACE, 20, 12, true)
-    f.bars = {}
-    for i = 1, 6 do f.bars[i] = block(f, "ARTWORK", LEFT+(i-1)*55, 75, 49, 3) end
-    f.title = words(f, LEFT, 96, SPACE, 35, 23, true)
-    f.card = P.Round(f, "BACKGROUND", 1, 16, LEFT, 142, SPACE, 105)
-    f.route = words(f, LEFT+14, 156, SPACE-28, 46, 15)
-    f.driver = words(f, LEFT+14, 204, SPACE-28, 38, 13, true)
-    f.warning = words(f, LEFT, 266, SPACE, 78, 14)
-    f.hint = words(f, LEFT, 355, SPACE, BUTTON, 13, true, true)
+    f.tracks, f.bars = {}, {}
+    for i = 1, 6 do
+        f.tracks[i] = P.Round(f,"ARTWORK",0,2,LEFT+(i-1)*55,75,49,4)
+        f.bars[i] = P.Round(f,"ARTWORK",1,2,LEFT+(i-1)*55,75,49,4)
+    end
+    f.title = words(f.body, LEFT, 94, SPACE, 36, 24, true)
+    f.edge = P.Round(f.body,"BACKGROUND",0,16,LEFT,138,SPACE,132)
+    f.card = P.Round(f.body,"BACKGROUND",1,16,LEFT,139,SPACE,130)
+    f.route = words(f.body, LEFT+14, 148, 212, 78, 13)
+    f.driver = words(f.body, LEFT+14, 228, 212, 38, 13, true)
+    f.warning = words(f.body, LEFT, 282, SPACE, 66, 13)
+    f.swirl = f.body:CreateTexture(nil,"BORDER")
+    f.swirl:SetPoint("CENTER",f.body,"TOPLEFT",298,-204)
+    f.shade = f.body:CreateTexture(nil,"ARTWORK",nil,1)
+    f.shade:SetTexture(MEDIA.."RX3Next\\imp_acts")
+    f.shade:SetTexCoord(0,.125,.75,1)
+    f.shade:SetSize(106,106)
+    f.shade:SetPoint("BOTTOM",f.body,"TOPLEFT",298,-274)
+    f.imp = f.body:CreateTexture(nil,"ARTWORK",nil,2)
+    f.imp:SetTexture(MEDIA.."RX3Next\\imp_acts")
+    f.left = f:CreateTexture(nil,"ARTWORK")
+    f.left:SetPoint("TOPLEFT",f,"TOPLEFT",LEFT,-398)
+    f.left:SetSize(SPACE,2)
+    f.left:Hide()
+    f.hint = words(f.body, LEFT, 355, SPACE, BUTTON-4, 13, true, true)
     f.pace = button(f, LEFT, 355, SPACE, "", function()
         if pending.stage == "offers" then
             pending.slow = not pending.slow
@@ -465,9 +578,19 @@ function Mod.Open(mode)
     make()
     resize()
     f:ClearAllPoints()
-    f:SetPoint("CENTER", UIParent, "CENTER")
+    -- It opens where your Wuber was, not in the middle of the screen.
+    local home=W.UI and W.UI.frame
+    local hx,hy
+    if home then hx,hy=home:GetCenter() end
+    if hx and hy then
+        local k=home:GetEffectiveScale()/f:GetEffectiveScale()
+        f:SetPoint("CENTER", UIParent, "BOTTOMLEFT", hx*k, hy*k)
+    else f:SetPoint("CENTER", UIParent, "CENTER") end
     local c=W.palette
-    f.card:SetColorTexture(unpack(c.card))
+    P.Ramp(f.edge,mix(c.card,c.light and WHITE or mix(c.accent,WHITE,.5),c.light and .9 or .16),mix(c.bg,BLACK,c.light and .16 or .5))
+    P.Ramp(f.card,mix(c.card,c.light and WHITE or c.accent,c.light and .25 or .05),c.card)
+    for _,track in ipairs(f.tracks) do track:SetColorTexture(unpack(c.line)) end
+    f.left:SetColorTexture(unpack(c.accent))
     for _,label in ipairs({f.status,f.driver,f.hint,f.flight.caption}) do
         label:SetTextColor(unpack(c.accent))
     end
@@ -482,8 +605,6 @@ function Mod.Open(mode)
     f.flight.fill:SetColorTexture(unpack(c.accent))
     f.flight.thumb:SetVertexColor(unpack(c.accent))
     f.flight.track:SetColorTexture(unpack(c.line))
-    buttonColour(f.pace,false)
-    buttonColour(f.restart,false)
     pending = {calm=W.ReduceMotion()}
     if mode=="watch" then
         pending.offer, pending.watch = city, true
@@ -492,5 +613,6 @@ function Mod.Open(mode)
         offers(pending)
     end
     f:Show()
+    M.Free("lesson island",.8,function(k) f.phone.portal:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0) end)
     return true
 end

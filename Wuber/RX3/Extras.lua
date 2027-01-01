@@ -256,10 +256,20 @@ function pages.Trips()
         local r=rows[(V.log-1)*6+i]
         if r then
             local ry=y+30+(i-1)*step
-            card(x,ry,w,rh,{r=12})
-            text(r.place,x+12,ry+rh/2-19,w-140,20,14,"text",{b=true,name=true})
-            text((r.role=="Drive" and "Drove" or "Rode")..", "..W.kinds[r.kind]:lower()..", "..date("%d %b %H:%M",r.at),x+12,ry+rh/2-1,w-130,18,12,"muted")
-            text(r.copper>0 and W.Gold(r.copper) or "No fare",x+w-122,ry,110,rh,13,"accent",{b=true,al="r"})
+            local g=K.Group(x,ry,w,rh,nil,function()
+                card(x,ry,w,rh,{r=12})
+                text(r.place,x+12,ry+rh/2-19,w-140,20,14,"text",{b=true,name=true})
+                text((r.role=="Drive" and "Drove" or "Rode")..", "..W.kinds[r.kind]:lower()..", "..date("%d %b %H:%M",r.at),x+12,ry+rh/2-1,w-130,18,12,"muted")
+                text(r.copper>0 and W.Gold(r.copper) or "No fare",x+w-122,ry,110,rh,13,"accent",{b=true,al="r"})
+            end)
+            -- A note you just saved lands on top. The others make room for it.
+            if V.log==1 then
+                M.Run("trip",.3,i==1 and .34 or .1,function(k)
+                    k=M.Out(k)
+                    if i==1 then g.Move(x,ry-16*(1-k),k) else g.Move(x,ry-step*(1-k)) end
+                end)
+                if i==1 and M.Marked("trip") then A.Burst(3,x+w-50,ry+rh/2,M.Marked("trip")+.38) end
+            end
         end
     end
     if #rows>0 then

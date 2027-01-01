@@ -3,7 +3,7 @@
 Every animation in 4.7.0 is finished code. Keep it, call it, and add to it with the same
 tools. Don't redraw it, and don't rebuild it from a picture or an older design pack.
 
-Check it with `lua5.1 tests/local/film.lua`. It replays 18 moments in both layouts and
+Check it with `lua5.1 tests/local/film.lua`. It replays 33 moments in both layouts and
 compares every moving picture, number, colour and turn with `tests/local/film.txt`. If it
 fails, put the motion back. `--write` accepts a new look and is the owner's decision.
 `lua5.1 tests/local/covered.lua` then checks that no word ends up under a shape.
@@ -60,6 +60,11 @@ flying light are in `RX3/Art.lua`.
 | Shift ended | Totals count up and the ring runs out, 0.6 s. | `endedPage` |
 | Order | The stack tumbles onto the tray, the tray tips, the totals roll. | `A.Tray`, `sample` |
 | Practice ride | The drake waits, then flies. 8 seconds in all. | `flight` in `Pages.lua` |
+| Map | The map zooms in while the pin falls, bounces and rings. **Navigate** makes it hop with a wider ring, and a check draws itself. Your blue dot moves only when you do. | `pages.Map`, `navigate` |
+| Add trip | The mark slides between Summon, Food and Water and the picture spins or tips. The coin jumps with plus and minus. Save sends light up to Trips, the other notes make room and the new one lands. | `tiles`, `kindPic`, `fare`, `record`, `pages.Trips` |
+| Driver list | The rows deal out 0.05 s apart. The route preview slides out of the fold. A badge hops when tapped. | `pages.Drivers`, `pane`, `badge` |
+| Whispers | The imp sleeps, then wakes and walks to the middle. Rows slide in 18 units in 0.26 s and fade out in 0.18 s. Request stays put. | `preview`, `nothing`, `face`, `gone` |
+| Lesson | The words slide like a page, the step's bar fills and the imp hops once. A portal opens behind him for the summon. Buttons press, light and hover like all others. | `rig`, `picture` in `Practice.lua` |
 | The imp | Hops when something happens, cheers when tapped, and watches the mouse while he waits. | `A.Imp`, `A.Hop` |
 
 ## Rules that hold for all of it

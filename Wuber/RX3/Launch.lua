@@ -82,8 +82,7 @@ local function slash(input)
         W.Search(rest)
         if cmd=="map" and A.place then
             A.only=false
-            local _,reason=W.Travel.Pin(A.place)
-            U.Message(reason)
+            W.ShowMap(A.place)
         end
     elseif cmd=="eats" then W.Show("Eats")
     elseif cmd=="bags" then A.eats.page="bag" W.Show("Eats")
@@ -124,7 +123,7 @@ local function handle(_,event,arg)
         local first=initialAreaUntil
         initialAreaUntil=nil
         if first and GetTime()<=first and not W.Board.Active() then return end
-        W.Travel.ClearPin()
+        if W.Travel.ClearPin() and U.Visible() then U.dir=-1 U.Draw() end
         if W.Board.OnDuty() then W.Board.End("area")
         elseif W.Board.Active() then
             W.Live.Stop()

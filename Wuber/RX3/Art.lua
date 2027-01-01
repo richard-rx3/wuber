@@ -370,7 +370,7 @@ function A.Burst(key,cx,cy,t)
         local move=K.Mover(p,cx,cy)
         local a=i*2*pi/7+(key%5)
         M.Since(t,.5,function(k)
-            if k>=1 then p:SetAlpha(0) return end
+            if k>=1 or GetTime()<t then p:SetAlpha(0) return end -- not yet, or over
             local far,r=(14+(i*5)%16)*M.Out(k),5*(1-k*.6)
             p:SetAlpha(clip01(1.2-k*1.2))
             move(cx+cos(a)*far-r,cy+sin(a)*far-r,2*r,2*r)

@@ -132,6 +132,7 @@ local function privatePair()
         assert(whisper,"No private messages can reach this view")
     end
     local function check(c)
+        w:advance(.6) -- pages slide for less than this
         local issues,scan=E.check(c,{TL=TL})
         assert(#scan.texts>5)
         for _,item in ipairs(issues) do error("Private "..item.kind.." "..item.what.." "..item.detail) end
@@ -607,7 +608,7 @@ local function layout(locale,width,height)
         assert(#scan.texts>5)
         -- Every secure request is a separate UIParent child. Its full
         -- rectangle intentionally sits inside the main window. Verify
-        -- each hit area and the exact four overlap reports, no others.
+        -- each hit area and the exact overlap reports, no others.
         local overlays={}
         if which=="offers" then
             local ui=r.W.UI
@@ -619,12 +620,12 @@ local function layout(locale,width,height)
                 assert(r:topAt(b)==b and b:IsVisible() and b.caption:GetText()=="Request")
                 assert(b:GetAttribute("macrotext1")=="/w "..entries[i].name.." "..line)
                 local rect=H.rect(b)
-                local x,y,bw,bh=ui.Box(364,234+46*(i-1),124,35)
+                local x,y,bw,bh=258,184+62*(i-1),84,35 -- fixed places on the phone's rows
                 assert(math.abs(rect.l-root.l-x*scale)<.01)
                 assert(math.abs(root.b+root.h-rect.b-rect.h-y*scale)<.01)
                 assert(math.abs(rect.w-bw*scale)<.01 and math.abs(rect.h-bh*scale)<.01)
                 local issue=E.nameOf(b)..(" over the window WuberLocal (boxes meet, %.0f x %.0f)"):format(rect.w,rect.h)
-                overlays[issue]=(overlays[issue] or 0)+1
+                overlays[issue]=(overlays[issue] or 0)+2 -- over the phone, and over its own row's card
             end
         end
         for _,item in ipairs(issues) do

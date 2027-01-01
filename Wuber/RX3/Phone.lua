@@ -200,6 +200,18 @@ local function ramp(o,top,bottom,alpha)
 end
 P.Ramp=ramp
 
+-- The portal is painted purple. Other themes colour a white copy of it.
+function P.Purple()
+    local n=W.palette.name
+    return n=="Classic" or n=="Arcane Plasma"
+end
+function P.Portal(t)
+    local C,own=W.palette,P.Purple()
+    t:SetTexture(media..(own and "portal_still" or "RX3Next\\portal_tint"))
+    if own then t:SetVertexColor(1,1,1,1) return end
+    t:SetVertexColor(blend(C.accent,{1,1,1},C.light and 0 or .2))
+end
+
 local function clock(p)
     local h,m=GetGameTime()
     p.clock:SetText(("%02d:%02d"):format(h,m))
@@ -301,6 +313,7 @@ function P.Paint(p,stage)
     if flight then p.mode:SetTextColor(1,.82,.36) else p.mode:SetTextColor(.95,.93,1) end
     p.signal:SetVertexColor(unpack(c.text))
     p.signal:SetAlpha(stage=="LIVE" and 1 or .46)
+    P.Portal(p.portal)
     p.portal:SetAlpha(stage=="OFF" and .48 or 1)
 end
 local BOLD={b=true}
@@ -320,7 +333,7 @@ function P.Stage(p,stage)
     end,.05)
     place(p.portal,p.island,5,1.5,22,22)
     M.Run("island",.8,0,function(k) p.portal:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0) end)
-    W.Kit.Portal(p.portal)
+    P.Portal(p.portal)
     p.portal:SetAlpha(stage.on and 1 or .5)
     p.signal:SetVertexColor(unpack(c.text))
     p.signal:SetAlpha(stage.on and 1 or .42)

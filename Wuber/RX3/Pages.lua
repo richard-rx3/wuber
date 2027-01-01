@@ -10,13 +10,13 @@ local A={page=1,kind="summon",stacks=1,role="Ride",amount="0",slot=1,log=1,eats=
 W.view=A
 local pages=W.Module("RX3.Pages", {"RX3.Interface","RX3.Art","RX3.Local","RX3.Travel","RX3.Discovery","RX3.Studio","RX3.PickupScene"})
 W.Pages=pages
-local text, button, field, draw, tell=U.Text,U.Button,U.Field,U.Draw,U.Message
+local draw, tell=U.Draw,U.Message
 local words,btn,pic,card=K.Text,K.Btn,K.Pic,K.Card
-local BOLD,HEAD,HEADC,CENTRE,RIGHT={b=true},{d=true},{d=true,al="c"},{al="c"},{al="r"}
-local function heading(s) U.Title(s,U.back) end
-local function info(y,s,colour) return text(22,y,466,22,s,13,colour or "muted") end
-local function hint(y,s) return text(22,y,466,43,s,13,"muted") end
-local function strip(y,s) text(22,y,466,21,s,11,"accent",true) end
+local WHITE={1,1,1}
+local BOLD,BOLDC,HEAD,HEADC,CENTRE,RIGHT={b=true},{b=true,al="c"},{d=true},{d=true,al="c"},{al="c"},{al="r"}
+local WRAP,WRAPC={wrap=true},{wrap=true,al="c"}
+-- The two buttons at the foot of a page: top and height.
+local function foot(square) return square and 494 or 466,square and 34 or 48 end
 local function located()
     local p=T.Here()
     if p then
@@ -239,32 +239,250 @@ function W.UpdateClock(now)
     end
 end
 
+---------------------------------------------------------------------------
+-- Choices drawn as tiles. One mark slides between them, as under the tabs.
+---------------------------------------------------------------------------
+-- list: {id,act,hint,draw(x,w,colour,button)}
+local function tiles(key,x,y,w,h,list,now)
+    local C,gap=W.palette,10
+    local tw=(w-gap*(#list-1))/#list
+    for i=1,#list do card(x+(i-1)*(tw+gap),y,tw,h,{r=14}) end
+    K.Slab(key,x+(now-1)*(tw+gap),tw,y,h,K.Radius(14),x,x+w,C.pick,K.Mix(C.pick,C.accent,C.light and 0 or .16))
+    for i,q in ipairs(list) do
+        local bx=x+(i-1)*(tw+gap)
+        btn(q[1],bx,y,tw,h,"","bare",{r=14,on=i==now,act=q[2],hint=q[3],draw=function(_,b) q[4](bx,tw,i==now and "accent" or "text",b) end})
+    end
+end
+-- A made-up driver's round badge. It hops when tapped.
+local function badge(who,cx,cy,r,on,t)
+    K.Group(cx-r,cy-r,2*r,2*r,nil,function()
+        local disc=pic(nil,cx-r,cy-r,2*r,2*r,on and "accent" or K.Mix("card","accent",W.palette.light and .2 or .28),{file="circle"})
+        local letter=words(who:sub(1,1),cx-r,cy-r,2*r,2*r,math.floor(r*1.05),on and "label" or "accent",HEADC)
+        local moveDisc,moveLetter=K.Mover(disc,0,0),K.Mover(letter,0,0)
+        M.Since(t,.42,function(k)
+            local up=math.sin(k*math.pi)*7*(1-k*.4)
+            moveDisc(cx-r,cy-r-up) moveLetter(cx-r,cy-r-up)
+        end)
+    end)
+end
+
+---------------------------------------------------------------------------
+-- The map. A picture of the zone with one pin, over the page that opened it.
+---------------------------------------------------------------------------
+local near=true
+function W.ShowMap(place)
+    local ok,why=T.Pin(place)
+    if not ok then tell(why) return end
+    near=true
+    M.Kick("map zoom",0,0,"soft",1)
+    M.Mark("pin")
+    U.Sheet("Map")
+end
+local function closeMap() U.Sheet(nil) end
+-- Your click sets WoW's own pin here and turns on its guide. Nothing else moves it.
+local function navigate(p)
+    return function()
+        if T.Pinned(p)=="here" then
+            if T.Unpin(p) then draw("Pin removed from your WoW map.") else tell("WoW kept the pin. Remove it on the map itself.") end
+            return
+        end
+        local ok,guided=T.Navigate(p)
+        if not ok then tell(guided) return end
+        M.Mark("pinned")
+        M.Kick("pin hop",nil,300,"hop",0)
+        draw(guided and "Pinned. Follow WoW’s marker to get there." or "Pinned on your WoW map.")
+    end
+end
+-- Wuber steps aside for the map, unless that would end something you're running.
+local function worldMap(p)
+    return function()
+        local ok,why=T.OpenMap(p)
+        if not ok then tell(why) return end
+        if W.Board.Active() or W.Board.OnDuty() or D.Active() or W.Services.Route() then tell("Wuber stays open, because something is still running.") return end
+        U.Close()
+    end
+end
+local function away(p)
+    local yards=T.Yards(p)
+    if not yards then return end
+    return yards<30 and "You’re there" or yards<1000 and yards.." yards away" or ("%.1f thousand yards away"):format(yards/1000)
+end
+local function fact(x,y,w,h,title,value)
+    card(x,y,w,h,{r=14})
+    words(title,x+6,y+h/2-20,w-12,18,12,"muted",CENTRE)
+    words(value,x+5,y+h/2-3,w-10,22,14,"text",{b=true,al="c",min=10,name=true})
+end
+function pages.Map()
+    local map=T.map
+    if not map then U.sheet=nil pages[U.tab]() return end
+    local p,d=map.place,map.art
+    local square=U.Square()
+    local x,y,w=U.Area(true)
+    U.Title(p.name,closeMap)
+    local whole=p.kind=="zone" or p.kind=="city"
+    local pinned,can=T.Pinned(p),T.CanNavigate(p)
+    local h=square and 232 or 256
+    card(x,y,w,h,{r=14})
+    local you
+    local mx,my,mw,mh=x+6,y+6,w-12,h-15
+    -- Whole zone: fills the frame. Closer: twice the size, with the pin near the middle.
+    local base=math.max(mw/d.w,mh/d.h)
+    local pin,shade,ring
+    K.Group(mx,my,mw,mh,{clip=true},function()
+        local sheet={}
+        for i=1,d.cols*d.rows do
+            local tx,ty=(i-1)%d.cols*d.tw,math.floor((i-1)/d.cols)*d.th
+            local tw,th=math.min(d.tw,d.w-tx),math.min(d.th,d.h-ty)
+            local t=pic(nil,mx,my,tw,th,nil,{z=-3,file="circle"})
+            t:SetTexture(d.files[i])
+            t:SetTexCoord(0,tw/d.tw,0,th/d.th)
+            sheet[i]={K.Mover(t,0,0),tx,ty,tw,th}
+        end
+        ring=pic("ring",mx,my,10,10,"accent",{z=1,alpha=0})
+        shade=pic(nil,mx,my,12,5,{0,0,0},{z=1,file="circle",alpha=.45})
+        pin=pic(nil,mx,my,26,33,"accent",{z=3,file="pin",cell={.17,.83,.06,.93}})
+        local back=pic(nil,mx,my,31,39,{.03,.03,.05},{z=2,file="pin",cell={.17,.83,.06,.93}})
+        -- You, if you stand on this map. It moves only when you do.
+        local yx,yy=T.You(p.mapID)
+        local halo=pic("glow",mx,my,26,26,WHITE,{z=0,alpha=0,add=true})
+        local dotEdge=pic(nil,mx,my,13,13,{.03,.03,.05},{z=0,file="circle",alpha=0})
+        local dot=pic(nil,mx,my,9,9,{.35,.78,1},{z=1,file="circle",alpha=0})
+        local moveHalo,moveEdge,moveDot=K.Mover(halo,0,0),K.Mover(dotEdge,0,0),K.Mover(dot,0,0)
+        local hop,ping=0,1
+        local movePin,moveBack,moveShade,moveRing=K.Mover(pin,0,0),K.Mover(back,0,0),K.Mover(shade,0,0),K.Mover(ring,0,0)
+        local zoom,drop,wave=1,0,1
+        local function place()
+            local z=base*(1+1.1*zoom)
+            local w1,h1=d.w*z,d.h*z
+            local px,py=d.w*z*p.x,d.h*z*p.y
+            local ox=mx+math.max(mw-w1,math.min(0,mw/2-px))
+            local oy=my+math.max(mh-h1,math.min(0,mh*.56-py))
+            for i=1,#sheet do
+                local q=sheet[i]
+                q[1](ox+q[2]*z,oy+q[3]*z,q[4]*z+.7,q[5]*z+.7) -- a hair of overlap hides the seams
+            end
+            local on=yx and 1 or 0
+            halo:SetAlpha(.7*on) dotEdge:SetAlpha(on) dot:SetAlpha(on)
+            if yx then
+                local ax,ay=ox+d.w*z*yx,oy+d.h*z*yy
+                moveHalo(ax-13,ay-13) moveEdge(ax-6.5,ay-6.5) moveDot(ax-4.5,ay-4.5)
+            end
+            px,py=ox+px,oy+py
+            local drop=drop+math.max(0,hop)
+            movePin(px-13,py-33-drop)
+            moveBack(px-15.5,py-36-drop)
+            local s=1-math.min(.6,drop/90)
+            moveShade(px-7*s,py-2.5*s,14*s,5*s)
+            local k=math.min(wave,ping)
+            local r=6+(ping<1 and 46 or 30)*M.Out(k)
+            ring:SetAlpha(k<1 and .9*(1-k) or 0)
+            moveRing(px-r,py-r,2*r,2*r)
+        end
+        M.Bind("map zoom",not whole and near and 1 or 0,"soft",function(v) zoom=v place() end,.002)
+        -- The pin falls, bounces once and sends out a ring.
+        M.Run("pin",.62,.16,function(k)
+            local a=k/.55
+            drop=k>=1 and 0 or a<1 and 120*(1-a*a) or 16*math.sin(math.min(1,(a-1)/.82)*math.pi)
+            local show=k>0 and 1 or 0
+            pin:SetAlpha(show) back:SetAlpha(show) shade:SetAlpha(.45*show)
+            place()
+        end)
+        M.Run("pin",.7,.5,function(k) wave=k>0 and k or 1 place() end)
+        -- Setting WoW's pin: this one hops and sends out a wider ring.
+        M.Bind("pin hop",0,"hop",function(v) hop=v*1.4 place() end,.1)
+        M.Run("pinned",.8,.12,function(k) ping=k>0 and k or 1 place() end)
+        you=function()
+            local nx,ny=T.You(p.mapID)
+            if nx~=yx or ny~=yy then yx,yy=nx,ny place() end
+        end
+    end)
+    local fy=y+h+10
+    local fh=square and 46 or 52
+    local fw=(w-16)*.3
+    local zw=w-16-2*fw -- zone names run long
+    local seconds,mode=T.Estimate(p)
+    fact(x,fy,zw,fh,"Zone",p.zone or p.name)
+    fact(x+zw+8,fy,fw,fh,"Map point",whole and "Map center" or ("%.1f, %.1f"):format(p.x*100,p.y*100))
+    if seconds then fact(x+zw+fw+16,fy,fw,fh,"Travel",("~%d min%s"):format(math.max(1,math.floor(seconds/60+.5)),mode=="Travel" and "" or " "..mode:lower()))
+    else fact(x+zw+fw+16,fy,fw,fh,"Open to",p.side=="A" and "Alliance" or p.side=="H" and "Horde" or "Both factions") end
+    -- The line under it: on the real map or not, and how far.
+    local function line()
+        local far=away(p)
+        if T.Pinned(p)=="here" then return "On your WoW map"..(far and ". "..far or "") end
+        return far or whole and "Whole zone. Choose a town for a closer point." or "Approximate. Only you can see this map."
+    end
+    local ly=fy+fh+(square and 4 or 6)
+    local said=line()
+    local note=words(said,x+22,ly,w-44,20,13,pinned=="here" and "text" or "muted",{b=pinned=="here",al="c",min=11})
+    K.Check("pinned",pinned=="here",x+w/2-K.Width(said,13,pinned=="here" and BOLD or nil)/2-22,ly+2,16)
+    local go=pinned=="here" and "Remove pin" or "Navigate"
+    local goHint=pinned=="here" and "Takes the pin off your WoW map." or pinned=="other" and "Moves your WoW map pin here and guides you to it."
+        or "Pins it on your WoW map and guides you there."
+    if not can then goHint="WoW doesn’t allow a pin on this map." end
+    local openHint=T.Gamepad() and "Open WoW’s map with your controller." or "Opens WoW’s own map on this zone."
+    local function zoom() near=not near draw() end
+    local zoomHint=near and "Show the whole zone." or "Zoom in on the pin."
+    if square then
+        local bw=(w-30)/4
+        if not whole then btn("mapZoom",x,494,bw,34,near and "Whole zone" or "Closer","card",{size=13,act=zoom,hint=zoomHint}) end
+        btn("mapClose",x+bw+10,494,bw,34,"Done","card",{size=13,act=closeMap,hint="Back to where you were."})
+        btn("worldMap",x+2*bw+20,494,bw,34,"Open WoW map","card",{size=13,min=11,act=worldMap(p),hint=openHint})
+        btn("navigate",x+3*bw+30,494,bw,34,go,pinned=="here" and "card" or "gold",{size=13,off=not can,act=navigate(p),hint=goHint})
+    else
+        btn("worldMap",x,466,(w-12)/2,48,"Open WoW map","card",{act=worldMap(p),hint=openHint})
+        btn("navigate",x+(w+12)/2,466,(w-12)/2,48,go,pinned=="here" and "card" or "gold",{off=not can,act=navigate(p),hint=goHint})
+        if not whole then btn("mapZoom",x,521,159,34,near and "Whole zone" or "Closer","card",{size=13,act=zoom,hint=zoomHint}) end
+        btn("mapClose",whole and x or x+165,521,whole and w or 159,34,"Done","card",{size=13,act=closeMap,hint="Back to where you were."})
+    end
+    -- Your dot and the distance follow you. If you move the pin on WoW's map, this page follows that too.
+    U.Tick(function()
+        you()
+        if T.Pinned(p)~=pinned then return true end
+        local now=line()
+        if now~=said then said=now note:SetText(now) end
+    end)
+    tell(pinned=="here" and "WoW’s marker leads the way." or "Nothing is sent. The pin is only yours.")
+end
+
 -- An optional second pane beside the driver list. Only the two authored
 -- routes use terrain. Every other destination has an illustrative diagram.
-function pages.Fold()
-    local p=A.place
-    if not p then return end
+local function pane(p,x,y,w)
     local detail,estimate=T.Describe(p)
-    local x=U.Square() and 510 or 375
-    U.Line(x,90,1,436,"line")
-    U.Label(x+20,98,314,23,"ROUTE PREVIEW   /   SIMULATION",12,"accent",true)
-    U.Label(x+20,133,314,35,p.name,23,"text",true)
+    words("ROUTE PREVIEW  ·  SIMULATION",x,y,w,20,12,"accent",BOLD)
+    words(p.name,x,y+20,w,34,24,"text",{d=true,min=14,name=true})
+    local my=y+62
     local scene=U.foldScene
     if not scene then
         scene=W.PickupScene.New(U.page.f,314)
         U.foldScene=scene
     end
-    scene.map:ClearAllPoints()
-    scene.map:SetPoint("TOPLEFT",U.page.f,"TOPLEFT",x+20,-185)
-    scene.map:Show()
     U.foldOn=true
+    scene.map:Show()
     W.PickupScene.Booking(scene,p.name,"Ember",11,221,true)
-    U.Label(x+20,425,314,26,detail,14,"text",true)
-    U.Label(x+20,455,314,40,estimate,13,"muted",false,"LEFT",true)
-    U.Pill("foldMap",x+20,498,150,34,"Map",function() local _,msg=T.Pin(p) tell(msg) end)
-    U.Pill("foldFind",x+178,498,156,34,"All places",function() W.Search("","Drivers") end)
+    M.Run("fold",.28,0,function(k)
+        scene.map:ClearAllPoints()
+        scene.map:SetPoint("TOPLEFT",U.page.f,"TOPLEFT",x-26*(1-M.Out(k)),-my)
+        scene.map:SetAlpha(k)
+    end)
+    card(x,my+231,w,66,{r=14})
+    words(detail,x+14,my+238,w-28,24,14,"text",{b=true,min=11})
+    words(estimate,x+14,my+262,w-28,22,13,"muted",{min=11})
+    btn("foldMap",x,my+309,(w-12)/2,38,"Map","card",{size=13,act=function() W.ShowMap(p) end,hint="A small private map of "..p.name.."."})
+    btn("foldFind",x+(w+12)/2,my+309,(w-12)/2,38,"All places","card",{size=13,act=function() W.Search("","Drivers") end,hint="Browse all "..#T.places.." places."})
+end
+function pages.Fold()
+    local p=A.place
+    if not p then return end
+    local square=U.Square()
+    local x=square and 510 or 368
+    K.Rect(x,square and 90 or 86,1,square and 438 or 440,"line",{layer="BACKGROUND",z=6})
+    local g=K.Group(x,0,360,570,{up=1},pane,p,x+20,98,314)
+    M.Run("fold",.28,0,function(k) g.Move(x-26*(1-M.Out(k)),0,k) end)
 end
 
+---------------------------------------------------------------------------
+-- Simulated drivers
+---------------------------------------------------------------------------
 local scenarios={"Available   /   Pickup","Available   /   Decline test","Available   /   Timeout test","On another ride"}
 function pages.Drivers()
     local s=D.Current()
@@ -280,33 +498,40 @@ function pages.Drivers()
         local query=typed()
         if not query:find("%S") then W.Search("","Drivers") else W.Discover(query) end
     end
-    local fh=square and 34 or 40
-    local fw=w-(square and 190 or 158)
-    K.Field("destination",x,y,fw,fh,route.name,{max=70,icon="pin",submit=find,size=square and 15 or 14,
+    local fh=square and 36 or 42
+    K.Field("destination",x,y,w,fh,route.name,{max=70,icon="pin",submit=find,size=15,pad=62,
         hint="Type a place or nickname and press Enter."})
-    btn("findDrivers",x+fw+6,y,square and 84 or 62,fh,"Set","card",{size=13,act=find,hint="Show practice drivers for these words."})
-    btn("change",x+fw+(square and 96 or 74),y,square and 94 or 84,fh,"All places","card",{size=12,act=function() W.Search("","Drivers") end,
+    btn("findDrivers",x+w-60,y+5,54,fh-10,"Set","hover",{r=10,size=12,act=find,hint="Show practice drivers for these words."})
+    local cy=y+fh+8
+    words(square and "Practice rides to "..route.name or "Practice rides",x,cy,w-136,28,14,"accent",{b=true,name=true})
+    btn("change",x+w-128,cy,88,28,"All places","card",{size=12,act=function() W.Search("","Drivers") end,
         hint="Browse all "..#T.places.." places."})
-    words("Practice rides to "..route.name,x,y+fh+8,w-44,22,14,"accent",{b=true,name=true})
-    btn("fold",x+w-34,y+fh+4,34,30,"","card",{act=function() U.wide=not U.wide draw() end,hint="Open or close the route preview.",
-        draw=function() pic(U.wide and "fold" or "unfold",x+w-28,y+fh+8,22,22,"text") end})
+    btn("fold",x+w-34,cy,34,28,"","card",{act=function() U.wide=not U.wide M.Mark("fold") draw() end,hint="Open or close the route preview.",
+        draw=function() pic(U.wide and "fold" or "unfold",x+w-28,cy+3,22,22,"text") end})
+    -- The list deals itself out once, when the page or the place is new.
+    if M.Marked("drivers")==nil or U.at~="DriversDriversDrivers" or A.dealt~=route then M.Mark("drivers") end
+    A.dealt=route
     local step,rh=square and 56 or 70,square and 50 or 62
     for i,driver in ipairs(D.List(route)) do
-        local ry=y+fh+42+(i-1)*step
-        card(x,ry,w,rh)
-        pic("summon",x+12,ry+rh/2-14,28,28,driver.busy and "muted" or "accent")
-        words(driver.name,x+50,ry+rh/2-21,w-160,22,16,"text",BOLD)
-        words(scenarios[i],x+50,ry+rh/2,w-150,18,12,"muted")
-        if driver.busy then words("Busy",x+w-96,ry,82,rh,13,"muted",{b=true,al="c"})
-        else
-            btn("book"..i,x+w-94,ry+rh/2-19,84,38,"Book","gold",{act=function()
-                if typed()~=route.name then find() return end
-                local session,why=D.Book(route,driver.id,GetTime())
-                if session then A.quick=nil M.Mark("island") U.dir=1 draw() else tell(why) end
-            end,hint="A practice pickup with "..driver.name.."."})
-        end
+        local ry=cy+36+(i-1)*step
+        local b
+        local g=K.Group(x,ry,w,rh,nil,function()
+            card(x,ry,w,rh,{r=14})
+            words(driver.name,x+60,ry+rh/2-21,w-166,22,16,driver.busy and "muted" or "text",BOLD)
+            words(scenarios[i],x+60,ry+rh/2,w-160,18,12,"muted")
+            if driver.busy then words("Busy",x+w-96,ry,82,rh,13,"muted",BOLDC)
+            else
+                b=btn("book"..i,x+w-94,ry+rh/2-19,84,38,"Book","gold",{act=function()
+                    if typed()~=route.name then find() return end
+                    local session,why=D.Book(route,driver.id,GetTime())
+                    if session then A.quick=nil M.Mark("island") U.dir=1 draw() else tell(why) end
+                end,hint="A practice pickup with "..driver.name.."."})
+            end
+            badge(driver.name,x+32,ry+rh/2-1,square and 17 or 20,false,b and b.tapped)
+        end)
+        M.Run("drivers",.26,(i-1)*.05,function(k) g.Move(x,ry+14*(1-M.Out(k)),k) end)
     end
-    local by,bh=square and 494 or 466,square and 34 or 44
+    local by,bh=foot(square)
     btn("network",x,by,(w-12)/2,bh,"Find live drivers","pick",{act=function()
         if typed()~=route.name then find() return end
         W.Board.Open(route.name,false)
@@ -323,107 +548,194 @@ end
 -- No external integration. Only a fixed scenario and a canonical destination
 -- can enter this copyable note. The edit box never feeds the booking model.
 local outcomes={"pickup in 8s","decline in 2s","timeout in 12s"}
+local results={"Picks you up","Says no","No answer"}
 function pages.Together()
-    U.back=function() W.Show("Drivers") end
     local route=A.place or T.Find("Scarlet Monastery")
     local drivers=D.List(route)
     local index=A.scenario or 1
-    heading("Test together")
-    hint(163,"Pick a scenario for your group. Everyone runs a separate simulation. You can compare results in a private Discord channel.")
-    strip(222,"01   /   CHOOSE A FICTIONAL DRIVER")
+    local square=U.Square()
+    local x,y,w=U.Area(true)
+    U.Title("Test together",function() W.Show("Drivers") end)
+    words("Pick a scenario for your group. Everyone runs a separate simulation, then you compare results.",x,y,w,40,13,"muted",WRAP)
+    words("Choose a fictional driver",x,y+48,w,20,13,"accent",BOLD)
+    local list={}
     for i=1,3 do
-        button("scenario"..i,22+157*(i-1),249,152,33,drivers[i].name,function()
-            A.scenario=i
-            draw()
-        end,index==i)
+        list[i]={"scenario"..i,function() A.scenario=i draw() end,"Expect a "..outcomes[i]..".",function(bx,tw,c,b)
+            badge(drivers[i].name,bx+tw/2,y+100,17,i==index,b.tapped)
+            words(drivers[i].name,bx+3,y+120,tw-6,20,14,c,BOLDC)
+            words(results[i],bx+3,y+138,tw-6,18,12,"muted",CENTRE)
+        end}
     end
+    tiles("scenario",x,y+72,w,92,list,index)
     local note="Wuber RX3 "..W.VERSION.." simulation. Run `/wuber drivers "..route.name..
         "` and click Book next to "..drivers[index].name..". Expect a "..outcomes[index].."."
-    strip(299,"02   /   PREVIEW THE TEST PLAN")
-    hint(323,note)
-    field("testPlan",22,379,466,note,180,nil,nil,"Select the plan, then press Ctrl+C to copy it.")
-    button("copyPlan",22,454,220,34,"Select plan",function()
-        selectText(U.controls.testPlan,note)
-    end,false,"Highlight the original plan for manual copying.")
-    button("returnDrivers",248,454,240,34,"Back to drivers",function() W.Show("Drivers") end,true)
-    tell("Select plan, press Ctrl+C and paste it yourself. Wuber never connects to Discord.")
+    words("Your test plan",x,y+176,w,20,13,"accent",BOLD)
+    local ch=square and 62 or 86
+    card(x,y+200,w,ch,{r=14,flat=true})
+    words(note,x+14,y+204,w-28,ch-8,13,"text",WRAP)
+    K.Field("testPlan",x,y+210+ch,w,40,note,{max=180,size=12,hint="Select the plan, then press Ctrl+C to copy it."})
+    local by,bh=foot(square)
+    btn("returnDrivers",x,by,(w-12)/2,bh,"Back to drivers","card",{act=function() W.Show("Drivers") end})
+    btn("copyPlan",x+(w+12)/2,by,(w-12)/2,bh,"Select plan","accent",{act=function() selectText(U.controls.testPlan,note) end,
+        hint="Highlights the plan so you can copy it."})
+    tell("Paste it yourself. Wuber never connects to Discord.")
 end
 
+---------------------------------------------------------------------------
+-- Add trip
+---------------------------------------------------------------------------
 local tasks={"summon","food","water"}
-local function selector(y)
-    for i,key in ipairs(tasks) do
-        button("kind"..i,22+157*(i-1),y,152,33,W.kinds[key],function()
-            A.kind=key
-            draw()
-        end,A.kind==key)
-    end
-end
-local function selection()
-    if not A.place then
-        tell("Pick a destination first.")
-        return false
-    end
-    return true
-end
+local function cancelTrip() A.amount="0" W.Show("Trips") end
 local function record()
-    if not selection() then return end
+    if not A.place then tell("Pick a destination first.") return end
     local ok,why=W.Record(name(),A.kind,A.role,A.amount)
-    if not ok then tell(why) return end
+    if not ok then M.Kick("fare",0,260,"set",0) tell(why) return end
     A.amount,A.log="0",1
+    -- The note flies to the top of your trips, and lands there.
+    local b=U.controls.record
+    Art.Fly(b.atX+b.atW/2,b.atY+22,290,142,70)
+    M.Mark("trip")
     W.Show("Trips","Saved your manual note. No payment was made or verified.")
 end
-function pages.Record()
-    U.back=function() A.amount="0" W.Show("Trips") end
-    heading("Add trip")
-    info(165,name(),"accent")
-    button("route",22,194,220,32,"Choose a destination",function() W.Search("","Record") end)
-    button("here",248,194,240,32,"My location",located)
-    selector(238)
-    for i,role in ipairs({"Ride","Drive"}) do
-        button("role"..i,22+(i-1)*236,283,230,31,role,function() A.role=role draw() end,A.role==role)
-    end
-    strip(332,"PERSONAL NOTE   /   GOLD ALREADY EXCHANGED")
-    field("amount",22,360,151,A.amount,10,function(v) A.amount=v end,nil,"Use 0 for a free trip. Four decimal places capture silver and copper.")
-    text(189,357,299,40,"Use 0 for a no-fare trip. Only enter an amount after checking it yourself.",12,"muted")
-    info(409,"No names, trading actions or balance checks.")
-    button("back",22,454,226,34,"Cancel",function() A.amount="0" W.Show("Trips") end)
-    button("record",254,454,234,34,"Save",record,true)
-    tell("Entries are personal notes. Wuber cannot confirm a payment.")
+-- Whole gold at a time. What you typed after the point stays.
+local function fare(d)
+    local v=tonumber(A.amount) or 0
+    v=math.max(0,math.min(99999,v+d))
+    A.amount=(("%.4f"):format(v):gsub("0+$",""):gsub("%.$",""))
+    M.Kick("coin",nil,d*9,"release",0)
+    for _,a in pairs(U.fields) do if a:HasFocus() then a:ClearFocus() end end
+    draw()
 end
+-- The picture of a kind: a portal that spins, a roll or a bottle that tips.
+local function kindPic(kind,cx,cy,t)
+    if kind=="summon" then
+        local p=pic("swirl",cx-20,cy-20,40,40)
+        K.Portal(p)
+        p.turned=true
+        M.Since(t,.8,function(k) p:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0) end)
+        return
+    end
+    local p=Art.Loose(kind,cx,cy,50)
+    local move=K.Mover(p,0,0)
+    M.Since(t,.5,function(k)
+        move(cx-25,cy-25-math.sin(k*math.pi)*8)
+        p:SetRotation(k<1 and math.sin(k*9.4248)*.3*(1-k) or 0)
+    end)
+end
+function pages.Record()
+    local square=U.Square()
+    local x,y,w=U.Area(true)
+    U.Title("Add trip",cancelTrip)
+    local half=(w-12)/2
+    -- Where
+    local ph=square and 92 or 102
+    card(x,y,w,ph,{r=16})
+    pic("pin",x+8,y+8,34,34,"accent")
+    words(name(),x+46,y+9,w-60,32,19,A.place and "text" or "muted",{d=true,min=13,name=true})
+    btn("route",x+10,y+ph-50,half-10,38,"Choose a destination","hover",{size=13,min=11,act=function() W.Search("","Record") end,hint="Opens the list, then comes back here."})
+    btn("here",x+half+12,y+ph-50,half-10,38,"My location","hover",{size=13,act=located,hint="Uses your zone. It’s never sent."})
+    -- What
+    local ky=y+ph+10
+    local kh=square and 76 or 84
+    local list,now={},1
+    for i,key in ipairs(tasks) do
+        if A.kind==key then now=i end
+        list[i]={"kind"..i,function() A.kind=key draw() end,nil,function(bx,tw,c,b)
+            kindPic(key,bx+tw/2,ky+(square and 27 or 32),b.tapped)
+            words(W.kinds[key],bx+3,ky+kh-27,tw-6,20,13,c,BOLDC)
+        end}
+    end
+    tiles("kind",x,ky,w,kh,list,now)
+    -- Which side
+    local sy=ky+kh+10
+    local function role(r) return function() A.role=r draw() end end
+    K.Segment("role",x,sy,w,42,{{"role1","Ride","Someone else drove.",role("Ride")},{"role2","Drive","You were the driver.",role("Drive")}},A.role=="Drive" and 2 or 1)
+    -- How much
+    local gy=sy+50
+    words("Gold already exchanged",x,gy,w-110,20,13,"accent",BOLD)
+    words("Personal note",x+w-110,gy,110,20,12,"muted",RIGHT)
+    local fy=gy+24
+    local fw=square and 250 or w
+    local amount=tonumber(A.amount) or 0
+    local g=K.Group(x,fy,fw,44,nil,function()
+        btn("fareLess",x,fy,46,42,"","hover",{r=13,off=amount<=0,act=function() fare(-1) end,hint="One gold less",draw=function(c) K.Sign(x+23,fy+19.5,c) end})
+        btn("fareMore",x+fw-46,fy,46,42,"","hover",{r=13,off=amount>=99999,act=function() fare(1) end,hint="One gold more",draw=function(c) K.Sign(x+fw-23,fy+19.5,c,true) end})
+        local cx,cy=x+fw-74,fy+20
+        K.Group(cx-10,cy-10,20,20,{up=8},function()
+            local rim=pic(nil,cx-10,cy-10,20,20,{.62,.42,.08},{z=1,file="circle"})
+            local face=pic(nil,cx-8.5,cy-8.5,17,17,{.98,.78,.28},{z=2,file="circle"})
+            local shine=pic(nil,cx-5,cy-6,8,6,{1,.93,.62},{z=3,file="circle",alpha=.75})
+            local a,b,c=K.Mover(rim,0,0),K.Mover(face,0,0),K.Mover(shine,0,0)
+            M.Bind("coin",0,"release",function(v) a(cx-10,cy-10-v*12) b(cx-8.5,cy-8.5-v*12) c(cx-5,cy-6-v*12) end,.01)
+        end)
+    end)
+    local box=K.Field("amount",x+54,fy,fw-108,42,A.amount,{max=10,size=18,pad=34,hint="0 is a free trip. Up to four decimal places.",
+        changed=function(v) A.amount=v end,submit=record})
+    M.Bind("fare",0,"release",function(v)
+        g.Move(x+v,fy)
+        box:ClearAllPoints()
+        box:SetPoint("TOPLEFT",U.frame,"TOPLEFT",x+54+v,-fy)
+    end,.05)
+    local help="Use 0 for a no-fare trip. Only enter an amount after checking it yourself."
+    if square then words(help,x+264,fy-1,w-264,44,12,"muted",WRAP)
+    else words(help,x+w/2-146,fy+47,292,32,12,"muted",WRAPC) end
+    local by,bh=foot(square)
+    btn("back",x,by,square and 110 or 104,bh,"Cancel","card",{act=cancelTrip,hint="Nothing is saved."})
+    btn("record",x+(square and 122 or 116),by,w-(square and 122 or 116),bh,"Save","gold",{act=record,hint="Adds the note to Trips. No names are saved."})
+    tell("A note for yourself. Wuber can’t confirm a payment.")
+end
+
+---------------------------------------------------------------------------
+-- Privacy
+---------------------------------------------------------------------------
 function pages.Privacy()
-    U.back=function() A.purge=nil U.Sheet(nil) end
-    heading("Privacy")
-    strip(166,"CURRENT VERSION")
-    hint(189,"Searches share your character and destination with the test channel. Leaving clears results. Ignore lasts until undone or reloaded.")
+    local square=U.Square()
+    local x,y,w=U.Area(true)
+    U.Title("Privacy",function() A.purge=nil U.Sheet(nil) end)
+    local half=(w-12)/2
     local rows={"Date,Role,Task,Place,Copper"}
     for _,r in ipairs(W.journal) do
         rows[#rows+1]=date("%Y-%m-%d %H:%M",r.at)..","..r.role..","..r.kind..',"'..r.place..'",'..r.copper
     end
     local data=table.concat(rows,"\n")
-    button("exportTrips",22,245,225,33,"Copy trip data",function()
+    -- This version
+    local h=square and 62 or 88
+    card(x,y,w,h,{r=14})
+    words("What others can see",x+14,y+8,w-28,20,14,"text",BOLD)
+    words("Searches share your character and destination with the test channel. Leaving clears results. Ignore lasts until undone or reloaded.",x+14,y+28,w-26,h-34,12,"muted",WRAP)
+    -- Your notes
+    local ny=y+h+12
+    words("Your trip notes",x,ny,w,20,13,"accent",BOLD)
+    K.Field("csv",x,ny+24,w,40,"",{max=4096,size=12,empty="Your notes as a list, to copy",hint="Local export only. Text you type here is ignored."})
+    btn("exportTrips",x,ny+72,half,38,"Copy trip data","card",{size=13,hint="Selects your notes in CSV format. Only you can copy it.",act=function()
         local e=U.controls.csv
         e:SetText(data)
         e:SetFocus()
         e:HighlightText()
-        tell("Press Ctrl+C to copy your trip notes. This export omits names and bookings.")
-    end,false,"Select your journal in CSV format. Only you can copy it.")
-    button("back",253,245,235,33,"Trips",function() W.Show("Trips") end)
-    field("csv",22,286,466,"",4096,nil,nil,"Local export only. Text you type here is ignored.")
-    strip(330,"OLDER WUBER DATA")
-    hint(354,"Old data stays inactive for rollback. Removing it erases older settings, contacts and records. Back up Wuber.lua before removal.")
+        tell("Press Ctrl+C. Names and bookings are never in it.")
+    end})
+    btn("back",x+half+12,ny+72,half,38,"Trips","card",{size=13,act=function() W.Show("Trips") end})
+    -- Older data
+    local oy=ny+(square and 120 or 124)
+    words("Older Wuber data",x,oy,w,20,13,"accent",BOLD)
+    words("It stays inactive for rollback. Removing it erases older settings, contacts and records. Back up Wuber.lua before removal.",x,oy+22,w,square and 34 or 50,12,"muted",WRAP)
+    local by,bh=foot(square)
     if A.purge then
         local function remove()
-            if not A.purge or A.purge~="ERASE" then tell("Type ERASE in uppercase first.") return end
+            if not A.purge or A.purge~="ERASE" then M.Kick("erase",0,260,"set",0) tell("Type ERASE in uppercase first.") return end
             WuberDB={rx3Local=W.db}
             A.purge=nil
             draw("Older saved data cleared. Your RX3 settings and notes remain.")
         end
-        field("erase",22,411,224,"",5,function(v) A.purge=v end,nil,"Type ERASE to confirm permanent removal of older Wuber data.")
-        button("eraseNow",252,411,236,33,"Erase older data",remove)
-        button("cancel",22,455,466,33,"Cancel",function() A.purge=nil draw() end)
-        tell("Type ERASE to remove older data on this account. Backup copies are separate.")
+        local ey=square and oy+60 or 414
+        local box=K.Field("erase",x,ey,half,square and 34 or 42,"",{max=5,size=15,empty="Type ERASE",changed=function(v) A.purge=v end,
+            hint="Type ERASE to confirm permanent removal of older Wuber data."})
+        M.Bind("erase",0,"release",function(v) box:ClearAllPoints() box:SetPoint("TOPLEFT",U.frame,"TOPLEFT",x+v,-ey) end,.05)
+        btn("eraseNow",x+half+12,ey,half,square and 34 or 42,"Erase older data","accent",{size=13,act=remove,hint="This can’t be undone."})
+        btn("cancel",x,by,w,bh,"Cancel","card",{act=function() A.purge=nil draw() end})
+        tell("Backup copies of your saved data are separate.")
     else
-        button("legacy",22,419,466,33,"Manage older saved data",function() A.purge="" draw() end)
-        tell("Nothing is submitted to RX3. The journal is off by default between sessions.")
+        btn("legacy",x,by,w,bh,"Manage older saved data","card",{act=function() A.purge="" draw() end,hint="Nothing is erased until you type ERASE."})
+        tell("Nothing is submitted to RX3.")
     end
 end

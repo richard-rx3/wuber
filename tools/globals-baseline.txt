@@ -2,8 +2,10 @@
 # `lua5.1 tools/check.lua --write-globals`; adding a name is a reviewed change.
 read Baganator
 read C_ChatInfo
+read C_InputInterfaceStyle
 read C_Item
 read C_Map
+read C_SuperTrack
 read C_Timer
 read ChatFrameUtil
 read ChatFrame_AddMessageEventFilter
@@ -12,6 +14,7 @@ read ChatFrame_RemoveMessageEventFilter
 read CreateColor
 read CreateFrame
 read CreateVector2D
+read Enum
 read GetChannelName
 read GetCursorPosition
 read GetGameTime

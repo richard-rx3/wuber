@@ -150,16 +150,7 @@ end
 -- The portal and the tab films are painted purple, for Classic and Arcane Plasma.
 -- Every other theme colours a white copy of them. WoW's own grey filter loses
 -- more than half the light, so never use SetDesaturated here.
-function K.Purple()
-    local n=W.palette.name
-    return n=="Classic" or n=="Arcane Plasma"
-end
-function K.Portal(t)
-    local C,own=W.palette,K.Purple()
-    t:SetTexture("Interface\\AddOns\\Wuber\\Media\\"..(own and "portal_still" or "RX3Next\\portal_tint"))
-    local c=own and WHITE or mix(C.accent,WHITE,C.light and 0 or .2)
-    t:SetVertexColor(c[1],c[2],c[3],1)
-end
+K.Purple,K.Portal=P.Purple,P.Portal
 function K.Here() return cur end
 -- Moves a region or group that was drawn into the current container.
 function K.Mover(o,x,y)
@@ -411,6 +402,17 @@ local function ripple(b)
         end
     end)
 end
+-- Where the pointer is on a button, and the light from there.
+local function tap(self)
+    local x,y=GetCursorPosition()
+    x,y=W.Plain(x),W.Plain(y)
+    local scale,left,top=self:GetEffectiveScale(),self:GetLeft(),self:GetTop()
+    if x and y and left and top and scale>0 then
+        self.tapX=max(0,min(self:GetWidth(),x/scale-left))
+        self.tapY=max(0,min(self:GetHeight(),top-y/scale))
+    end
+end
+function K.Tap(b) tap(b) ripple(b) end
 local function press(self)
     if self.off or not self.id then return end
     M.To("p:"..self.id,1,"press")
@@ -421,13 +423,7 @@ local function click(self)
     self.tapped=nil
     if not self.off then
         self.tapped=GetTime()
-        local x,y=GetCursorPosition()
-        x,y=W.Plain(x),W.Plain(y)
-        local scale,left,top=self:GetEffectiveScale(),self:GetLeft(),self:GetTop()
-        if x and y and left and top and scale>0 then
-            self.tapX=max(0,min(self:GetWidth(),x/scale-left))
-            self.tapY=max(0,min(self:GetHeight(),top-y/scale))
-        end
+        tap(self)
     end
     -- A click elsewhere ends typing, and calls off "Tap again to leave".
     if not self.keep then
@@ -642,7 +638,7 @@ function K.Segment(key,x,y,w,h,opts,now)
     local C=W.palette
     local cw=w/#opts
     K.Card(x,y,w,h,{r=13,flat=true})
-    K.Slab("seg "..key,x+(now-1)*cw+3,cw-6,y+3,h-6,K.Radius(10),x+3,x+w-3,mix(C.pick,C.accent,C.light and 0 or .12))
+    if now then K.Slab("seg "..key,x+(now-1)*cw+3,cw-6,y+3,h-6,K.Radius(10),x+3,x+w-3,mix(C.pick,C.accent,C.light and 0 or .12)) end
     for i,q in ipairs(opts) do
         local on=i==now
         K.Btn(q[1],x+(i-1)*cw+3,y+3,cw-6,h-6,q[2],"bare",{act=q[4],hint=q[3],size=13,tc=on and "accent" or "text",on=on,r=10})
@@ -1132,12 +1128,12 @@ local function hintLine()
         W.Theme.Font(t,false,size)
     end
     if U.Square() then
-        if U.legacy then at(22,494,466,40,"LEFT",true,12) else at(22,542,466,22,"LEFT",false,12) end
-    elseif U.legacy then at(26,525,324,49,"LEFT",true,11)
+        if U.legacy then at(22,494,466,36,"CENTER",true,12) else at(22,542,466,22,"LEFT",false,12) end
+    elseif U.legacy then at(26,530,324,44,"CENTER",true,12)
     else at(12,556,352,20,"CENTER",false,12) end
     t:Show()
 end
-local LEGACY={Live=true,Record=true,Together=true,Privacy=true}
+local LEGACY={Live=true}
 -- A page says which view it is, so moving between views slides and a redraw doesn't.
 function U.View(name) U.view=name end
 function U.Draw(msg,tail)

@@ -85,7 +85,7 @@ local function film(scene,layout)
         c.w:advance(s[1]-now)
         now=s[1]
         if s[2] then
-            local shot,x,a=look(c.U)
+            local shot,x,a=look(scene.root and scene.root(c) or c.U)
             frames[#frames+1]={t=s[1],shot=shot,x=x,a=a}
         else s[3](c) end
     end

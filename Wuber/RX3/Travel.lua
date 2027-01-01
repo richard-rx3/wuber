@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Wuber RX3 4.5.0. Local destination search, flight estimates and a private map preview.
+-- The game's own map pin is set or cleared only by the player's click.
 -- No map hooks, history, coordinates in saved variables or player identifiers.
 local _, W = ...
 W.Module("RX3.Travel", {"RX3.Places", "Theme.Tokens"})
@@ -233,8 +234,7 @@ function T.Describe(place)
     return coords, detail
 end
 
--- The optional preview has its own canvas. It never touches Blizzard's map frames.
-local preview, pinned
+-- The map page reads the game's own map art. It never touches Blizzard's map frames.
 local function art(id)
     local layer = C_Map.GetMapArtLayers(id)[1]
     local w,h,tw,th = layer.layerWidth, layer.layerHeight, layer.tileWidth, layer.tileHeight
@@ -248,105 +248,104 @@ local function art(id)
     return {w=w,h=h,tw=tw,th=th,cols=cols,rows=rows,files=files}
 end
 
+-- T.map is what the map page shows: a place and the art of its zone.
+-- Returns true if that closed the page, so a caller that isn't about to draw can.
 function T.ClearPin()
-    if preview then preview:Hide() end
-    pinned = nil
-end
-
-local function buildMap()
-    local f = CreateFrame("Frame",nil,UIParent)
-    f:Hide()
-    f:SetFrameStrata("FULLSCREEN_DIALOG")
-    f:SetSize(460,390)
-    f:SetPoint("CENTER")
-    f:SetClampedToScreen(true)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart",function(self) self:StartMoving() end)
-    f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
-    f:SetScript("OnHide",function(self) self:StopMovingOrSizing(); pinned = nil end)
-    local panel = f:CreateTexture(nil,"BACKGROUND")
-    panel:SetAllPoints()
-    panel:SetColorTexture(.035,.064,.078,1)
-    local function label(y,font)
-        local s = f:CreateFontString(nil,"OVERLAY",font)
-        s:SetPoint("TOPLEFT",16,-y)
-        s:SetJustifyH("LEFT")
-        return s
-    end
-    f.heading = label(15,W.Theme.heading)
-    f.details = label(330,W.Theme.detail)
-    f.caption = label(353,W.Theme.caption)
-    local close = CreateFrame("Button",nil,f)
-    close:SetSize(64,30)
-    close:SetPoint("TOPRIGHT",-9,-9)
-    W.Theme.MapClose(close)
-    close:SetText("Close")
-    close:SetScript("OnClick",T.ClearPin)
-    f.tiles = {}
-    for i=1,2 do
-        local marker = f:CreateTexture(nil,"OVERLAY",nil,i+1)
-        marker:SetTexture("Interface\\AddOns\\Wuber\\Media\\pin")
-        marker:SetTexCoord(.17,.83,.06,.93)
-        if i == 1 then
-            marker:SetSize(19,24)
-            marker:SetVertexColor(.05,.08,.07)
-            f.shadow = marker
-        else
-            marker:SetSize(16,20)
-            f.pin = marker
-        end
-    end
-    return f
-end
-
-local function draw(p,data)
-    preview = preview or buildMap()
-    local f = preview
-    local scale = math.min(1, (UIParent:GetWidth()-20)/460, (UIParent:GetHeight()-20)/390)
-    f:SetScale(math.max(.35,scale))
-    local k = math.min(428/data.w, 276/data.h)
-    local dx,dy = (460 - data.w*k)/2, 46 + (276-data.h*k)/2
-    local count = data.cols*data.rows
-    for i=1,count do
-        local t = f.tiles[i] or f:CreateTexture(nil,"ARTWORK")
-        f.tiles[i] = t
-        local x,y = (i-1)%data.cols*data.tw, math.floor((i-1)/data.cols)*data.th
-        local w,h = math.min(data.tw,data.w-x), math.min(data.th,data.h-y)
-        t:ClearAllPoints()
-        t:SetPoint("TOPLEFT",f,"TOPLEFT", dx+k*x, -dy-k*y)
-        t:SetSize(k*w,k*h)
-        t:SetTexCoord(0,w/data.tw,0,h/data.th)
-        if t:SetTexture(data.files[i]) == false then return false end
-        t:Show()
-    end
-    for i=count+1,#f.tiles do f.tiles[i]:Hide() end
-    local r,g,b = .72,1,.22
-    if W.Colors then r,g,b = W.Colors() end
-    f.heading:SetText(p.name)
-    f.heading:SetTextColor(r,g,b)
-    f.pin:SetVertexColor(r,g,b)
-    f.pin:ClearAllPoints()
-    f.pin:SetPoint("BOTTOM",f,"TOPLEFT",dx+k*data.w*p.x,-dy-k*data.h*p.y)
-    f.shadow:SetPoint("CENTER",f.pin,"CENTER")
-    local info,detail = T.Describe(p)
-    f.details:SetText(info)
-    f.caption:SetText(detail .. "   /   Approximate")
-    f:Show()
-    pinned = p
+    T.map=nil
+    local U=W.UI
+    if not (U and U.sheet=="Map") then return false end
+    U.sheet=nil
     return true
 end
-
 function T.Pin(place)
     local p = T.Find(place)
-    local closing = p and p == pinned
-    T.ClearPin()
-    if closing then return true,"Map preview closed." end
     if not p or not p.mapID then return false,"No reliable map point for this destination." end
     if read(InCombatLockdown) then return false,"Open the preview after combat." end
     local data = read(art,p.mapID)
-    if data and read(draw,p,data) then return true,"Map preview open." end
-    T.ClearPin()
-    return false,"Map art unavailable. Use the destination details."
+    if not data then return false,"Map art unavailable. Use the destination details." end
+    T.map={place=p,art=data}
+    return true
+end
+
+---------------------------------------------------------------------------
+-- The game's own map pin. WoW draws it on the world map and the minimap, and
+-- guides you to it with a marker in the world. There is one pin per character.
+---------------------------------------------------------------------------
+local function userPin()
+    local wp = C_Map.GetUserWaypoint()
+    if not wp then return end
+    local x, y = vector(wp.position)
+    return wp.uiMapID + 0, x + 0, y + 0
+end
+-- "here" if WoW's pin is on this place, "other" if it is somewhere else, or nil.
+function T.Pinned(place)
+    local p = T.Find(place)
+    if not (p and p.mapID and C_Map) then return end
+    local m, x, y = nil, nil, nil
+    local ok = pcall(function() m, x, y = userPin() end)
+    if not ok or not m then return end
+    local same = read(function() return m == p.mapID and math.abs(x-p.x) < .002 and math.abs(y-p.y) < .002 end)
+    return same and "here" or "other"
+end
+function T.CanNavigate(place)
+    local p = T.Find(place)
+    if not (p and p.mapID and C_Map and type(C_Map.SetUserWaypoint) == "function" and CreateVector2D) then return false end
+    return type(C_Map.CanSetUserWaypointOnMap) ~= "function" or read(C_Map.CanSetUserWaypointOnMap, p.mapID) == true
+end
+local function follow(on)
+    if C_SuperTrack and type(C_SuperTrack.SetSuperTrackedUserWaypoint) == "function" then
+        return (pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, on))
+    end
+    return false
+end
+-- Returns true once the game confirms its pin is there, and whether it guides you to it.
+function T.Navigate(place)
+    local p = T.Find(place)
+    if not T.CanNavigate(p) then return false, "WoW doesn’t allow a pin on this map." end
+    pcall(C_Map.SetUserWaypoint, {uiMapID=p.mapID, position=CreateVector2D(p.x,p.y)})
+    if T.Pinned(p) ~= "here" then return false, "WoW didn’t place the pin. Try again in a moment." end
+    return true, follow(true)
+end
+-- Clears the pin only while it is still this place's. A pin you set yourself is yours.
+function T.Unpin(place)
+    if T.Pinned(place) ~= "here" or type(C_Map.ClearUserWaypoint) ~= "function" then return false end
+    follow(false)
+    pcall(C_Map.ClearUserWaypoint)
+    return T.Pinned(place) ~= "here"
+end
+-- With WoW's controller screens on, a map opened by an addon gets addons blocked.
+function T.Gamepad()
+    local pad = Enum and Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
+    local style = C_InputInterfaceStyle and read(C_InputInterfaceStyle.GetCurrentStyle)
+    return pad ~= nil and style == pad
+end
+-- Only the game's safe opener, never its map frame, and never in a fight.
+function T.OpenMap(place)
+    local p = T.Find(place)
+    if not (p and p.mapID) then return false, "No reliable map point for this destination." end
+    if read(InCombatLockdown) then return false, "Leave combat first, then open the map." end
+    if T.Gamepad() then return false, "Open WoW’s map with your controller. Your pin is on it." end
+    local open = C_Map and C_Map.OpenWorldMap
+    return type(open) == "function" and pcall(open, p.mapID) or false, "Press M to open WoW’s map."
+end
+-- Where you stand on a map, 0 to 1, or nil if you aren't on it.
+function T.You(mapID)
+    local pos = C_Map and read(C_Map.GetPlayerMapPosition, mapID, "player")
+    local x, y = read(vector, pos)
+    if read(function() return x > 0 and x < 1 and y > 0 and y < 1 end) then return x, y end
+end
+-- Straight-line yards to a place on your continent, or nil.
+function T.Yards(place)
+    local p = T.Find(place)
+    if not (p and p.mapID and C_Map and CreateVector2D) then return end
+    return (read(function()
+        local m, x, y = position()
+        if not x then return end
+        local c1, a = C_Map.GetWorldPosFromMapPos(m, CreateVector2D(x,y))
+        local c2, b = C_Map.GetWorldPosFromMapPos(p.mapID, CreateVector2D(p.x,p.y))
+        if not c1 or c1 ~= c2 then return end
+        local ax, ay = vector(a)
+        local bx, by = vector(b)
+        return math.floor(math.sqrt((ax-bx)^2 + (ay-by)^2) + .5)
+    end))
 end

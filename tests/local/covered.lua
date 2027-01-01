@@ -56,7 +56,7 @@ for _,layout in ipairs({"phone","window"}) do
         end
     end
     for _,page in ipairs({"","duty Ratchet","network Ratchet","drivers Ratchet","trips","quiet","help","privacy","studio",
-            "eats","bags","find S","private SM","live SM"}) do
+            "eats","bags","find S","private SM","live SM","map Ratchet"}) do
         local c=open(layout,"WARLOCK")
         local function show() c.r:slash("/wuber "..page) c.wait(.6) end
         show()

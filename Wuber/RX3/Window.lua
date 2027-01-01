@@ -52,7 +52,7 @@ function N.Paint(n,stage)
         n.skin:Show()
     else n.skin:Hide() end
     place(n.swirl,f,21,19,42,42)
-    W.Kit.Portal(n.swirl)
+    W.Phone.Portal(n.swirl)
     n.swirl:SetAlpha(stage.on and 1 or .7)
     M.Run("island",.8,0,function(k) n.swirl:SetRotation(k<1 and -M.Out(k)*math.pi*3 or 0) end)
     place(n.title,f,72,16,200,30)

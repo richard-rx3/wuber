@@ -242,7 +242,7 @@ MORE COMMANDS
 /wuber drivers Ratchet   Simulate a pickup at another destination.
 /wuber discover SM       Simulated drivers for Scarlet Monastery.
 /wuber find DM           Choose among destination search results.
-/wuber map Ratchet       Preview a private map pin when available.
+/wuber map Ratchet       Open the map page. Navigate pins it on WoW's map.
 /wuber practice          Start at the original landing choices.
 /wuber pickup            Start with landing selection.
 /wuber flight            Watch the Ironforge flight.

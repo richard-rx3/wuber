@@ -471,6 +471,8 @@ C.MAP_NAMES = { { name = "ShowUIPanel" }, { name = "ToggleWorldMap" }, { name = 
 C.MAP_ALLOW = {
 	-- W.Map.Open: the safe opener (C_Map.OpenWorldMap), and the fallback for a game without it
 	["UI/Map/Map.lua"] = { OpenWorldMap = 1, ShowUIPanel = 1, SetMapID = 1 },
+	-- RX3: T.OpenMap, the safe opener only, after the player's click
+	["RX3/Travel.lua"] = { OpenWorldMap = 1 },
 }
 -- nil when `file` (a TOC path) may hold what `src` holds; else the line of the first name too many and the name.
 function C.scanMapOpen(file, src, allow)
