@@ -3,7 +3,7 @@
 ## Notes: Classic phone with optional live driver search, readiness checks, wait estimates and offline practice.
 ## Author: Anita Lift, RX3 Labs (independent fork)
 ## X-License: GPL-3.0-only
-## Version: 4.6.0
+## Version: 4.7.0
 ## IconTexture: Interface\AddOns\Wuber\Media\icon
 ## SavedVariables: WuberDB
 ## Category: Transportation

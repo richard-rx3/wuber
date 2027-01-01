@@ -1,4 +1,4 @@
-WUBER RX3    /    4.6.0 PRIVATE TEST    /    WoW Forever 16001
+WUBER RX3    /    4.7.0 PRIVATE TEST    /    WoW Forever 16001
 Independent community fork by RX3 Labs. Original addon by Anita Lift.
 31 December 2026. Policy feedback requested. No Blizzard endorsement.
 Start with US Normal (PvE) testers only. Keep public distribution on hold.
@@ -25,7 +25,7 @@ Reset look restores Classic. The RX3 neon look is still available.
 LIVE DRIVER SEARCH   /   US NORMAL (PVE)
 
 Use willing testers in the same faction and realm. Start without a party.
-Live discovery uses Wuber RX3 4.6.0 on both sides. No code or Discord needed.
+Test live discovery with Wuber RX3 4.7.0. No code or Discord needed.
 For a quick test, choose Ratchet or replace it with your actual pickup.
 
 1. Warlock opens Drive > Drive live, or types /wuber duty Ratchet.

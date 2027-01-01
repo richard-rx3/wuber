@@ -30,7 +30,7 @@ local function click(id)
 end
 local W=c.W
 clean()
-assert(W.VERSION=="4.6.0" and #W.CheckModules()==0)
+assert(W.VERSION=="4.7.0" and #W.CheckModules()==0)
 assert(W.db==c.env.WuberDB.rx3Local and not W.db.drive and not W.db.vig and not W.db.autoInvite)
 assert(W.db.scale==.8 and W.ReduceMotion())
 assert(W.db.slots[1].value.accent==theme.accent and W.db.slots[1].value.art=="none")

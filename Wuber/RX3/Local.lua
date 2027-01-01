@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.6.0. Private state, local trip journal and read-only bag totals.
+-- 4.7.0. Private state, local trip journal and read-only bag totals.
 local _, W = ...
 W.Module("RX3.Local", {"RX3.Travel", "RX3.Studio"})
-W.VERSION = "4.6.0"
+W.VERSION = "4.7.0"
 local S = W.Studio
 local function safe(v)
     if type(issecretvalue) == "function" and issecretvalue(v) then return end

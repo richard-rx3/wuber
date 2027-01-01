@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- 4.6.0. Single startup path for local tools. Live monitoring is off on login.
+-- 4.7.0. Single startup path for local tools. Live monitoring is off on login.
 local addon, W = ...
 W.Module("RX3.Launch", {"RX3.Pages", "RX3.Interface", "RX3.Practice", "RX3.Local", "RX3.Discovery", "RX3.Live", "RX3.Board"})
 local U, A, D = W.UI, W.view, W.Discovery
